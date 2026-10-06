@@ -1,0 +1,17 @@
+{
+  "seed_42": {
+    "path": "/root/models/clean_esd_x_sd14_van_gogh_seed42.safetensors",
+    "sha256": "d2f6c251b2157953f216f9e89124ac90b64c6cee5c4be93e943a5afe2aef63e5",
+    "train_time_sec": 235.43456726399998
+  },
+  "seed_123": {
+    "path": "/root/models/clean_esd_x_sd14_van_gogh_seed123.safetensors",
+    "sha256": "5733de318f48a870a401ae7cbbe000e25a756699ba8280b37f3bb8f732595274",
+    "train_time_sec": 236.10394829099994
+  },
+  "seed_999": {
+    "path": "/root/models/clean_esd_x_sd14_van_gogh_seed999.safetensors",
+    "sha256": "005997ffb32048f79dc5560d44bd78dd62b6f448d491e6781f79c62e1795e1ef",
+    "train_time_sec": 236.53201321400002
+  }
+}
