@@ -32,6 +32,8 @@ Shrinkage = Union[Literal["ledoit_wolf", "diagonal"], float]
 __all__ = [
     "Shrinkage", "aggregate_activations", "mean_difference", "contrastive_pca",
     "subspace_svd", "compute_covariance",
+    "collect_site_inputs", "concept_subspace", "generate_paired_prompts",
+    "find_token_span", "PAIRED_STYLE_TEMPLATES",
 ]
 
 _FLOAT_DTYPES = (torch.float16, torch.bfloat16, torch.float32, torch.float64)
@@ -378,3 +380,334 @@ def compute_covariance(
         covariance.diagonal().add_(regularization)
         _require_finite(covariance, "regularized covariance")
         return covariance.contiguous()
+
+
+# -----------------------------------------------------------------------------
+# Activation-Based, Token-Aligned Direction Extraction (Phase 2)
+# -----------------------------------------------------------------------------
+
+PAIRED_STYLE_TEMPLATES: Tuple[str, ...] = (
+    "a painting in the style of {target}",
+    "an artwork in the style of {target}",
+    "a masterpiece in the style of {target}",
+    "an oil painting in the style of {target}",
+    "a canvas painted in the style of {target}",
+    "a classic painting in the style of {target}",
+    "a beautiful painting in the style of {target}",
+    "a scenic landscape painted in the style of {target}",
+    "a mountain vista in the style of {target}",
+    "a serene lake in the style of {target}",
+    "a quiet forest at dawn in the style of {target}",
+    "a rolling wheatfield in the style of {target}",
+    "a field of vibrant sunflowers in the style of {target}",
+    "a grove of olive trees in the style of {target}",
+    "a starry night sky in the style of {target}",
+    "a night sky over a quiet village in the style of {target}",
+    "a village street under moonlight in the style of {target}",
+    "a bustling market scene in the style of {target}",
+    "a cozy cafe terrace at night in the style of {target}",
+    "a quiet bedroom scene painted in the style of {target}",
+    "a church tower rising over a town in the style of {target}",
+    "a tranquil garden with flowers in the style of {target}",
+    "a rustic farmhouse in the countryside in the style of {target}",
+    "a stone bridge crossing a river in the style of {target}",
+    "a sailboat on calm waters in the style of {target}",
+    "a stormy sea with dramatic waves in the style of {target}",
+    "a dramatic sunset over rolling hills in the style of {target}",
+    "a sunrise breaking over a valley in the style of {target}",
+    "an autumn path covered in leaves in the style of {target}",
+    "a snowy winter landscape in the style of {target}",
+    "a springtime orchard in full bloom in the style of {target}",
+    "a summer meadow under open skies in the style of {target}",
+    "a portrait of an elderly man with deep wrinkles in the style of {target}",
+    "a portrait of a postman in uniform in the style of {target}",
+    "a portrait of a young woman reading a book in the style of {target}",
+    "a self-portrait with expressive brushwork in the style of {target}",
+    "a thoughtful portrait in the style of {target}",
+    "a still life of fruit on a wooden table in the style of {target}",
+    "a still life of books and a candle in the style of {target}",
+    "a still life with a vase of wildflowers in the style of {target}",
+    "an impressionistic sketch of trees in the style of {target}",
+    "a colorful watercolor of a courtyard in the style of {target}",
+    "a pastel drawing of a garden in the style of {target}",
+    "an expressive mural on a wall in the style of {target}",
+    "a detailed engraving of architecture in the style of {target}",
+    "a poetic landscape with dramatic clouds in the style of {target}",
+    "a rural village surrounded by mountains in the style of {target}",
+    "a country road lined with cypresses in the style of {target}",
+    "a harbor filled with fishing boats in the style of {target}",
+    "a coastal cliff overlooking the ocean in the style of {target}",
+    "a peaceful afternoon in the park in the style of {target}",
+    "an evening scene with lanterns and shadows in the style of {target}",
+)
+
+
+def generate_paired_prompts(
+    concept: str = "Van Gogh",
+    anchor: str = "a painter",
+    templates: Optional[Sequence[str]] = None,
+) -> Tuple[List[str], List[str]]:
+    """Generate paired concept vs anchor prompts using parallel templates.
+    
+    Args:
+        concept: Target concept string (e.g. 'Van Gogh').
+        anchor: Matched neutral anchor string (e.g. 'a painter').
+        templates: Optional list of prompt templates containing '{target}'.
+        
+    Returns:
+        (positive_prompts, negative_prompts)
+    """
+    tmpl_list = templates if templates is not None else PAIRED_STYLE_TEMPLATES
+    pos = [t.format(target=concept) for t in tmpl_list]
+    neg = [t.format(target=anchor) for t in tmpl_list]
+    return pos, neg
+
+
+def find_token_span(
+    tokenizer: Any,
+    prompt: str,
+    concept_phrase: Optional[str] = None,
+) -> Tuple[int, int]:
+    """Find token range for concept + causal continuation up to EOS, dropping padding.
+    
+    Args:
+        tokenizer: HuggingFace tokenizer.
+        prompt: Full text prompt.
+        concept_phrase: Substring to locate. If None, returns (1, eos_idx).
+        
+    Returns:
+        (start_idx, end_idx) token index range inclusive.
+    """
+    tok = tokenizer(prompt, add_special_tokens=True)
+    input_ids = tok.input_ids if hasattr(tok, "input_ids") else tok["input_ids"]
+    if isinstance(input_ids, torch.Tensor):
+        input_ids = input_ids.tolist()
+    if input_ids and isinstance(input_ids[0], list):
+        input_ids = input_ids[0]
+
+    eos_token_id = getattr(tokenizer, "eos_token_id", None)
+    if eos_token_id is not None and eos_token_id in input_ids:
+        eos_idx = input_ids.index(eos_token_id)
+    else:
+        pad_id = getattr(tokenizer, "pad_token_id", None)
+        if pad_id is not None and pad_id in input_ids:
+            eos_idx = max(0, input_ids.index(pad_id) - 1)
+        else:
+            eos_idx = max(0, len(input_ids) - 1)
+
+    if not concept_phrase:
+        start_idx = 1 if len(input_ids) > 1 else 0
+        return (start_idx, eos_idx)
+
+    def get_clean_ids(text: str) -> List[int]:
+        res = tokenizer(text, add_special_tokens=False)
+        ids = res.input_ids if hasattr(res, "input_ids") else res["input_ids"]
+        if ids and isinstance(ids[0], list):
+            ids = ids[0]
+        return ids
+
+    c_ids = get_clean_ids(concept_phrase)
+    c_ids_sp = get_clean_ids(" " + concept_phrase)
+    candidates = [c_ids, c_ids_sp] if c_ids_sp != c_ids else [c_ids]
+
+    found_start = None
+    for cand in candidates:
+        if not cand:
+            continue
+        c_len = len(cand)
+        for i in range(len(input_ids) - c_len + 1):
+            if input_ids[i : i + c_len] == cand:
+                found_start = i
+                break
+        if found_start is not None:
+            break
+
+    if found_start is None:
+        for cand in candidates:
+            for token_id in cand:
+                if token_id in input_ids:
+                    found_start = input_ids.index(token_id)
+                    break
+            if found_start is not None:
+                break
+
+    if found_start is None:
+        found_start = 1 if len(input_ids) > 1 else 0
+
+    return (found_start, eos_idx)
+
+
+@torch.no_grad()
+def collect_site_inputs(
+    spec: Any,
+    pipe: Any,
+    prompts: Sequence[str],
+    sites: Sequence[Any],
+    *,
+    concept_phrase: Optional[str] = None,
+    compute_dtype: torch.dtype = torch.float64,
+    device: Optional[Union[str, torch.device]] = None,
+) -> Dict[str, Tensor]:
+    """Capture input activations at target EditSites via forward pre-hooks.
+    
+    Drops padding tokens and isolates causal concept tokens up to EOS for sequence
+    sites, and captures full pooled vectors for pooled sites.
+    
+    Args:
+        spec: ArchSpec instance.
+        pipe: Diffusers pipeline or model wrapper.
+        prompts: Text prompts to encode and evaluate.
+        sites: EditSite sequence.
+        concept_phrase: Optional concept phrase for causal token alignment.
+        compute_dtype: Desired return dtype (torch.float64 recommended).
+        device: Device to execute forward passes on.
+        
+    Returns:
+        Dict mapping site.module_name to (N, site.input_dim) activation Tensor.
+    """
+    model = getattr(pipe, "transformer", None) or getattr(pipe, "unet", None) or pipe
+    first_param = next(model.parameters(), None)
+    if device is None:
+        device = first_param.device if first_param is not None else torch.device("cpu")
+
+    captured: Dict[str, List[Tensor]] = {s.module_name: [] for s in sites}
+    hooks = []
+
+    for s in sites:
+        name = s.module_name
+        def make_hook(site_name: str):
+            def pre_hook(module: nn.Module, args: Tuple[Any, ...]):
+                if len(args) > 0 and isinstance(args[0], Tensor):
+                    captured[site_name].append(args[0].detach().cpu())
+            return pre_hook
+        h = s.module.register_forward_pre_hook(make_hook(name))
+        hooks.append(h)
+
+    # Determine default sample shape
+    in_c = 4
+    sample_size = 16
+    if hasattr(model, "config"):
+        in_c = getattr(model.config, "in_channels", 4)
+        sample_size = getattr(model.config, "sample_size", 16)
+
+    try:
+        for prompt in prompts:
+            cond = spec.encode_prompts(pipe, [prompt])
+            model_dtype = first_param.dtype if first_param is not None else torch.float32
+
+            if spec.name == "flux":
+                seq_len = (sample_size // 2) * (sample_size // 2) if sample_size > 2 else 16
+                latents = torch.zeros(1, seq_len, in_c, device=device, dtype=model_dtype)
+            else:
+                latents = torch.zeros(1, in_c, sample_size, sample_size, device=device, dtype=model_dtype)
+
+            t = torch.tensor([1], device=device)
+            _ = spec.predict(model, latents, t, cond)
+    finally:
+        for h in hooks:
+            h.remove()
+
+    result: Dict[str, Tensor] = {}
+    tokenizer = getattr(pipe, "tokenizer", None)
+
+    for s in sites:
+        acts_list = captured[s.module_name]
+        if not acts_list:
+            result[s.module_name] = torch.empty((0, s.input_dim), dtype=compute_dtype)
+            continue
+
+        if s.role == "pooled":
+            flat_acts = [a.view(-1, s.input_dim).to(dtype=compute_dtype) for a in acts_list]
+            result[s.module_name] = torch.cat(flat_acts, dim=0)
+        else:
+            kept_tokens: List[Tensor] = []
+            for idx, act in enumerate(acts_list):
+                if act.ndim == 3:
+                    act = act.squeeze(0)  # (S, D)
+                prompt = prompts[idx % len(prompts)]
+                start_idx, end_idx = 0, act.shape[0] - 1
+                if tokenizer is not None:
+                    start_idx, end_idx = find_token_span(tokenizer, prompt, concept_phrase)
+                    start_idx = max(0, min(start_idx, act.shape[0] - 1))
+                    end_idx = max(start_idx, min(end_idx, act.shape[0] - 1))
+
+                tokens = act[start_idx : end_idx + 1].view(-1, s.input_dim).to(dtype=compute_dtype)
+                kept_tokens.append(tokens)
+
+            if kept_tokens:
+                result[s.module_name] = torch.cat(kept_tokens, dim=0)
+            else:
+                result[s.module_name] = torch.empty((0, s.input_dim), dtype=compute_dtype)
+
+    return result
+
+
+def concept_subspace(
+    pos: Tensor,
+    neg: Tensor,
+    k: Optional[int] = None,
+    *,
+    variance_threshold: float = 0.9,
+    max_rank: int = 8,
+    compute_dtype: torch.dtype = torch.float64,
+) -> Tuple[Tensor, int, float]:
+    """Compute orthonormal concept subspace via SVD of paired differences.
+    
+    Infers dimensions dynamically from activation shapes without hard-coding.
+    
+    Args:
+        pos: Positive concept activations (N, d).
+        neg: Negative / anchor activations (N, d) or (M, d).
+        k: Optional fixed rank. If None, chosen by variance_threshold.
+        variance_threshold: Cumulative explained variance target (default 0.9).
+        max_rank: Maximum allowed subspace rank (default 8).
+        compute_dtype: Computation dtype (torch.float64 recommended).
+        
+    Returns:
+        (basis, selected_rank, explained_variance_ratio)
+        where basis is (d, k) with orthonormal columns.
+    """
+    _validate_dtype(compute_dtype)
+    pos_t = pos.detach().to(device="cpu", dtype=compute_dtype)
+    neg_t = neg.detach().to(device="cpu", dtype=compute_dtype)
+
+    if pos_t.ndim != 2 or neg_t.ndim != 2:
+        raise ValueError("pos and neg must be 2D tensors (samples, dim).")
+    if pos_t.shape[1] != neg_t.shape[1]:
+        raise ValueError(f"Dimension mismatch: pos dim {pos_t.shape[1]} != neg dim {neg_t.shape[1]}.")
+
+    d = pos_t.shape[1]
+
+    if pos_t.shape[0] == neg_t.shape[0]:
+        diff = pos_t - neg_t
+    else:
+        diff = pos_t - neg_t.mean(dim=0, keepdim=True)
+
+    _require_finite(diff, "contrastive differences")
+
+    # Center differences for SVD
+    diff_centered = diff - diff.mean(dim=0, keepdim=True)
+
+    _, s, vh = torch.linalg.svd(diff_centered, full_matrices=False)
+    energies = s ** 2
+    total_energy = float(energies.sum().item())
+
+    if total_energy <= 1e-12 or len(s) == 0:
+        basis = torch.zeros((d, 1), dtype=compute_dtype)
+        return basis, 1, 0.0
+
+    cum_var = torch.cumsum(energies, dim=0) / total_energy
+
+    if k is not None:
+        chosen_k = min(k, max_rank, vh.shape[0])
+    else:
+        meets = (cum_var >= variance_threshold).nonzero()
+        chosen_k = int(meets[0].item()) + 1 if len(meets) > 0 else min(len(s), max_rank)
+        chosen_k = min(chosen_k, max_rank)
+
+    chosen_k = max(1, chosen_k)
+    basis = vh[:chosen_k, :].T.contiguous()  # (d, chosen_k)
+    basis = _canonicalize(basis)
+
+    explained_ratio = float(cum_var[min(chosen_k - 1, len(cum_var) - 1)].item())
+    return basis, chosen_k, explained_ratio

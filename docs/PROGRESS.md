@@ -9,8 +9,8 @@ This document tracks progress across all phases of the Heretic-DiT project. Ever
 | Phase | Description | Status | Test Status | Commit |
 |---|---|---|---|---|
 | **Phase 0** | Setup and Baseline Audit | **DONE** | 254 passed, 2 skipped | `bf8e4d6` |
-| **Phase 1** | Architecture Site Registry (`ArchSpec`) | **DONE** | 259 passed, 2 skipped | (Current) |
-| **Phase 2** | Activation-Based, Token-Aligned Subspace Extraction | PENDING | - | - |
+| **Phase 1** | Architecture Site Registry (`ArchSpec`) | **DONE** | 259 passed, 2 skipped | `89ba0b1` |
+| **Phase 2** | Activation-Based, Token-Aligned Subspace Extraction | **DONE** | 264 passed, 2 skipped | (Current) |
 | **Phase 3** | Damage-Minimizing Closed-Form Editor (`preserve_lstsq`) | PENDING | - | - |
 | **Phase 4** | Strict Prompt Splits & Leakage Prevention Test | PENDING | - | - |
 | **Phase 5** | Comprehensive Evaluation Suite & Calibration Landmarks | PENDING | - | - |
@@ -83,10 +83,32 @@ Documented the 6 critical known issues in [`docs/AUDIT.md`](file:///c:/Users/sha
 
 ---
 
-## Next Steps: Phase 2
-- Implement `collect_site_inputs(spec, pipe, prompts, sites)` and `concept_subspace(pos, neg, k)` in `heretic_dit/core/subspace.py`.
-- Register forward pre-hooks on each `EditSite` to capture true input activations.
-- Implement causal token-filtering: isolate concept tokens + subsequent tokens + EOS, dropping padding vectors.
-- Support dynamic dimensions inferred from `site.input_dim` (removing hard-coded 768-D).
-- Generate $\ge 50$ paired prompt templates.
+## Phase 2: Activation-Based, Token-Aligned Direction Extraction (Completed)
+
+### 1. Implementation
+- In [`heretic_dit/core/subspace.py`](file:///c:/Users/shaik/Diffusion_Ablate/heretic_dit/core/subspace.py):
+  - Added `PAIRED_STYLE_TEMPLATES` (52 diverse templates across landscapes, portraits, still life, urban scenes).
+  - Implemented `generate_paired_prompts(concept, anchor, templates)` producing matched positive and negative prompt pairs.
+  - Implemented `find_token_span(tokenizer, prompt, concept_phrase)` isolating causal concept tokens and subsequent tokens up to EOS, while dropping BOS and padding tokens.
+  - Implemented `collect_site_inputs(spec, pipe, prompts, sites)` capturing input activations via forward pre-hooks and dynamically reshaping/token-aligning them.
+  - Implemented `concept_subspace(pos, neg, k=None, variance_threshold=0.9, max_rank=8)` computing orthonormal contrastive basis via SVD without hard-coded dimensions (tested on $d \in \{32, 128, 768, 4096\}$).
+
+### 2. Unit Testing & Verification
+- Created [`tests/test_phase2_subspace.py`](file:///c:/Users/shaik/Diffusion_Ablate/tests/test_phase2_subspace.py).
+- Verified:
+  1. `generate_paired_prompts` produces $\ge 50$ distinct valid pairs.
+  2. `find_token_span` correctly isolates target concept tokens up to EOS and drops BOS and trailing padding.
+  3. `concept_subspace` succeeds across arbitrary dimensions (including T5 4096-D), enforces orthonormality $B^\top B \approx I$, canonicalizes sign pivots, and respects `max_rank=8`.
+  4. `collect_site_inputs` successfully captures inputs on pre-hooks and cleans them up upon completion.
+- Test Suite Results:
+  - **`264 passed, 2 skipped in 32.62s`** (all tests pass).
+
+---
+
+## Next Steps: Phase 3
+- In `heretic_dit/core/projector.py`: implement `mode="preserve_lstsq"`:
+  $$W^* = (\Sigma W_0 c_a c_e^\top + \lambda \Sigma W_0 c_p c_p^\top + \gamma W_0) (\Sigma c_e c_e^\top + \lambda \Sigma c_p c_p^\top + \gamma I)^{-1}$$
+  solved via `torch.linalg.solve` in `torch.float64`.
+- Preserve set inputs: $\ge 1{,}000$ COCO captions + $\ge 200$ neighbor-concept prompts.
+- Unit tests: verify concept mapping error reduction, preserve output change $< 10^{-3}$, and identity return as $\gamma \to \infty$.
 
