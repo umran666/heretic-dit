@@ -26,15 +26,16 @@ Covariance mode still requires O(d**2) CPU storage and a dense factorization.
 from __future__ import annotations
 
 import math
+from numbers import Real
 from typing import Iterator, Literal, Optional, Tuple
 
 import torch
 from torch import Tensor
 
-ProjectionMode = Literal["orthogonal", "covariance"]
+ProjectionMode = Literal["orthogonal", "covariance", "preserve_lstsq"]
 ProjectionSide = Literal["input", "output"]
 
-__all__ = ["ProjectionMode", "ProjectionSide", "project_weights", "project_weights_"]
+__all__ = ["ProjectionMode", "ProjectionSide", "project_weights", "project_weights_", "solve_preserve_lstsq"]
 
 _FLOAT_DTYPES = (torch.float16, torch.bfloat16, torch.float32, torch.float64)
 
@@ -55,6 +56,15 @@ def _require_finite(tensor: Tensor, name: str) -> None:
         raise ValueError(f"{name} contains NaN or infinity (possibly after casting).")
 
 
+def _validate_real(value: float, name: str, minimum: float = 0.0) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float, Real)):
+        raise TypeError(f"{name} must be a real number.")
+    val = float(value)
+    if not math.isfinite(val) or val < minimum:
+        raise ValueError(f"{name} must be finite and >= {minimum}.")
+    return val
+
+
 def _validate_options(
     mode: ProjectionMode,
     side: ProjectionSide,
@@ -63,8 +73,8 @@ def _validate_options(
     rcond: Optional[float],
     chunk_size: int,
 ) -> None:
-    if mode not in ("orthogonal", "covariance"):
-        raise ValueError("mode must be 'orthogonal' or 'covariance'.")
+    if mode not in ("orthogonal", "covariance", "preserve_lstsq"):
+        raise ValueError("mode must be 'orthogonal', 'covariance', or 'preserve_lstsq'.")
     if side not in ("input", "output"):
         raise ValueError("side must be 'input' or 'output'.")
     if compute_dtype not in (torch.float32, torch.float64):
@@ -215,9 +225,89 @@ def _weight_blocks(weight: Tensor, side: ProjectionSide, chunk_size: int) -> Ite
 
 
 @torch.no_grad()
+def solve_preserve_lstsq(
+    weight: Tensor,
+    c_e: Tensor,
+    c_a: Tensor,
+    c_p: Optional[Tensor] = None,
+    *,
+    lambda_preserve: float = 1.0,
+    gamma_reg: float = 1e-3,
+    compute_dtype: torch.dtype = torch.float64,
+) -> Tensor:
+    """Solve closed-form damage-minimizing projection editor.
+    
+    W* = argmin Σ_e ||W c_e - W0 c_a(e)||^2 + λ Σ_p ||W c_p - W0 c_p||^2 + γ ||W - W0||^2
+    Closed form:
+      W* = (Σ W0 c_a c_e^T + λ Σ W0 c_p c_p^T + γ W0) · (Σ c_e c_e^T + λ Σ c_p c_p^T + γ I)^-1
+      
+    Computed via torch.linalg.solve in compute_dtype without explicit matrix inversion.
+    Supports 2D (out, in) and 3D batched expert (experts, out, in) weights.
+    """
+    if compute_dtype not in (torch.float32, torch.float64):
+        raise TypeError("compute_dtype must be torch.float32 or torch.float64.")
+    _validate_tensor(weight, "weight", (2, 3))
+    _validate_tensor(c_e, "c_e", (2,))
+    _validate_tensor(c_a, "c_a", (2,))
+    if c_p is not None:
+        _validate_tensor(c_p, "c_p", (2,))
+
+    in_dim = weight.shape[-1]
+    if c_e.shape[1] != in_dim or c_a.shape[1] != in_dim:
+        raise ValueError(f"c_e ({c_e.shape[1]}) and c_a ({c_a.shape[1]}) dim must match weight in_dim ({in_dim}).")
+    if c_e.shape[0] != c_a.shape[0]:
+        raise ValueError(f"c_e count ({c_e.shape[0]}) must match c_a count ({c_a.shape[0]}).")
+    if c_p is not None and c_p.shape[1] != in_dim:
+        raise ValueError(f"c_p dim ({c_p.shape[1]}) must match weight in_dim ({in_dim}).")
+
+    lambda_val = _validate_real(lambda_preserve, "lambda_preserve")
+    gamma_val = _validate_real(gamma_reg, "gamma_reg")
+
+    with torch.autocast(device_type=weight.device.type if weight.device.type != "meta" else "cpu", enabled=False):
+        w_comp = weight.detach().to(device="cpu", dtype=compute_dtype)
+        ce_comp = c_e.detach().to(device="cpu", dtype=compute_dtype)
+        ca_comp = c_a.detach().to(device="cpu", dtype=compute_dtype)
+        cp_comp = c_p.detach().to(device="cpu", dtype=compute_dtype) if c_p is not None else None
+
+        _require_finite(w_comp, "weight")
+        _require_finite(ce_comp, "c_e")
+        _require_finite(ca_comp, "c_a")
+        if cp_comp is not None:
+            _require_finite(cp_comp, "c_p")
+
+        M_ee = ce_comp.T @ ce_comp
+        M_ae = ca_comp.T @ ce_comp
+        M_pp = cp_comp.T @ cp_comp if cp_comp is not None else torch.zeros((in_dim, in_dim), dtype=compute_dtype)
+
+        eye = torch.eye(in_dim, dtype=compute_dtype)
+        A = M_ee + lambda_val * M_pp + gamma_val * eye
+        K = M_ae + lambda_val * M_pp + gamma_val * eye
+
+        # Enforce exact symmetry for numerical stability
+        A = 0.5 * (A + A.T)
+
+        if w_comp.ndim == 2:
+            B = w_comp @ K
+            # Solve W* A = B  <=>  A W*.T = B.T
+            w_star_T = torch.linalg.solve(A, B.T)
+            w_star = w_star_T.T
+        else:
+            e = w_comp.shape[0]
+            K_exp = K.unsqueeze(0).expand(e, -1, -1)
+            B = torch.bmm(w_comp, K_exp)
+            A_exp = A.unsqueeze(0).expand(e, -1, -1)
+            w_star = torch.linalg.solve(A_exp, B.transpose(-1, -2)).transpose(-1, -2)
+
+        _require_finite(w_star, "solved weight")
+        res = w_star.to(device=weight.device, dtype=weight.dtype)
+        _require_finite(res, "solved weight in native dtype")
+        return res
+
+
+@torch.no_grad()
 def _project(
     weight: Tensor,
-    directions: Tensor,
+    directions: Optional[Tensor] = None,
     *,
     mode: ProjectionMode,
     side: ProjectionSide,
@@ -228,6 +318,11 @@ def _project(
     rcond: Optional[float],
     chunk_size: int,
     inplace: bool,
+    c_e: Optional[Tensor] = None,
+    c_a: Optional[Tensor] = None,
+    c_p: Optional[Tensor] = None,
+    lambda_preserve: float = 1.0,
+    gamma_reg: float = 1e-3,
 ) -> Tensor:
     _validate_tensor(weight, "weight", (2, 3))
     if any(size == 0 for size in weight.shape):
@@ -235,6 +330,27 @@ def _project(
     _validate_options(mode, side, regularization, compute_dtype, rcond, chunk_size)
     if inplace:
         _check_nonoverlapping(weight)
+
+    if mode == "preserve_lstsq":
+        if c_e is None or c_a is None:
+            raise ValueError("mode='preserve_lstsq' requires c_e and c_a.")
+        res = solve_preserve_lstsq(
+            weight,
+            c_e=c_e,
+            c_a=c_a,
+            c_p=c_p,
+            lambda_preserve=lambda_preserve,
+            gamma_reg=gamma_reg,
+            compute_dtype=compute_dtype,
+        )
+        if inplace:
+            weight.copy_(res)
+            return weight
+        return res
+
+    if directions is None:
+        raise ValueError(f"directions cannot be None for mode '{mode}'.")
+
     d = weight.shape[-1 if side == "input" else -2]
     left, basis = _projection_factors(
         directions, d, mode, neutral, covariance, regularization,
@@ -274,7 +390,7 @@ def _project(
 
 def project_weights(
     weight: Tensor,
-    directions: Tensor,
+    directions: Optional[Tensor] = None,
     *,
     mode: ProjectionMode = "orthogonal",
     side: ProjectionSide = "input",
@@ -284,6 +400,11 @@ def project_weights(
     compute_dtype: torch.dtype = torch.float64,
     rcond: Optional[float] = None,
     chunk_size: int = 256,
+    c_e: Optional[Tensor] = None,
+    c_a: Optional[Tensor] = None,
+    c_p: Optional[Tensor] = None,
+    lambda_preserve: float = 1.0,
+    gamma_reg: float = 1e-3,
 ) -> Tensor:
     """Return a detached projected copy, preserving weight shape, device and dtype.
 
@@ -292,40 +413,33 @@ def project_weights(
         directions: Shared (d, k) direction columns, or a single (d,) vector.
             d is the input or output width selected by side. Dependent columns
             are reduced to their numerical span; an empty/zero span is a no-op.
-        mode: 'orthogonal' for I - V V.T; 'covariance' for the formula above.
+            Required for 'orthogonal' and 'covariance' modes.
+        mode: 'orthogonal' for I - V V.T; 'covariance' for oblique projection;
+            'preserve_lstsq' for closed-form damage-minimizing least-squares.
         side: 'input' computes W P; 'output' computes P W.
         neutral: In covariance mode, uncentered (samples, d) activations.
-            Sigma = neutral.T @ neutral + regularization * I, with no averaging.
         covariance: Alternatively, an already regularized, symmetric PSD Sigma.
-            Used as supplied; regularization is not added a second time.
-            Supply exactly one of neutral or covariance in covariance mode.
         regularization: Nonnegative ridge applied only when neutral is supplied.
-        compute_dtype: float64 by default, or float32. All projection arithmetic
-            uses this dtype, with autocast disabled, before the final cast.
+        compute_dtype: float64 by default, or float32.
         rcond: Relative cutoff for direction rank and singular PSD pseudoinverses.
-            Defaults to max(matrix.shape) * finfo(compute_dtype).eps per matrix.
-            Cholesky is used directly for positive definite matrices.
-        chunk_size: Rows per input-projection block, columns per output-projection
-            block, and samples per calibration block. All experts remain batched.
-
-    Raises:
-        TypeError: Unsupported tensor or computation dtype.
-        ValueError: Invalid dimensions/options, nonfinite values, indefinite
-            covariance, or a covariance unable to erase the entire target span.
-
-    Native low-precision rounding can leave a small projection residual.
-    This is a weight-only operation; output biases are not modified.
+        chunk_size: Rows per input-projection block, columns per output-projection block.
+        c_e: Concept token inputs (mode='preserve_lstsq').
+        c_a: Matched anchor token inputs (mode='preserve_lstsq').
+        c_p: Preserve set token inputs (mode='preserve_lstsq').
+        lambda_preserve: Weight on preserve set reconstruction (mode='preserve_lstsq').
+        gamma_reg: Regularization towards original weight W0 (mode='preserve_lstsq').
     """
     return _project(
         weight, directions, mode=mode, side=side, neutral=neutral,
         covariance=covariance, regularization=regularization,
         compute_dtype=compute_dtype, rcond=rcond, chunk_size=chunk_size, inplace=False,
+        c_e=c_e, c_a=c_a, c_p=c_p, lambda_preserve=lambda_preserve, gamma_reg=gamma_reg,
     )
 
 
 def project_weights_(
     weight: Tensor,
-    directions: Tensor,
+    directions: Optional[Tensor] = None,
     *,
     mode: ProjectionMode = "orthogonal",
     side: ProjectionSide = "input",
@@ -335,25 +449,24 @@ def project_weights_(
     compute_dtype: torch.dtype = torch.float64,
     rcond: Optional[float] = None,
     chunk_size: int = 256,
+    c_e: Optional[Tensor] = None,
+    c_a: Optional[Tensor] = None,
+    c_p: Optional[Tensor] = None,
+    lambda_preserve: float = 1.0,
+    gamma_reg: float = 1e-3,
 ) -> Tensor:
-    """Project weight through chunked copy_ updates and return that same object.
+    """Project weight through in-place copy_ updates and return that same object.
 
     Arguments and mathematics match project_weights. Preserves data_ptr(),
-    storage, strides, requires_grad, and ties; never replaces Parameter.data.
-    Supports standard nonoverlapping transposes and slices. Expanded/overlapping
-    tensors and ambiguous strides are rejected before any mutation.
-
-    Workspace scales with one chunk across all experts, not a full float32/64
-    weight copy. Input validation completes before writes. Updates are not
-    transactional: a runtime/OOM or arithmetic overflow in a later chunk can
-    leave earlier chunks updated. Use project_weights for an atomic preparation
-    of a separate result before committing it to model storage.
+    storage, strides, requires_grad, and parameter ties.
     """
     return _project(
         weight, directions, mode=mode, side=side, neutral=neutral,
         covariance=covariance, regularization=regularization,
         compute_dtype=compute_dtype, rcond=rcond, chunk_size=chunk_size, inplace=True,
+        c_e=c_e, c_a=c_a, c_p=c_p, lambda_preserve=lambda_preserve, gamma_reg=gamma_reg,
     )
+
 
 
 def _self_test() -> None:

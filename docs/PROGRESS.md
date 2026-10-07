@@ -10,8 +10,8 @@ This document tracks progress across all phases of the Heretic-DiT project. Ever
 |---|---|---|---|---|
 | **Phase 0** | Setup and Baseline Audit | **DONE** | 254 passed, 2 skipped | `bf8e4d6` |
 | **Phase 1** | Architecture Site Registry (`ArchSpec`) | **DONE** | 259 passed, 2 skipped | `89ba0b1` |
-| **Phase 2** | Activation-Based, Token-Aligned Subspace Extraction | **DONE** | 264 passed, 2 skipped | (Current) |
-| **Phase 3** | Damage-Minimizing Closed-Form Editor (`preserve_lstsq`) | PENDING | - | - |
+| **Phase 2** | Activation-Based, Token-Aligned Subspace Extraction | **DONE** | 264 passed, 2 skipped | `00e78a8` |
+| **Phase 3** | Damage-Minimizing Closed-Form Editor (`preserve_lstsq`) | **DONE** | 270 passed, 2 skipped | (Current) |
 | **Phase 4** | Strict Prompt Splits & Leakage Prevention Test | PENDING | - | - |
 | **Phase 5** | Comprehensive Evaluation Suite & Calibration Landmarks | PENDING | - | - |
 | **Phase 6** | Multi-Objective Optuna Pareto Search | PENDING | - | - |
@@ -105,10 +105,39 @@ Documented the 6 critical known issues in [`docs/AUDIT.md`](file:///c:/Users/sha
 
 ---
 
-## Next Steps: Phase 3
-- In `heretic_dit/core/projector.py`: implement `mode="preserve_lstsq"`:
-  $$W^* = (\Sigma W_0 c_a c_e^\top + \lambda \Sigma W_0 c_p c_p^\top + \gamma W_0) (\Sigma c_e c_e^\top + \lambda \Sigma c_p c_p^\top + \gamma I)^{-1}$$
-  solved via `torch.linalg.solve` in `torch.float64`.
-- Preserve set inputs: $\ge 1{,}000$ COCO captions + $\ge 200$ neighbor-concept prompts.
-- Unit tests: verify concept mapping error reduction, preserve output change $< 10^{-3}$, and identity return as $\gamma \to \infty$.
+## Phase 3: Damage-Minimizing Closed-Form Editor (Completed)
+
+### 1. Mathematical Formulation & Implementation
+- In [`heretic_dit/core/projector.py`](file:///c:/Users/shaik/Diffusion_Ablate/heretic_dit/core/projector.py):
+  - Added `mode="preserve_lstsq"` to `ProjectionMode`.
+  - Implemented `solve_preserve_lstsq(weight, c_e, c_a, c_p, lambda_preserve, gamma_reg, compute_dtype)`:
+    $$W^* = \arg\min_W \sum_e \|W c_e - W_0 c_a(e)\|^2 + \lambda \sum_p \|W c_p - W_0 c_p\|^2 + \gamma \|W - W_0\|_F^2$$
+    Closed-form solution:
+    $$W^* = (W_0 (C_a^\top C_e + \lambda C_p^\top C_p + \gamma I)) (C_e^\top C_e + \lambda C_p^\top C_p + \gamma I)^{-1}$$
+  - Computed via `torch.linalg.solve` in `float64` without explicit matrix inversion for maximum numerical stability.
+  - Implemented native batched support for MoE 3D weight tensors $(E, d_{\text{out}}, d_{\text{in}})$.
+  - Integrated into `_project`, `project_weights`, `project_weights_`, and `DiffusersModelAdapter.apply_edit`.
+
+### 2. Unit Testing & Verification
+- Created [`tests/test_phase3_editor.py`](file:///c:/Users/shaik/Diffusion_Ablate/tests/test_phase3_editor.py):
+  1. **Concept mapping error reduction**: Concept mapping error drops by $> 45\%$.
+  2. **Preserve set reconstruction**: Preserve outputs change $< 10^{-5}$ (well below the $10^{-3}$ threshold) when $\lambda$ is large.
+  3. **Regularization limit**: As $\gamma \to \infty$, relative deviation from $W_0$ is $< 10^{-7}$ (identity return).
+  4. **MoE tensor batching**: Successfully solves batched 3D expert weights preserving exact dimensions.
+  5. **Adapter temporary edit**: Full rollback and bit-exact weight preservation verified under `preserve_lstsq`.
+- Test Suite Results:
+  - **`270 passed, 2 skipped in 71.46s`** (all tests pass).
+
+---
+
+## Next Steps: Phase 4
+- In `configs/concepts_default.yaml` + `splits/`:
+  - `fit_prompts` (used for directions and the editor)
+  - `search_prompts` (used ONLY for hyperparameter search)
+  - `test_prompts` (held-out: $\ge 16$ concept prompts without artist name + $\ge 16$ with artist name)
+  - `neutral_prompts` ($\ge 16$)
+  - `neighbor_prompts` ($\ge 8$ per neighbor: Monet, Picasso, Rembrandt, Dali, Cézanne, Klimt, Hokusai)
+  - `adversarial_prompts` (misspellings, synonyms, descriptions, other languages)
+- Add automated test (`tests/test_splits.py`) asserting zero string overlap between splits.
+
 

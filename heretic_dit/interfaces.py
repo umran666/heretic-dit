@@ -32,10 +32,15 @@ class EditSpec:
     """
     layers: Sequence[str]
     alpha: float = 1.0
-    mode: Literal["orthogonal", "covariance"] = "orthogonal"
+    mode: Literal["orthogonal", "covariance", "preserve_lstsq"] = "orthogonal"
     side: Literal["input", "output"] = "input"
     subspace: Optional[Tensor] = None
     regularization: float = 1e-4
+    c_e: Optional[Tensor] = None
+    c_a: Optional[Tensor] = None
+    c_p: Optional[Tensor] = None
+    lambda_preserve: float = 1.0
+    gamma_reg: float = 1e-3
     metadata: Dict[str, Any] = field(default_factory=dict)
 
 

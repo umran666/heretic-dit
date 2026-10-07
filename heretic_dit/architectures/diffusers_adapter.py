@@ -109,7 +109,7 @@ class DiffusersModelAdapter(NoisePredictor):
         Returns:
             Dictionary mapping layer names to their original detached weight tensors.
         """
-        if spec.subspace is None:
+        if spec.subspace is None and spec.mode != "preserve_lstsq":
             raise ValueError("EditSpec.subspace must not be None to apply an edit.")
 
         saved_weights: Dict[str, Tensor] = {}
@@ -136,6 +136,11 @@ class DiffusersModelAdapter(NoisePredictor):
                     mode=spec.mode,
                     side=spec.side,
                     regularization=spec.regularization,
+                    c_e=spec.c_e,
+                    c_a=spec.c_a,
+                    c_p=spec.c_p,
+                    lambda_preserve=spec.lambda_preserve,
+                    gamma_reg=spec.gamma_reg,
                 )
             else:
                 projected = project_weights(
@@ -144,6 +149,11 @@ class DiffusersModelAdapter(NoisePredictor):
                     mode=spec.mode,
                     side=spec.side,
                     regularization=spec.regularization,
+                    c_e=spec.c_e,
+                    c_a=spec.c_a,
+                    c_p=spec.c_p,
+                    lambda_preserve=spec.lambda_preserve,
+                    gamma_reg=spec.gamma_reg,
                 )
                 with torch.no_grad():
                     weight.copy_((1.0 - spec.alpha) * weight + spec.alpha * projected)
