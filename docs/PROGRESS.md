@@ -14,7 +14,7 @@ This document tracks progress across all phases of the Heretic-DiT project. Ever
 | **Phase 3** | Damage-Minimizing Closed-Form Editor (`preserve_lstsq`) | **DONE** | 270 passed, 2 skipped | `3450e51` |
 | **Phase 4** | Strict Prompt Splits & Leakage Prevention Test | **DONE** | 276 passed, 2 skipped | `b365299` |
 | **Phase 5** | Comprehensive Evaluation Suite & Calibration Landmarks | **DONE** | 283 passed, 2 skipped | `307ba72` |
-| **Phase 6** | Multi-Objective Optuna Pareto Search | PENDING | - | - |
+| **Phase 6** | Multi-Objective Optuna Pareto Search | **DONE** | 286 passed, 2 skipped | (Current) |
 | **Phase 7** | Benchmark Runs on All 4 Architectures (SD1.4, PixArt, SD3.5, Flux) | PENDING | - | - |
 | **Phase 8** | Robustness & Adversarial Recovery Stress Tests | PENDING | - | - |
 | **Phase 9** | Reporting (`docs/RESULTS.md` & `README.md`) | PENDING | - | - |
@@ -213,14 +213,50 @@ Documented the 6 critical known issues in [`docs/AUDIT.md`](file:///c:/Users/sha
 
 ---
 
-## Next Steps: Phase 6
-- Multi-Objective Optuna Pareto Search:
-  1. Define search space over hyperparameters: $\lambda_{\text{preserve}} \in [10^{-2}, 10^3]$, $\gamma_{\text{reg}} \in [10^{-4}, 10^0]$, rank $k \in \{1, 2, 4, 8, 16\}$, site subsets, and contrastive anchor phrases.
-  2. Multi-objective Pareto optimization on `search_prompts`:
-     - Objective 1: Minimize target concept score on `search_prompts`.
-     - Objective 2: Maximize specificity gap ($S_{\text{gap}} = S_{\text{concept}} - S_{\text{neutral}}$).
-     - Objective 3: Minimize neighbor degradation $\max_{\text{neighbor}} (S_{\text{base}} - S_{\text{edited}})$.
-     - Objective 4: Minimize LPIPS drift on neutral prompts.
-  3. Automatic Pareto frontier selection: select the knee point with minimal damage, then evaluate **once** on held-out `test_prompts`.
+## Phase 6: Multi-Objective Optuna Pareto Search (Completed)
+
+### 1. Implementation
+- **Pareto Search Architecture** ([`heretic_dit/search/pareto.py`](file:///c:/Users/shaik/Diffusion_Ablate/heretic_dit/search/pareto.py)):
+  - Built `create_pareto_study`: Configures Optuna's NSGA-II sampler (`NSGAIISampler`) across 3 simultaneous minimization objectives:
+    1. Concept presence on `search_prompts` (erasure objective).
+    2. Collateral drift on `neutral_prompts` (drift/quality objective).
+    3. Artistic neighbor degradation across neighbor prompts (specificity objective).
+  - Search space bounds configured via `ParetoSearchConfig`:
+    - $\lambda_{\text{preserve}} \in [10^{-2}, 10^3]$ (log-uniform)
+    - $\gamma_{\text{reg}} \in [10^{-4}, 1.0]$ (log-uniform)
+    - Rank $k \in \{1, 2, 4, 8, 16\}$
+    - Anchor phrase $\in \{\text{"a painting"}, \text{"an artwork"}, \text{"an oil painting"}, \text{"a classic canvas"}\}$
+    - Site subsets $\in \{\text{"all"}, \text{"to_k"}, \text{"to_v"}, \text{"range"}\}$
+    - Interpolation factor $\alpha \in [0.5, 2.0]$
+  - Implemented `find_pareto_front`: Discovers the non-dominated multi-objective frontier.
+  - Implemented `select_least_damage_trial`: Identifies the optimal knee point on the frontier minimizing collateral damage subject to achieving the target concept suppression threshold.
+  - Implemented `run_pareto_search`: Drives the full optimization loop over `search_prompts` and evaluates the selected least-damage trial **exactly once** on held-out `test_prompts` via `heldout_eval_fn`, guaranteeing zero prompt leakage during tuning.
+- **Editor Extension** ([`heretic_dit/search/editing.py`](file:///c:/Users/shaik/Diffusion_Ablate/heretic_dit/search/editing.py)):
+  - Extended `LayerEdit` and `apply_alpha` with `c_e`, `c_a`, `c_p`, `lambda_preserve`, and `gamma_reg` to support `mode="preserve_lstsq"` directly during search trial rollbacks and evaluations.
+
+### 2. Unit Testing & Verification
+- Created [`tests/test_phase6_pareto.py`](file:///c:/Users/shaik/Diffusion_Ablate/tests/test_phase6_pareto.py):
+  1. `test_create_pareto_study`: Verified 3-objective minimization configuration and NSGA-II sampler initialization.
+  2. `test_pareto_frontier_and_knee_selection`: Verified extraction of non-dominated trials from trade-off data and correct knee-point selection balancing erasure with damage minimization.
+  3. `test_run_pareto_search_end_to_end`: Verified trial optimization over parameter space, correct output metrics, and verified that `heldout_eval_fn` is invoked exactly once with optimal trial parameters.
+- Full Test Suite Results:
+  - **`286 passed, 2 skipped, 2 warnings in 30.47s`** (all non-CUDA tests pass).
+
+---
+
+## Next Steps: Phase 7
+- Benchmark Runs on All 4 Architectures:
+  1. Execution order: SD 1.4 (UNet) $\to$ PixArt-$\alpha$ (DiT cross-attn) $\to$ SD 3.5 Medium (MM-DiT) $\to$ Flux.1-schnell (MM-DiT).
+  2. Concept: "Van Gogh" (artistic style).
+  3. Edits fitted directly on unedited BASE model weights (never on top of erased models).
+  4. For each architecture:
+     - Run activation extraction on `fit_prompts`.
+     - Run multi-objective Pareto search on `search_prompts`.
+     - Select least-damage knee point.
+     - Evaluate once on sealed held-out `test_prompts` (named and unnamed).
+     - Save edited model weights as `.safetensors`.
+     - Run structural parameter audit asserting non-site parameters bit-identical to base.
+     - Pin artifact hashes in `configs/checkpoints.lock.yaml`.
+     - Log full metrics to `results/<arch>/van-gogh/<run_id>/metrics.json`.
 
 

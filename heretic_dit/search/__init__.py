@@ -30,6 +30,15 @@ from heretic_dit.search.optuna_objective import (
     resolve_subspace,
 )
 
+from heretic_dit.search.pareto import (
+    ParetoSearchConfig,
+    ParetoSearchResult,
+    create_pareto_study,
+    find_pareto_front,
+    run_pareto_search,
+    select_least_damage_trial,
+)
+
 __all__ = [
     "InterpolationKernel",
     "LayerEdit",
@@ -56,4 +65,10 @@ __all__ = [
     "build_objective",
     "create_study",
     "resolve_subspace",
+    "ParetoSearchConfig",
+    "ParetoSearchResult",
+    "create_pareto_study",
+    "find_pareto_front",
+    "select_least_damage_trial",
+    "run_pareto_search",
 ]

@@ -46,6 +46,7 @@ _MODE_ALIASES = {
     "orthogonal": "orthogonal",
     "covariance": "covariance",
     "covariance_regularized": "covariance",
+    "preserve_lstsq": "preserve_lstsq",
 }
 
 
@@ -214,8 +215,8 @@ def _normalize_mode(mode: str) -> str:
 
 def apply_alpha(
     weight: Tensor,
-    directions: Tensor,
-    alpha: float,
+    directions: Optional[Tensor] = None,
+    alpha: float = 1.0,
     *,
     mode: str = "orthogonal",
     side: str = "input",
@@ -224,6 +225,11 @@ def apply_alpha(
     regularization: float = 1e-4,
     compute_dtype: torch.dtype = torch.float64,
     chunk_size: int = 256,
+    c_e: Optional[Tensor] = None,
+    c_a: Optional[Tensor] = None,
+    c_p: Optional[Tensor] = None,
+    lambda_preserve: float = 1.0,
+    gamma_reg: float = 0.1,
 ) -> Tensor:
     """In-place ``W <- lerp(W, P W, alpha)``; alpha 0/1 take exact shortcuts.
 
@@ -246,6 +252,11 @@ def apply_alpha(
         regularization=regularization,
         compute_dtype=compute_dtype,
         chunk_size=chunk_size,
+        c_e=c_e,
+        c_a=c_a,
+        c_p=c_p,
+        lambda_preserve=lambda_preserve,
+        gamma_reg=gamma_reg,
     )
     with torch.no_grad():
         if alpha == 1.0:
@@ -265,34 +276,49 @@ class LayerEdit:
         weight: Live parameter to mutate.
         alpha: Interpolation factor in ``[0, inf)``.
         directions: Projection directions consumed by :mod:`heretic_dit.core.projector`.
-        mode: ``"orthogonal"`` / ``"covariance"`` / ``"covariance_regularized"``.
+        mode: ``"orthogonal"`` / ``"covariance"`` / ``"covariance_regularized"`` / ``"preserve_lstsq"``.
         side: ``"input"`` (``W P``) or ``"output"`` (``P W``).
         neutral: Calibration activations for covariance mode.
         covariance: Alternative precomputed covariance.
         regularization: Ridge for covariance mode.
+        c_e: Concept activations for preserve_lstsq mode.
+        c_a: Anchor activations for preserve_lstsq mode.
+        c_p: Preserve activations for preserve_lstsq mode.
+        lambda_preserve: Multiplier on preserve loss.
+        gamma_reg: Ridge regularization weight.
     """
 
     name: str
     weight: Tensor
     alpha: float
-    directions: Tensor
+    directions: Optional[Tensor] = None
     mode: str = "orthogonal"
     side: str = "input"
     neutral: Optional[Tensor] = None
     covariance: Optional[Tensor] = None
     regularization: float = 1e-4
+    c_e: Optional[Tensor] = None
+    c_a: Optional[Tensor] = None
+    c_p: Optional[Tensor] = None
+    lambda_preserve: float = 1.0
+    gamma_reg: float = 0.1
 
 
 def _apply_one(edit: LayerEdit) -> None:
     apply_alpha(
         edit.weight,
-        edit.directions,
-        edit.alpha,
+        directions=edit.directions,
+        alpha=edit.alpha,
         mode=edit.mode,
         side=edit.side,
         neutral=edit.neutral,
         covariance=edit.covariance,
         regularization=edit.regularization,
+        c_e=edit.c_e,
+        c_a=edit.c_a,
+        c_p=edit.c_p,
+        lambda_preserve=edit.lambda_preserve,
+        gamma_reg=edit.gamma_reg,
     )
 
 
