@@ -12,7 +12,7 @@ This document tracks progress across all phases of the Heretic-DiT project. Ever
 | **Phase 1** | Architecture Site Registry (`ArchSpec`) | **DONE** | 259 passed, 2 skipped | `89ba0b1` |
 | **Phase 2** | Activation-Based, Token-Aligned Subspace Extraction | **DONE** | 264 passed, 2 skipped | `00e78a8` |
 | **Phase 3** | Damage-Minimizing Closed-Form Editor (`preserve_lstsq`) | **DONE** | 270 passed, 2 skipped | `3450e51` |
-| **Phase 4** | Strict Prompt Splits & Leakage Prevention Test | **DONE** | 276 passed, 2 skipped | (Current) |
+| **Phase 4** | Strict Prompt Splits & Leakage Prevention Test | **DONE** | 276 passed, 2 skipped | `b365299` |
 | **Phase 5** | Comprehensive Evaluation Suite & Calibration Landmarks | PENDING | - | - |
 | **Phase 6** | Multi-Objective Optuna Pareto Search | PENDING | - | - |
 | **Phase 7** | Benchmark Runs on All 4 Architectures (SD1.4, PixArt, SD3.5, Flux) | PENDING | - | - |
