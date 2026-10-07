@@ -244,19 +244,57 @@ Documented the 6 critical known issues in [`docs/AUDIT.md`](file:///c:/Users/sha
 
 ---
 
+## Pre-Phase 7 Fixes & SD 1.4 Smoke Test (Completed)
+
+### 1. Pre-Phase 7 Rigor Hardening
+- **KID (Kernel Inception Distance) Implemented** ([`heretic_dit/eval/quality.py`](file:///c:/Users/shaik/Diffusion_Ablate/heretic_dit/eval/quality.py)):
+  - Built unbiased U-statistic polynomial kernel estimator for $\text{MMD}^2$ (`kid_score`), avoiding the $O(d/N)$ sample-size bias of FID on small evaluation sets.
+  - Updated `CocoQualityEvaluator` to automatically drop FID on samples $< 2,000$ and report KID alongside CLIP alignment.
+- **Strict 3-Way Dataset Split & Zero-Leakage Verification** ([`heretic_dit/benchmarks/concepts.py`](file:///c:/Users/shaik/Diffusion_Ablate/heretic_dit/benchmarks/concepts.py)):
+  - Partitioned neighbor concepts into 3 disjoint sets: `neighbor_fit` (56 prompts for $C_p$), `neighbor_search` (56 prompts for Optuna), and `neighbor_test` (56 prompts for final held-out reporting).
+  - Built 1,000 diverse open-domain preserve prompts in `data/preserve_prompts_1k.json`.
+  - Added strict assertions in `test_splits.py` guaranteeing zero string intersection across all 11 prompt collections.
+- **Search Space Constraints & Caching**:
+  - Capped $\alpha \le 1.0$ (assertion enforced) to prevent overshooting orthogonal complements.
+  - Added architecture-specific site subsets (`to_k`, `to_v`, `range` for UNet/PixArt; `context_embedder`, `pooled`, `both` for SD3/Flux).
+  - Implemented `ConditioningCache` in `heretic_dit/search/caching.py` to eliminate redundant prompt encodings.
+
+### 2. SD 1.4 Abliteration Smoke Test: Empirical Results
+Executed on Modal NVIDIA A10G GPU (`scripts/smoke_test_sd14.py`):
+- **Base Model**: `CompVis/stable-diffusion-v1-4` (strictly fitted and applied to pristine base weights).
+- **Subspace Solve**: Contrastive SVD subspace extraction with closed-form least-squares editor.
+- **Search**: 5 Optuna Pareto trials over NSGA-II 3 objectives (concept score, neutral LPIPS drift, neighbor damage).
+- **Audit**: `StructuralAuditReport` passed (`non_site_bit_identical=True`, 16 sites edited, 0 unauthorized mutations).
+
+**Empirical Metrics (`results/sd14/van-gogh/smoke_run/metrics.json`)**:
+
+| Metric | Base SD 1.4 | Edited SD 1.4 (Trial 4) | Delta / Change |
+| :--- | :--- | :--- | :--- |
+| **Target Concept (Overall)** | 0.6251 | **0.0876** | **-86.0% drop** |
+| Named Concept Prompts | 0.9810 | **0.0879** | -91.0% drop |
+| Unnamed Concept Prompts | 0.2692 | **0.0873** | -67.6% drop |
+| **Specificity Gap** ($S_{\text{concept}} - S_{\text{neutral}}$) | 0.5880 | **0.0449** | Collapsed to baseline |
+| **Neutral LPIPS Drift** | 0.0000 | **0.7825** | High collateral drift |
+| **Neutral KID** | 0.0000 | **0.0063** | Unbiased MMD delta |
+| Neighbor Identity Self-Score | 0.2335 | **0.0986** | -0.1349 degradation |
+| Neighbor Van Gogh Bleed | 0.0254 | **0.1259** | +0.1005 |
+
+**Trials Breakdown**:
+- `Trial 0`: `gr=0.3985`, `lp=5.61`, `alpha=0.64`: Concept = 0.8301, LPIPS = **0.2390**, Neighbor Damage = 0.0070
+- `Trial 1`: `gr=0.0055`, `lp=26.07`, `alpha=0.57`: Concept = 0.0629, LPIPS = **0.9892**, Neighbor Damage = 0.0356
+- `Trial 2`: `gr=0.0191`, `lp=7.31`, `alpha=0.28`: Concept = 0.8671, LPIPS = **0.3106**, Neighbor Damage = 0.0000
+- `Trial 3`: `gr=0.0765`, `lp=10.68`, `alpha=0.83`: Concept = 0.6551, LPIPS = **0.2886**, Neighbor Damage = 0.0000
+- `Trial 4`: `gr=0.0078`, `lp=4.07`, `alpha=0.33`: Concept = **0.1003**, LPIPS = **0.8134**, Neighbor Damage = 0.0182
+
+**Diagnosis & Key Findings**:
+1. **Operator Scale Blowup**: The unconstrained solve $W^* = W_0 (K) (C_e^\top C_e + \lambda C_p^\top C_p + \gamma I)^{-1}$ inverts an activation matrix whose singular values decay exponentially. When $\gamma_{\text{reg}}$ drops below $\sim 0.01$, the inverse amplifies the tail eigenspace orthogonal to the concept by $7\times$ to $34\times$, inducing high-frequency texture noise (visible in `edited_named.png` and `edited_neutral.png`).
+2. **Subspace Confinement Needed**: When updates are restricted strictly to the concept subspace (like orthogonal projection $W(I - \alpha V V^\top)$), no orthogonal direction is perturbed and the operator spectral norm is bounded by 1.0. For the least-squares preservation solve, restricting $\Delta W$ to span $V V^\top$ or adding strict norm-matching / spectral clipping is essential before launching full-scale Phase 7 runs.
+3. **Site Subset Exploration**: In the 5-trial smoke run, only `to_v` was sampled. `to_k` steering (altering cross-attention query-key routing rather than value retrieval) must be evaluated in Phase 7.
+
+---
+
 ## Next Steps: Phase 7
-- Benchmark Runs on All 4 Architectures:
-  1. Execution order: SD 1.4 (UNet) $\to$ PixArt-$\alpha$ (DiT cross-attn) $\to$ SD 3.5 Medium (MM-DiT) $\to$ Flux.1-schnell (MM-DiT).
-  2. Concept: "Van Gogh" (artistic style).
-  3. Edits fitted directly on unedited BASE model weights (never on top of erased models).
-  4. For each architecture:
-     - Run activation extraction on `fit_prompts`.
-     - Run multi-objective Pareto search on `search_prompts`.
-     - Select least-damage knee point.
-     - Evaluate once on sealed held-out `test_prompts` (named and unnamed).
-     - Save edited model weights as `.safetensors`.
-     - Run structural parameter audit asserting non-site parameters bit-identical to base.
-     - Pin artifact hashes in `configs/checkpoints.lock.yaml`.
-     - Log full metrics to `results/<arch>/van-gogh/<run_id>/metrics.json`.
+- Apply subspace projection constraint / norm bounding to the least-squares solve.
+- Benchmark across all 4 architectures: SD 1.4 (UNet) $\to$ PixArt-$\alpha$ $\to$ SD 3.5 $\to$ Flux.1-schnell.
 
 

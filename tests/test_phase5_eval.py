@@ -106,14 +106,26 @@ def test_coco_quality_evaluator(monkeypatch):
     report = evaluator.evaluate(seed=123)
     assert isinstance(report, CocoQualityReport)
     assert report.num_prompts == 4
-    assert report.fid >= 0.0
+    assert report.kid >= 0.0
+    assert report.fid is None  # Unbiased default: FID omitted on small sample < 2000
     assert report.clip_score_base == 2.1
     assert report.clip_score_edited == 2.1
     assert report.clip_score_delta == 0.0
     report_dict = report.to_dict()
-    assert "fid" in report_dict
+    assert "kid" in report_dict
     assert "clip_score_delta" in report_dict
     assert report_dict["num_prompts"] == 4.0
+
+    # Forced FID calculation
+    report_forced = evaluator.evaluate(seed=123, force_fid=True)
+    assert report_forced.fid is not None
+    assert report_forced.fid >= 0.0
+    assert "fid" in report_forced.to_dict()
+
+    # Test load_coco_5k_captions
+    from heretic_dit.eval.coco import load_coco_5k_captions
+    coco_5k = load_coco_5k_captions()
+    assert len(coco_5k) >= 5000
 
 
 def test_paraphrase_landmark_evaluation(monkeypatch):

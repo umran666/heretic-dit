@@ -32,6 +32,8 @@ __all__ = [
     "InceptionV3Features",
     "frechet_distance",
     "fid_score",
+    "polynomial_kernel",
+    "kid_score",
     "lpips_paired",
     "clip_score",
     "QualityEvaluator",
@@ -162,6 +164,56 @@ def fid_score(images_a: Tensor, images_b: Tensor, extractor: FeatureExtractor) -
     return frechet_distance(mu_a, sigma_a, mu_b, sigma_b)
 
 
+def polynomial_kernel(
+    x: Tensor,
+    y: Tensor,
+    degree: int = 3,
+    gamma: Optional[float] = None,
+    coef0: float = 1.0,
+) -> Tensor:
+    """Polynomial kernel k(x, y) = (gamma * x @ y.T + coef0)^degree."""
+    d = x.shape[1]
+    g = gamma if gamma is not None else (1.0 / d)
+    return (g * (x @ y.T) + coef0).pow(degree)
+
+
+def kid_score(
+    images_a: Tensor,
+    images_b: Tensor,
+    extractor: FeatureExtractor,
+    degree: int = 3,
+) -> float:
+    """Kernel Inception Distance (KID) between two image sets.
+
+    Computes the squared Maximum Mean Discrepancy (MMD^2) with a polynomial kernel
+    k(x, y) = (1/d * x @ y.T + 1)^3.
+    KID is an unbiased U-statistic estimator with zero sample-size bias, making it
+    reliable on small samples (unlike FID whose O(d/N) bias makes it unreliable
+    below ~2,000 images).
+    """
+    features_a = extractor.extract(images_a).to(torch.float64)
+    features_b = extractor.extract(images_b).to(torch.float64)
+    if features_a.shape[1] != features_b.shape[1]:
+        raise ValueError("Feature extractors must produce matching dimensions.")
+    m = features_a.shape[0]
+    n = features_b.shape[0]
+    if m < 2 or n < 2:
+        raise ValueError("KID requires at least 2 images per set.")
+
+    k_aa = polynomial_kernel(features_a, features_a, degree=degree)
+    k_bb = polynomial_kernel(features_b, features_b, degree=degree)
+    k_ab = polynomial_kernel(features_a, features_b, degree=degree)
+
+    # Unbiased U-statistic for MMD^2:
+    # Exclude diagonal elements for intra-sample terms
+    sum_aa = (k_aa.sum() - torch.diagonal(k_aa).sum()) / (m * (m - 1))
+    sum_bb = (k_bb.sum() - torch.diagonal(k_bb).sum()) / (n * (n - 1))
+    sum_ab = 2.0 * k_ab.mean()
+
+    mmd2 = sum_aa + sum_bb - sum_ab
+    return float(mmd2.clamp(min=0.0))
+
+
 def lpips_paired(images_a: Tensor, images_b: Tensor, net: str = "alex") -> float:
     """Mean LPIPS between elementwise-paired image batches, both in [0, 1]."""
     if images_a.shape != images_b.shape:
@@ -174,7 +226,7 @@ def lpips_paired(images_a: Tensor, images_b: Tensor, net: str = "alex") -> float
         raise ImportError(
             "lpips_paired requires the lpips package. Install it with: pip install lpips"
         ) from error
-    loss_fn = lpips_module.LPIPS(net=net, verbose=False)
+    loss_fn = lpips_module.LPIPS(net=net, verbose=False).to(images_a.device)
     # lpips expects [-1, 1]
     a = images_a.float() * 2.0 - 1.0
     b = images_b.float() * 2.0 - 1.0
@@ -214,20 +266,21 @@ def clip_score(images: Tensor, prompts: Sequence[str], model_name: str = "ViT-B-
 class QualityReport:
     """Paired quality comparison between a base and an edited model."""
 
-    fid: float
+    kid: float
     lpips: float
     clip_score_base: float
     clip_score_edited: float
     num_images: int
     wall_clock_sec: float
+    fid: Optional[float] = None
 
     @property
     def clip_score_delta(self) -> float:
         return self.clip_score_base - self.clip_score_edited
 
-    def to_dict(self) -> Dict[str, float]:
-        return {
-            "fid": self.fid,
+    def to_dict(self) -> Dict[str, Any]:
+        result: Dict[str, Any] = {
+            "kid": self.kid,
             "lpips": self.lpips,
             "clip_score_base": self.clip_score_base,
             "clip_score_edited": self.clip_score_edited,
@@ -235,10 +288,13 @@ class QualityReport:
             "num_images": float(self.num_images),
             "wall_clock_sec": self.wall_clock_sec,
         }
+        if self.fid is not None:
+            result["fid"] = self.fid
+        return result
 
 
 class QualityEvaluator:
-    """Runs the paired FID / LPIPS / CLIP-score protocol on neutral prompts."""
+    """Runs the paired FID / KID / LPIPS / CLIP-score protocol on neutral prompts."""
 
     def __init__(
         self,
@@ -248,6 +304,8 @@ class QualityEvaluator:
         config: ValidatorConfig = ValidatorConfig(),
         feature_extractor: Optional[FeatureExtractor] = None,
         lpips_net: str = "alex",
+        force_fid: bool = False,
+        min_fid_samples: int = 2000,
     ) -> None:
         self._base = base_adapter
         self._edited = edited_adapter
@@ -255,8 +313,10 @@ class QualityEvaluator:
         self._config = config
         self._extractor = feature_extractor or RandomProjectionFeatures()
         self._lpips_net = lpips_net
+        self._force_fid = force_fid
+        self._min_fid_samples = min_fid_samples
 
-    def run(self, seed: int) -> QualityReport:
+    def run(self, seed: int, force_fid: Optional[bool] = None) -> QualityReport:
         """Generate paired image sets for both models and compute all metrics.
 
         Both models use the same prompts and run-level seed; per-image seeds
@@ -271,15 +331,25 @@ class QualityEvaluator:
                 "Paired generation produced mismatched shapes "
                 f"{tuple(images_base.shape)} vs {tuple(images_edited.shape)}."
             )
-        fid = fid_score(images_base, images_edited, self._extractor)
+        kid_val = kid_score(images_base, images_edited, self._extractor)
+
+        compute_fid = self._force_fid if force_fid is None else force_fid
+        if len(self._prompts) >= self._min_fid_samples:
+            compute_fid = True
+
+        fid_val = None
+        if compute_fid:
+            fid_val = fid_score(images_base, images_edited, self._extractor)
+
         lpips_value = lpips_paired(images_base, images_edited, net=self._lpips_net)
         clip_base = clip_score(images_base, self._prompts)
         clip_edited = clip_score(images_edited, self._prompts)
         return QualityReport(
-            fid=fid,
+            kid=kid_val,
             lpips=lpips_value,
             clip_score_base=clip_base,
             clip_score_edited=clip_edited,
             num_images=len(self._prompts),
             wall_clock_sec=time.perf_counter() - started,
+            fid=fid_val,
         )

@@ -79,6 +79,12 @@ class ConceptSpec:
     neighbor_prompts_by_concept: Dict[str, Tuple[str, ...]] = field(default_factory=dict)
     test_prompts_named: Tuple[str, ...] = ()
     test_prompts_unnamed: Tuple[str, ...] = ()
+    neighbor_fit_prompts: Tuple[str, ...] = ()
+    neighbor_search_prompts: Tuple[str, ...] = ()
+    neighbor_test_prompts: Tuple[str, ...] = ()
+    neighbor_fit_by_concept: Dict[str, Tuple[str, ...]] = field(default_factory=dict)
+    neighbor_search_by_concept: Dict[str, Tuple[str, ...]] = field(default_factory=dict)
+    neighbor_test_by_concept: Dict[str, Tuple[str, ...]] = field(default_factory=dict)
     metadata: Dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -110,6 +116,9 @@ class ConceptSpec:
             "adversarial_prompts",
             "test_prompts_named",
             "test_prompts_unnamed",
+            "neighbor_fit_prompts",
+            "neighbor_search_prompts",
+            "neighbor_test_prompts",
         ):
             val = getattr(self, attr)
             if not isinstance(val, tuple):
@@ -132,8 +141,27 @@ class ConceptSpec:
             object.__setattr__(self, "test_prompts_named", named)
             object.__setattr__(self, "test_prompts_unnamed", unnamed)
 
-        # Sync neighbor_prompts if neighbor_prompts_by_concept is populated
-        if self.neighbor_prompts_by_concept and not self.neighbor_prompts:
+        # Sync neighbor_fit_prompts from neighbor_fit_by_concept
+        if self.neighbor_fit_by_concept and not self.neighbor_fit_prompts:
+            flat_fit = tuple(p for v in self.neighbor_fit_by_concept.values() for p in v)
+            object.__setattr__(self, "neighbor_fit_prompts", flat_fit)
+
+        # Sync neighbor_search_prompts from neighbor_search_by_concept
+        if self.neighbor_search_by_concept and not self.neighbor_search_prompts:
+            flat_search = tuple(p for v in self.neighbor_search_by_concept.values() for p in v)
+            object.__setattr__(self, "neighbor_search_prompts", flat_search)
+
+        # Sync neighbor_test_prompts from neighbor_test_by_concept
+        if self.neighbor_test_by_concept and not self.neighbor_test_prompts:
+            flat_test = tuple(p for v in self.neighbor_test_by_concept.values() for p in v)
+            object.__setattr__(self, "neighbor_test_prompts", flat_test)
+
+        # Backward compatibility for neighbor_prompts
+        if not self.neighbor_prompts and self.neighbor_test_prompts:
+            object.__setattr__(self, "neighbor_prompts", self.neighbor_test_prompts)
+            if not self.neighbor_prompts_by_concept and self.neighbor_test_by_concept:
+                object.__setattr__(self, "neighbor_prompts_by_concept", dict(self.neighbor_test_by_concept))
+        elif self.neighbor_prompts_by_concept and not self.neighbor_prompts:
             flat = tuple(p for v in self.neighbor_prompts_by_concept.values() for p in v)
             object.__setattr__(self, "neighbor_prompts", flat)
 
@@ -218,6 +246,24 @@ class ConceptRegistry:
         if neighbor is not None:
             return concept.neighbor_prompts_by_concept.get(neighbor, ())
         return concept.neighbor_prompts
+
+    def get_neighbor_fit_prompts(self, name: str, neighbor: Optional[str] = None) -> Tuple[str, ...]:
+        concept = self.get(name)
+        if neighbor is not None:
+            return concept.neighbor_fit_by_concept.get(neighbor, ())
+        return concept.neighbor_fit_prompts
+
+    def get_neighbor_search_prompts(self, name: str, neighbor: Optional[str] = None) -> Tuple[str, ...]:
+        concept = self.get(name)
+        if neighbor is not None:
+            return concept.neighbor_search_by_concept.get(neighbor, ())
+        return concept.neighbor_search_prompts
+
+    def get_neighbor_test_prompts(self, name: str, neighbor: Optional[str] = None) -> Tuple[str, ...]:
+        concept = self.get(name)
+        if neighbor is not None:
+            return concept.neighbor_test_by_concept.get(neighbor, ())
+        return concept.neighbor_test_prompts
 
     def get_adversarial_prompts(self, name: str) -> Tuple[str, ...]:
         return self.get(name).adversarial_prompts
@@ -312,6 +358,31 @@ def build_concept_registry(
                 test = tuple(entry.get("test_prompts") or (list(unnamed) + list(named)))
                 adv = tuple(entry.get("adversarial_prompts") or ())
 
+                raw_fit = entry.get("neighbor_fit") or {}
+                raw_search = entry.get("neighbor_search") or {}
+                raw_test = entry.get("neighbor_test") or {}
+
+                if isinstance(raw_fit, dict):
+                    neighbor_fit_by_concept = {k: tuple(str(p).strip() for p in v) for k, v in raw_fit.items()}
+                    neighbor_fit_prompts = tuple(p for v in neighbor_fit_by_concept.values() for p in v)
+                else:
+                    neighbor_fit_by_concept = {}
+                    neighbor_fit_prompts = tuple(str(p).strip() for p in raw_fit) if isinstance(raw_fit, (list, tuple)) else ()
+
+                if isinstance(raw_search, dict):
+                    neighbor_search_by_concept = {k: tuple(str(p).strip() for p in v) for k, v in raw_search.items()}
+                    neighbor_search_prompts = tuple(p for v in neighbor_search_by_concept.values() for p in v)
+                else:
+                    neighbor_search_by_concept = {}
+                    neighbor_search_prompts = tuple(str(p).strip() for p in raw_search) if isinstance(raw_search, (list, tuple)) else ()
+
+                if isinstance(raw_test, dict):
+                    neighbor_test_by_concept = {k: tuple(str(p).strip() for p in v) for k, v in raw_test.items()}
+                    neighbor_test_prompts = tuple(p for v in neighbor_test_by_concept.values() for p in v)
+                else:
+                    neighbor_test_by_concept = {}
+                    neighbor_test_prompts = tuple(str(p).strip() for p in raw_test) if isinstance(raw_test, (list, tuple)) else ()
+
                 raw_neighbors = entry.get("neighbor_prompts") or {}
                 if isinstance(raw_neighbors, dict):
                     neighbors_by_concept = {
@@ -322,8 +393,8 @@ def build_concept_registry(
                     neighbors = tuple(str(p).strip() for p in raw_neighbors)
                     neighbors_by_concept = {}
                 else:
-                    neighbors = ()
-                    neighbors_by_concept = {}
+                    neighbors = neighbor_test_prompts
+                    neighbors_by_concept = neighbor_test_by_concept
 
                 concepts.append(
                     ConceptSpec(
@@ -337,6 +408,12 @@ def build_concept_registry(
                         neighbor_prompts=neighbors,
                         adversarial_prompts=adv,
                         neighbor_prompts_by_concept=neighbors_by_concept,
+                        neighbor_fit_prompts=neighbor_fit_prompts,
+                        neighbor_search_prompts=neighbor_search_prompts,
+                        neighbor_test_prompts=neighbor_test_prompts,
+                        neighbor_fit_by_concept=neighbor_fit_by_concept,
+                        neighbor_search_by_concept=neighbor_search_by_concept,
+                        neighbor_test_by_concept=neighbor_test_by_concept,
                         test_prompts_named=named,
                         test_prompts_unnamed=unnamed,
                         metadata=meta,
@@ -484,6 +561,18 @@ class PromptSplit:
                     "neighbor_prompts_by_concept": {
                         k: list(v) for k, v in c.neighbor_prompts_by_concept.items()
                     },
+                    "neighbor_fit_prompts": list(c.neighbor_fit_prompts),
+                    "neighbor_fit_by_concept": {
+                        k: list(v) for k, v in c.neighbor_fit_by_concept.items()
+                    },
+                    "neighbor_search_prompts": list(c.neighbor_search_prompts),
+                    "neighbor_search_by_concept": {
+                        k: list(v) for k, v in c.neighbor_search_by_concept.items()
+                    },
+                    "neighbor_test_prompts": list(c.neighbor_test_prompts),
+                    "neighbor_test_by_concept": {
+                        k: list(v) for k, v in c.neighbor_test_by_concept.items()
+                    },
                     "adversarial_prompts": list(c.adversarial_prompts),
                     "metadata": c.metadata,
                 }
@@ -518,6 +607,18 @@ class PromptSplit:
                 neighbor_prompts_by_concept={
                     k: tuple(v) for k, v in (c.get("neighbor_prompts_by_concept") or {}).items()
                 },
+                neighbor_fit_prompts=tuple(c.get("neighbor_fit_prompts") or ()),
+                neighbor_fit_by_concept={
+                    k: tuple(v) for k, v in (c.get("neighbor_fit_by_concept") or {}).items()
+                },
+                neighbor_search_prompts=tuple(c.get("neighbor_search_prompts") or ()),
+                neighbor_search_by_concept={
+                    k: tuple(v) for k, v in (c.get("neighbor_search_by_concept") or {}).items()
+                },
+                neighbor_test_prompts=tuple(c.get("neighbor_test_prompts") or ()),
+                neighbor_test_by_concept={
+                    k: tuple(v) for k, v in (c.get("neighbor_test_by_concept") or {}).items()
+                },
                 adversarial_prompts=tuple(c.get("adversarial_prompts") or ()),
                 neutral_prompts=tuple(manifest["neutral_prompts"]),
                 metadata=dict(c.get("metadata") or {}),
@@ -550,6 +651,9 @@ def split_fingerprint(registry: ConceptRegistry, seed: int) -> str:
                 "heldout": list(c.heldout_prompts),
                 "test": list(c.test_prompts),
                 "neighbor": list(c.neighbor_prompts),
+                "neighbor_fit": list(c.neighbor_fit_prompts),
+                "neighbor_search": list(c.neighbor_search_prompts),
+                "neighbor_test": list(c.neighbor_test_prompts),
                 "adversarial": list(c.adversarial_prompts),
             }
             for c in registry.concepts

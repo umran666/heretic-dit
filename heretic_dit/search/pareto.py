@@ -23,6 +23,7 @@ import torch
 from heretic_dit.benchmarks.concepts import ConceptSpec
 
 __all__ = [
+    "default_site_subsets_for_arch",
     "ParetoSearchConfig",
     "ParetoSearchResult",
     "create_pareto_study",
@@ -32,10 +33,21 @@ __all__ = [
 ]
 
 
+def default_site_subsets_for_arch(arch: str) -> Tuple[str, ...]:
+    """Architecture-aware site subsets for Optuna search."""
+    arch = arch.lower()
+    if arch in ("unet", "pixart"):
+        return ("all", "to_k", "to_v", "range")
+    elif arch in ("sd3", "flux"):
+        return ("all", "context_embedder", "pooled", "both")
+    return ("all", "range")
+
+
 @dataclass(frozen=True)
 class ParetoSearchConfig:
     """Hyperparameter search space boundaries for multi-objective abliteration."""
 
+    arch: str = "unet"
     lambda_preserve_range: Tuple[float, float] = (1e-2, 1e3)
     gamma_reg_range: Tuple[float, float] = (1e-4, 1.0)
     rank_k_choices: Tuple[int, ...] = (1, 2, 4, 8, 16)
@@ -45,10 +57,27 @@ class ParetoSearchConfig:
         "an oil painting",
         "a classic canvas",
     )
-    site_subset_choices: Tuple[str, ...] = ("all", "to_k", "to_v", "range")
-    alpha_range: Tuple[float, float] = (0.5, 2.0)
+    site_subset_choices: Optional[Tuple[str, ...]] = None
+    alpha_range: Tuple[float, float] = (0.1, 1.0)
+    allow_alpha_greater_than_one: bool = False
     n_trials: int = 25
     seed: int = 42
+    search_num_inference_steps: int = 15
+    eval_num_inference_steps: int = 30
+
+    def __post_init__(self) -> None:
+        if self.site_subset_choices is None:
+            object.__setattr__(
+                self,
+                "site_subset_choices",
+                default_site_subsets_for_arch(self.arch),
+            )
+        if not self.allow_alpha_greater_than_one and any(a > 1.0 for a in self.alpha_range):
+            raise ValueError(
+                f"alpha_range {self.alpha_range} contains values > 1.0 which project past "
+                "the orthogonal complement and may invert the concept rather than erase it. "
+                "Cap alpha at <= 1.0 or set allow_alpha_greater_than_one=True to override."
+            )
 
 
 @dataclass(frozen=True)

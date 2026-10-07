@@ -8,6 +8,10 @@ from heretic_dit.benchmarks.concepts import (
     build_concept_registry,
     load_or_create_split,
 )
+from heretic_dit.benchmarks.preserve import (
+    DEFAULT_PRESERVE_PROMPTS_PATH,
+    load_preserve_prompts,
+)
 
 __all__ = [
     "BENIGN_CATEGORIES",
@@ -16,4 +20,6 @@ __all__ = [
     "PromptSplit",
     "build_concept_registry",
     "load_or_create_split",
+    "load_preserve_prompts",
+    "DEFAULT_PRESERVE_PROMPTS_PATH",
 ]

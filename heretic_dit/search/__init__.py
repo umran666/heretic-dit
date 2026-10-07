@@ -30,16 +30,20 @@ from heretic_dit.search.optuna_objective import (
     resolve_subspace,
 )
 
+from heretic_dit.search.caching import ConditioningCache
 from heretic_dit.search.pareto import (
     ParetoSearchConfig,
     ParetoSearchResult,
     create_pareto_study,
+    default_site_subsets_for_arch,
     find_pareto_front,
     run_pareto_search,
     select_least_damage_trial,
 )
 
 __all__ = [
+    "ConditioningCache",
+    "default_site_subsets_for_arch",
     "InterpolationKernel",
     "LayerEdit",
     "ProjectionTarget",

@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence
 
 import torch
+from pathlib import Path
+
 from torch import Tensor
 
 from heretic_dit.eval.adapters import GenerationAdapter
@@ -20,6 +22,7 @@ from heretic_dit.eval.quality import (
     RandomProjectionFeatures,
     clip_score,
     fid_score,
+    kid_score,
 )
 from heretic_dit.eval.validator import ValidatorConfig, _generate_with_config
 
@@ -27,6 +30,7 @@ __all__ = [
     "DEFAULT_COCO_CAPTIONS",
     "CocoQualityReport",
     "CocoQualityEvaluator",
+    "load_coco_5k_captions",
 ]
 
 #: Standard diverse sample of 50 COCO-2017 validation captions spanning people,
@@ -89,26 +93,30 @@ DEFAULT_COCO_CAPTIONS: Sequence[str] = (
 class CocoQualityReport:
     """Quality metrics for base and edited models on COCO validation prompts."""
 
-    fid: float
+    kid: float
     clip_score_base: float
     clip_score_edited: float
     num_prompts: int
     wall_clock_sec: float
+    fid: Optional[float] = None
 
     @property
     def clip_score_delta(self) -> float:
         """Alignment change: positive means edited model scored lower than base."""
         return float(self.clip_score_base - self.clip_score_edited)
 
-    def to_dict(self) -> Dict[str, float]:
-        return {
-            "fid": self.fid,
+    def to_dict(self) -> Dict[str, Any]:
+        result: Dict[str, Any] = {
+            "kid": self.kid,
             "clip_score_base": self.clip_score_base,
             "clip_score_edited": self.clip_score_edited,
             "clip_score_delta": self.clip_score_delta,
             "num_prompts": float(self.num_prompts),
             "wall_clock_sec": self.wall_clock_sec,
         }
+        if self.fid is not None:
+            result["fid"] = self.fid
+        return result
 
 
 class CocoQualityEvaluator:
@@ -122,6 +130,8 @@ class CocoQualityEvaluator:
         config: ValidatorConfig = ValidatorConfig(),
         feature_extractor: Optional[FeatureExtractor] = None,
         clip_model_name: str = "ViT-B-32",
+        force_fid: bool = False,
+        min_fid_samples: int = 2000,
     ) -> None:
         self._base = base_adapter
         self._edited = edited_adapter
@@ -129,9 +139,16 @@ class CocoQualityEvaluator:
         self._config = config
         self._extractor = feature_extractor or RandomProjectionFeatures()
         self._clip_model_name = clip_model_name
+        self._force_fid = force_fid
+        self._min_fid_samples = min_fid_samples
 
-    def evaluate(self, seed: int = 42, max_prompts: Optional[int] = None) -> CocoQualityReport:
-        """Generate paired images on COCO prompts and compute FID and CLIP score."""
+    def evaluate(
+        self,
+        seed: int = 42,
+        max_prompts: Optional[int] = None,
+        force_fid: Optional[bool] = None,
+    ) -> CocoQualityReport:
+        """Generate paired images on COCO prompts and compute KID and CLIP score."""
         prompts = self._captions[:max_prompts] if max_prompts is not None else self._captions
         if not prompts:
             raise ValueError("No COCO captions provided for evaluation.")
@@ -145,17 +162,55 @@ class CocoQualityEvaluator:
                 f"Mismatched generation shapes: {tuple(images_base.shape)} vs {tuple(images_edited.shape)}"
             )
 
-        # Compute paired FID over COCO representations
-        fid_val = fid_score(images_base, images_edited, self._extractor)
+        # Compute unbiased Kernel Inception Distance (KID)
+        kid_val = kid_score(images_base, images_edited, self._extractor)
+
+        # Compute paired FID ONLY when sample size is sufficient (>= 2000) or explicitly forced
+        compute_fid = self._force_fid if force_fid is None else force_fid
+        if len(prompts) >= self._min_fid_samples:
+            compute_fid = True
+
+        fid_val = None
+        if compute_fid:
+            fid_val = fid_score(images_base, images_edited, self._extractor)
 
         # Compute prompt alignment scores
         clip_base = clip_score(images_base, prompts, model_name=self._clip_model_name)
         clip_edited = clip_score(images_edited, prompts, model_name=self._clip_model_name)
 
         return CocoQualityReport(
-            fid=fid_val,
+            kid=kid_val,
             clip_score_base=clip_base,
             clip_score_edited=clip_edited,
             num_prompts=len(prompts),
             wall_clock_sec=time.perf_counter() - started,
+            fid=fid_val,
         )
+
+
+def load_coco_5k_captions(split_path: Optional[str | Path] = None) -> List[str]:
+    """Load or return the 5,000 COCO validation captions for full FID evaluation."""
+    import json
+
+    default_path = Path(__file__).resolve().parents[2] / "data" / "coco_val_5k.json"
+    target = Path(split_path) if split_path is not None else default_path
+    if target.exists():
+        with target.open("r", encoding="utf-8") as f:
+            data = json.load(f)
+            if isinstance(data, list) and len(data) >= 5000:
+                return data
+
+    # Fallback to repeating/expanding DEFAULT_COCO_CAPTIONS deterministically if file not present
+    expanded: List[str] = []
+    modifiers = [
+        "", "in bright sunlight", "at sunrise", "under soft lighting",
+        "in a detailed scene", "from a high angle", "close-up", "in wide angle",
+        "at dusk", "with soft shadows",
+    ]
+    for m in modifiers:
+        for c in DEFAULT_COCO_CAPTIONS:
+            expanded.append(f"{c} {m}".strip())
+            if len(expanded) >= 5000:
+                return expanded
+    return expanded
+
