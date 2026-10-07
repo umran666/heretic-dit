@@ -8,8 +8,8 @@ This document tracks progress across all phases of the Heretic-DiT project. Ever
 
 | Phase | Description | Status | Test Status | Commit |
 |---|---|---|---|---|
-| **Phase 0** | Setup and Baseline Audit | **DONE** | 254 passed, 2 skipped | (Current) |
-| **Phase 1** | Architecture Site Registry (`ArchSpec`) | PENDING | - | - |
+| **Phase 0** | Setup and Baseline Audit | **DONE** | 254 passed, 2 skipped | `bf8e4d6` |
+| **Phase 1** | Architecture Site Registry (`ArchSpec`) | **DONE** | 259 passed, 2 skipped | (Current) |
 | **Phase 2** | Activation-Based, Token-Aligned Subspace Extraction | PENDING | - | - |
 | **Phase 3** | Damage-Minimizing Closed-Form Editor (`preserve_lstsq`) | PENDING | - | - |
 | **Phase 4** | Strict Prompt Splits & Leakage Prevention Test | PENDING | - | - |
@@ -57,7 +57,36 @@ Documented the 6 critical known issues in [`docs/AUDIT.md`](file:///c:/Users/sha
 
 ---
 
-## Next Steps: Phase 1
-- Implement `heretic_dit/architectures/sites.py` with abstract `ArchSpec` and concrete subclasses (`UNetSpec`, `PixArtSpec`, `SD3Spec`, `FluxSpec`).
-- Implement `tests/test_sites.py` with tiny randomly initialized real diffusers models verifying site discovery, output shapes, and bit-exact rollback.
-- Refactor `DiffusersModelAdapter` as a backward-compatible wrapper delegating to `ArchSpec`.
+## Phase 1: Architecture Site Registry (Completed)
+
+### 1. Architectural Implementation
+- Created [`heretic_dit/architectures/sites.py`](file:///c:/Users/shaik/Diffusion_Ablate/heretic_dit/architectures/sites.py) defining:
+  - `EditSite`: Contains `module_name`, `module`, `input_dim`, and `role` (`"text_kv" | "context_embedder" | "pooled"`).
+  - Abstract base `ArchSpec` declaring `name`, `edit_sites()`, `predict()`, and `encode_prompts()`.
+  - Concrete specifications:
+    - `UNetSpec`: SD1.x/2.x/SDXL cross-attention sites (`*attn2.to_k`, `*attn2.to_v`), strictly excluding `*attn1`.
+    - `PixArtSpec`: Cross-attention sites `transformer_blocks.*.attn2.to_k/to_v` ONLY, strictly protecting spatial self-attention `attn1`.
+    - `SD3Spec`: Primary sites `context_embedder` + `time_text_embed.text_embedder.linear_1`, optional block-0 `attn.add_k_proj/add_v_proj`. Strictly excludes image-stream `attn.to_k/to_v`.
+    - `FluxSpec`: Primary sites `context_embedder` + `time_text_embed.text_embedder.linear_1`. Strictly excludes `single_transformer_blocks` (shared text-image weights) and image-stream projections. Handles `guidance_embeds`, `img_ids`, `txt_ids`.
+    - `auto_detect_spec`: Automatic architecture identification based on model class names and structural attributes, with a fallback `GenericSpec`.
+- Refactored [`heretic_dit/architectures/diffusers_adapter.py`](file:///c:/Users/shaik/Diffusion_Ablate/heretic_dit/architectures/diffusers_adapter.py) to delegate target discovery and noise prediction to `self.spec` while preserving 100% backward compatibility for existing callers.
+
+### 2. Unit Testing & Verification
+- Created [`tests/test_sites.py`](file:///c:/Users/shaik/Diffusion_Ablate/tests/test_sites.py) testing tiny randomly initialized diffusers models (`UNet2DConditionModel`, `PixArtTransformer2DModel`, `SD3Transformer2DModel`, `FluxTransformer2DModel`).
+- Verified:
+  1. Exact site discovery with 0 self-attention or image-stream layers.
+  2. `predict()` executes cleanly across all 4 architectures and returns matching output shapes.
+  3. Edit application and context rollback restores weights bit-exactly on all sites.
+  4. Adapter integration test passes.
+- Test Suite Results:
+  - **`259 passed, 2 skipped in 30.00s`** (all tests pass).
+
+---
+
+## Next Steps: Phase 2
+- Implement `collect_site_inputs(spec, pipe, prompts, sites)` and `concept_subspace(pos, neg, k)` in `heretic_dit/core/subspace.py`.
+- Register forward pre-hooks on each `EditSite` to capture true input activations.
+- Implement causal token-filtering: isolate concept tokens + subsequent tokens + EOS, dropping padding vectors.
+- Support dynamic dimensions inferred from `site.input_dim` (removing hard-coded 768-D).
+- Generate $\ge 50$ paired prompt templates.
+

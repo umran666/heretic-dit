@@ -12,6 +12,7 @@ import torch
 import torch.nn as nn
 from torch import Tensor
 
+from heretic_dit.architectures.sites import ArchSpec, EditSite, auto_detect_spec
 from heretic_dit.core.projector import ProjectionMode, ProjectionSide, project_weights, project_weights_
 from heretic_dit.interfaces import EditSpec, NoisePredictor
 
@@ -30,62 +31,54 @@ class DiffusersModelAdapter(NoisePredictor):
     """Adapter for Diffusers UNet and Diffusion Transformer (DiT) models.
     
     Provides:
-    - Automatic discovery of cross-attention key and value projection weights.
+    - Automatic discovery of cross-attention key and value projection weights via ArchSpec.
     - Activation capture during diffusion inference via forward hooks.
     - Safe in-place parameter editing with context-managed rollbacks.
     - Implementation of the `NoisePredictor` protocol for epsilon-drift evaluation.
     """
 
-    def __init__(self, model: nn.Module, is_dit: bool = False):
+    def __init__(self, model: nn.Module, is_dit: bool = False, spec: Optional[ArchSpec] = None):
         """Initialize adapter.
         
         Args:
             model: The denoising backbone (UNet2DConditionModel or DiT transformer).
-            is_dit: True if the model is a Diffusion Transformer (e.g. Flux, SD3, PixArt).
+            is_dit: Backward-compatibility flag. If spec is not given and is_dit=True,
+                   auto_detect_spec will properly identify the DiT variant.
+            spec: Explicit ArchSpec instance (UNetSpec, PixArtSpec, SD3Spec, FluxSpec, GenericSpec).
         """
         super().__init__()
         self.model = model
         self.is_dit = is_dit
+        self.spec: ArchSpec = spec if spec is not None else auto_detect_spec(model)
         self.target_layers: Dict[str, TargetLayerInfo] = self._discover_target_layers()
 
     def _discover_target_layers(self) -> Dict[str, TargetLayerInfo]:
-        """Discover cross-attention key and value projection layers."""
+        """Discover valid edit sites delegating to self.spec."""
         targets: Dict[str, TargetLayerInfo] = {}
+        sites = self.spec.edit_sites(self.model)
 
-        for name, module in self.model.named_modules():
-            # Check for standard cross-attention projection layers
-            # In UNet: attn2 is cross-attention (attn1 is self-attention)
-            # In DiT: joint_blocks or cross_attn modules
-            if not hasattr(module, "weight") or not isinstance(module.weight, (torch.nn.Parameter, Tensor)):
-                continue
-
+        for s in sites:
+            name = s.module_name
+            module = s.module
+            weight_shape = tuple(module.weight.shape)
             lower_name = name.lower()
-            is_cross = False
-            layer_type = "other"
 
-            # Detect key and value projections
-            if any(k in lower_name for k in ["to_k", "k_proj", "key"]):
+            if any(k in lower_name for k in ["to_k", "k_proj", "key", "add_k"]):
                 layer_type = "key"
-            elif any(v in lower_name for v in ["to_v", "v_proj", "value"]):
+            elif any(v in lower_name for v in ["to_v", "v_proj", "value", "add_v"]):
                 layer_type = "value"
             elif any(q in lower_name for q in ["to_q", "q_proj", "query"]):
                 layer_type = "query"
+            else:
+                layer_type = s.role
 
-            if layer_type in ("key", "value"):
-                # Determine if it is cross-attention
-                if "attn2" in lower_name or "cross" in lower_name or "context" in lower_name:
-                    is_cross = True
-                elif self.is_dit:
-                    # In DiT, attention blocks typically process joint text-image tokens
-                    is_cross = True
-
-                targets[name] = TargetLayerInfo(
-                    name=name,
-                    module=module,
-                    weight_shape=tuple(module.weight.shape),
-                    is_cross_attention=is_cross,
-                    layer_type=layer_type,
-                )
+            targets[name] = TargetLayerInfo(
+                name=name,
+                module=module,
+                weight_shape=weight_shape,
+                is_cross_attention=True,
+                layer_type=layer_type,
+            )
 
         return targets
 
@@ -103,18 +96,9 @@ class DiffusersModelAdapter(NoisePredictor):
         conditioning: Any,
         **kwargs: Any,
     ) -> Tensor:
-        """Evaluate model noise prediction epsilon_theta(x_t, t, c).
-        
-        Implements the `NoisePredictor` protocol.
-        """
-        # Call model forward pass
-        output = self.model(latents, timesteps, conditioning, **kwargs)
-        # Handle standard diffusers output dataclass (e.g., UNet2DConditionOutput.sample)
-        if hasattr(output, "sample"):
-            return output.sample
-        elif isinstance(output, tuple):
-            return output[0]
-        return output
+        """Evaluate model noise prediction epsilon_theta(x_t, t, c) via self.spec."""
+        return self.spec.predict(self.model, latents, timesteps, conditioning, **kwargs)
+
 
     def apply_edit(self, spec: EditSpec) -> Dict[str, Tensor]:
         """Apply an EditSpec to the target layers, returning original weights for rollback.
