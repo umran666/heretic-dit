@@ -129,15 +129,18 @@ def select_least_damage_trial(
     if max_concept_score is not None:
         filtered = [t for t in front if t.values[0] <= max_concept_score]
         if filtered:
-            front = filtered
+            def damage_score(trial: optuna.FrozenTrial) -> float:
+                return float(trial.values[1] + trial.values[2])
+            return min(filtered, key=damage_score)
 
-    # Select candidate minimizing combined damage: neutral drift + neighbor damage
-    def damage_score(trial: optuna.FrozenTrial) -> float:
-        # Weight neutral drift and neighbor damage equally
-        return float(trial.values[1] + trial.values[2])
+    # Fallback when no trial reached max_concept_score:
+    # Select candidate with lowest concept score among those with safe damage (LPIPS <= 0.15, neighbor damage <= 0.05)
+    safe_candidates = [t for t in front if t.values[1] <= 0.15 and t.values[2] <= 0.05]
+    if safe_candidates:
+        return min(safe_candidates, key=lambda t: t.values[0])
 
-    best = min(front, key=damage_score)
-    return best
+    # Otherwise pick knee point minimizing distance to ideal origin (0, 0, 0)
+    return min(front, key=lambda t: float(t.values[0]**2 + t.values[1]**2 + t.values[2]**2))
 
 
 def run_pareto_search(
