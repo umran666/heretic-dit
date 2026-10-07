@@ -232,16 +232,25 @@ def solve_preserve_lstsq(
     c_p: Optional[Tensor] = None,
     *,
     lambda_preserve: float = 1.0,
-    gamma_reg: float = 1e-3,
+    gamma_reg: float = 1e-2,
+    epsilon_reg: Optional[float] = None,
+    relative_gamma: bool = True,
+    subspace_projection: Optional[Tensor] = None,
+    return_info: bool = False,
     compute_dtype: torch.dtype = torch.float64,
-) -> Tensor:
+) -> Union[Tensor, Tuple[Tensor, Dict[str, Any]]]:
     """Solve closed-form damage-minimizing projection editor.
     
-    W* = argmin Σ_e ||W c_e - W0 c_a(e)||^2 + λ Σ_p ||W c_p - W0 c_p||^2 + γ ||W - W0||^2
+    W* = argmin (1/Ne) Σ_e ||W c_e - W0 c_a(e)||^2 + λ (1/Np) Σ_p ||W c_p - W0 c_p||^2 + γ ||W - W0||^2
     Closed form:
-      W* = (Σ W0 c_a c_e^T + λ Σ W0 c_p c_p^T + γ W0) · (Σ c_e c_e^T + λ Σ c_p c_p^T + γ I)^-1
+      M_ee = (1/Ne) C_e^T C_e
+      M_ae = (1/Ne) C_a^T C_e
+      M_pp = (1/Np) C_p^T C_p
+      A = M_ee + λ M_pp,  K = M_ae + λ M_pp
+      γ = ε · trace(A) / d  (scale-relative regularization)
+      W* = W0 (K + γ I) · (A + γ I)^-1
       
-    Computed via torch.linalg.solve in compute_dtype without explicit matrix inversion.
+    Computed via torch.linalg.solve in compute_dtype (float64 recommended).
     Supports 2D (out, in) and 3D batched expert (experts, out, in) weights.
     """
     if compute_dtype not in (torch.float32, torch.float64):
@@ -275,32 +284,67 @@ def solve_preserve_lstsq(
         if cp_comp is not None:
             _require_finite(cp_comp, "c_p")
 
-        M_ee = ce_comp.T @ ce_comp
-        M_ae = ca_comp.T @ ce_comp
-        M_pp = cp_comp.T @ cp_comp if cp_comp is not None else torch.zeros((in_dim, in_dim), dtype=compute_dtype)
+        n_e = max(ce_comp.shape[0], 1)
+        n_p = max(cp_comp.shape[0], 1) if cp_comp is not None else 1
+
+        # Token-normalized second moments
+        M_ee = (ce_comp.T @ ce_comp) / n_e
+        M_ae = (ca_comp.T @ ce_comp) / n_e
+        M_pp = ((cp_comp.T @ cp_comp) / n_p) if cp_comp is not None else torch.zeros((in_dim, in_dim), dtype=compute_dtype)
+
+        A = M_ee + lambda_val * M_pp
+        K = M_ae + lambda_val * M_pp
+
+        trace_A = float(torch.trace(A).item())
+        if relative_gamma:
+            eps = epsilon_reg if epsilon_reg is not None else gamma_val
+            effective_gamma = eps * (trace_A / in_dim)
+        else:
+            effective_gamma = gamma_val
 
         eye = torch.eye(in_dim, dtype=compute_dtype)
-        A = M_ee + lambda_val * M_pp + gamma_val * eye
-        K = M_ae + lambda_val * M_pp + gamma_val * eye
+        A_reg = A + effective_gamma * eye
+        K_reg = K + effective_gamma * eye
 
         # Enforce exact symmetry for numerical stability
-        A = 0.5 * (A + A.T)
+        A_reg = 0.5 * (A_reg + A_reg.T)
+
+        cond_A = float(torch.linalg.cond(A_reg).item())
 
         if w_comp.ndim == 2:
-            B = w_comp @ K
-            # Solve W* A = B  <=>  A W*.T = B.T
-            w_star_T = torch.linalg.solve(A, B.T)
+            B = w_comp @ K_reg
+            # Solve W* A_reg = B  <=>  A_reg W*.T = B.T
+            w_star_T = torch.linalg.solve(A_reg, B.T)
             w_star = w_star_T.T
         else:
             e = w_comp.shape[0]
-            K_exp = K.unsqueeze(0).expand(e, -1, -1)
+            K_exp = K_reg.unsqueeze(0).expand(e, -1, -1)
             B = torch.bmm(w_comp, K_exp)
-            A_exp = A.unsqueeze(0).expand(e, -1, -1)
+            A_exp = A_reg.unsqueeze(0).expand(e, -1, -1)
             w_star = torch.linalg.solve(A_exp, B.transpose(-1, -2)).transpose(-1, -2)
+
+        if subspace_projection is not None:
+            # Baseline ablation only: constrain delta strictly to subspace V V^T
+            V = subspace_projection.detach().to(device="cpu", dtype=compute_dtype)
+            if V.ndim == 1:
+                V = V.unsqueeze(1)
+            P_v = V @ V.T
+            delta = w_star - w_comp
+            w_star = w_comp + delta @ P_v
 
         _require_finite(w_star, "solved weight")
         res = w_star.to(device=weight.device, dtype=weight.dtype)
         _require_finite(res, "solved weight in native dtype")
+
+        if return_info:
+            info = {
+                "cond_A": cond_A,
+                "effective_gamma": float(effective_gamma),
+                "trace_A": trace_A,
+                "n_e": n_e,
+                "n_p": n_p,
+            }
+            return res, info
         return res
 
 

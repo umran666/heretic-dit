@@ -13,7 +13,17 @@ from heretic_dit.eval.classifiers import (
     ClipZeroShotClassifier,
     ImagenetteClassifier,
     check_neighbor_preservation,
+    compute_neighbor_damage,
     specificity_gap,
+)
+from heretic_dit.eval.proxy import (
+    PromptClassProxyReport,
+    ProxyEvaluationReport,
+    TokenGroupStats,
+    compute_token_r,
+    evaluate_prompt_class_proxy,
+    gate_proxy_report,
+    partition_token_positions,
 )
 from heretic_dit.eval.coco import (
     DEFAULT_COCO_CAPTIONS,
@@ -74,6 +84,14 @@ __all__ = [
     "ImagenetteClassifier",
     "specificity_gap",
     "check_neighbor_preservation",
+    "compute_neighbor_damage",
+    "compute_token_r",
+    "partition_token_positions",
+    "evaluate_prompt_class_proxy",
+    "gate_proxy_report",
+    "TokenGroupStats",
+    "PromptClassProxyReport",
+    "ProxyEvaluationReport",
     "FeatureExtractor",
     "InceptionV3Features",
     "QualityEvaluator",

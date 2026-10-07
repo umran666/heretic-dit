@@ -29,6 +29,7 @@ from heretic_dit.baselines.textual_inversion import (
     TextualInversionRecovery,
 )
 from heretic_dit.baselines.training_backend import TrainingOutcome
+from heretic_dit.baselines.uce import compute_uce_edits
 
 __all__ = [
     "FinetuneRecovery",
@@ -40,4 +41,5 @@ __all__ = [
     "TextualInversionRecovery",
     "DummyTextualInversionBackend",
     "TrainingOutcome",
+    "compute_uce_edits",
 ]

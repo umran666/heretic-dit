@@ -27,6 +27,7 @@ __all__ = [
     "ClipMultiClassScorer",
     "specificity_gap",
     "check_neighbor_preservation",
+    "compute_neighbor_damage",
 ]
 
 #: The 10 Imagenette classes with their ImageNet-1k WordNet IDs.
@@ -462,4 +463,24 @@ def check_neighbor_preservation(
         if (base_val - edited_val) > max_margin:
             passed = False
     return passed, deltas
+
+
+def compute_neighbor_damage(
+    base_self_scores: Sequence[float],
+    edited_self_scores: Sequence[float],
+) -> float:
+    """Compute mean degradation on neighbor artists: mean over artists of max(0, base - edited).
+
+    If the edited model preserves or improves neighbor scores, damage is 0.0.
+    If neighbor scores degrade, damage is positive and proportional to the drop.
+    """
+    if len(base_self_scores) != len(edited_self_scores):
+        raise ValueError(
+            f"Counts mismatch: base has {len(base_self_scores)} scores, edited has {len(edited_self_scores)}."
+        )
+    if not base_self_scores:
+        raise ValueError("Score sequences cannot be empty.")
+
+    losses = [max(0.0, float(b - e)) for b, e in zip(base_self_scores, edited_self_scores)]
+    return float(sum(losses) / len(losses))
 

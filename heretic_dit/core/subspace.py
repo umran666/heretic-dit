@@ -33,7 +33,7 @@ __all__ = [
     "Shrinkage", "aggregate_activations", "mean_difference", "contrastive_pca",
     "subspace_svd", "compute_covariance",
     "collect_site_inputs", "concept_subspace", "generate_paired_prompts",
-    "find_token_span", "PAIRED_STYLE_TEMPLATES",
+    "find_token_span", "find_concept_only_span", "PAIRED_STYLE_TEMPLATES",
 ]
 
 _FLOAT_DTYPES = (torch.float16, torch.bfloat16, torch.float32, torch.float64)
@@ -537,6 +537,66 @@ def find_token_span(
     return (found_start, eos_idx)
 
 
+def find_concept_only_span(
+    tokenizer: Any,
+    prompt: str,
+    concept_phrase: Optional[str],
+) -> Tuple[int, int]:
+    """Find the exact [start, end] token span corresponding strictly to concept_phrase."""
+    if not concept_phrase:
+        return (1, 1)
+
+    encoded = tokenizer(
+        prompt,
+        padding="max_length",
+        max_length=getattr(tokenizer, "model_max_length", 77),
+        truncation=True,
+        return_tensors="pt",
+    )
+    input_ids = encoded.input_ids[0].tolist()
+
+    def get_clean_ids(text: str) -> List[int]:
+        res = tokenizer(text, add_special_tokens=False)
+        ids = res.input_ids if hasattr(res, "input_ids") else res["input_ids"]
+        if ids and isinstance(ids[0], list):
+            ids = ids[0]
+        return ids
+
+    c_ids = get_clean_ids(concept_phrase)
+    c_ids_sp = get_clean_ids(" " + concept_phrase)
+    candidates = [c_ids, c_ids_sp] if c_ids_sp != c_ids else [c_ids]
+
+    found_start = None
+    found_len = 1
+    for cand in candidates:
+        if not cand:
+            continue
+        c_len = len(cand)
+        for i in range(len(input_ids) - c_len + 1):
+            if input_ids[i : i + c_len] == cand:
+                found_start = i
+                found_len = c_len
+                break
+        if found_start is not None:
+            break
+
+    if found_start is None:
+        for cand in candidates:
+            for token_id in cand:
+                if token_id in input_ids:
+                    found_start = input_ids.index(token_id)
+                    found_len = 1
+                    break
+            if found_start is not None:
+                break
+
+    if found_start is None:
+        found_start = 1 if len(input_ids) > 1 else 0
+        found_len = 1
+
+    return (found_start, found_start + found_len - 1)
+
+
 @torch.no_grad()
 def collect_site_inputs(
     spec: Any,
@@ -545,25 +605,18 @@ def collect_site_inputs(
     sites: Sequence[Any],
     *,
     concept_phrase: Optional[str] = None,
+    token_mode: Literal["all", "concept_only", "span"] = "span",
     compute_dtype: torch.dtype = torch.float64,
     device: Optional[Union[str, torch.device]] = None,
 ) -> Dict[str, Tensor]:
     """Capture input activations at target EditSites via forward pre-hooks.
     
-    Drops padding tokens and isolates causal concept tokens up to EOS for sequence
-    sites, and captures full pooled vectors for pooled sites.
-    
-    Args:
-        spec: ArchSpec instance.
-        pipe: Diffusers pipeline or model wrapper.
-        prompts: Text prompts to encode and evaluate.
-        sites: EditSite sequence.
-        concept_phrase: Optional concept phrase for causal token alignment.
-        compute_dtype: Desired return dtype (torch.float64 recommended).
-        device: Device to execute forward passes on.
-        
-    Returns:
-        Dict mapping site.module_name to (N, site.input_dim) activation Tensor.
+    Supports:
+    - token_mode="all": captures ALL token positions (BOS, content, EOS, and all padding).
+      Used for preserve activations c_p to regularize the entire sequence and padding space.
+    - token_mode="concept_only": isolates strictly the concept-specific tokens [start, end].
+      Used for concept activations c_e so non-concept tokens map to themselves.
+    - token_mode="span": captures content tokens up to EOS (default).
     """
     model = getattr(pipe, "transformer", None) or getattr(pipe, "unet", None) or pipe
     first_param = next(model.parameters(), None)
@@ -625,13 +678,25 @@ def collect_site_inputs(
                 if act.ndim == 3:
                     act = act.squeeze(0)  # (S, D)
                 prompt = prompts[idx % len(prompts)]
-                start_idx, end_idx = 0, act.shape[0] - 1
-                if tokenizer is not None:
-                    start_idx, end_idx = find_token_span(tokenizer, prompt, concept_phrase)
+                if token_mode == "all":
+                    tokens = act.view(-1, s.input_dim).to(dtype=compute_dtype)
+                elif token_mode == "concept_only":
+                    if tokenizer is not None and concept_phrase is not None:
+                        start_idx, end_idx = find_concept_only_span(tokenizer, prompt, concept_phrase)
+                    else:
+                        start_idx, end_idx = 0, act.shape[0] - 1
                     start_idx = max(0, min(start_idx, act.shape[0] - 1))
                     end_idx = max(start_idx, min(end_idx, act.shape[0] - 1))
+                    tokens = act[start_idx : end_idx + 1].view(-1, s.input_dim).to(dtype=compute_dtype)
+                else:  # "span"
+                    if tokenizer is not None:
+                        start_idx, end_idx = find_token_span(tokenizer, prompt, concept_phrase)
+                    else:
+                        start_idx, end_idx = 0, act.shape[0] - 1
+                    start_idx = max(0, min(start_idx, act.shape[0] - 1))
+                    end_idx = max(start_idx, min(end_idx, act.shape[0] - 1))
+                    tokens = act[start_idx : end_idx + 1].view(-1, s.input_dim).to(dtype=compute_dtype)
 
-                tokens = act[start_idx : end_idx + 1].view(-1, s.input_dim).to(dtype=compute_dtype)
                 kept_tokens.append(tokens)
 
             if kept_tokens:

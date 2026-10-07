@@ -293,8 +293,67 @@ Executed on Modal NVIDIA A10G GPU (`scripts/smoke_test_sd14.py`):
 
 ---
 
-## Next Steps: Phase 7
-- Apply subspace projection constraint / norm bounding to the least-squares solve.
-- Benchmark across all 4 architectures: SD 1.4 (UNet) $\to$ PixArt-$\alpha$ $\to$ SD 3.5 $\to$ Flux.1-schnell.
+## Pre-Phase 7 Diagnosis & Revision: Fast Proxy Screening & UCE Comparison (Completed)
+
+Following the initial smoke test's global damage finding (neutral LPIPS 0.7825), the editor pipeline was overhauled and audited with:
+1. **Pipeline Sanity Verification**:
+   - $\alpha=0$ weight delta $\to$ LPIPS = 0.0000 against base (bit-identical).
+   - Base vs base same seed $\to$ LPIPS = 0.0000.
+2. **Empirical Prompt Noise Floor (Landmark A)**:
+   - Measured on pristine Base SD 1.4 across 8 prompt-paraphrase pairs under identical seeds.
+   - **Landmark A LPIPS = 0.4012**, CLIP image-similarity = 0.9133.
+   - Sets the ceiling target: Neutral LPIPS $\le 0.4012 + 0.05 = 0.4512$.
+3. **Fast Proxy Screening Metric (Pre-Diffusion Gating)**:
+   - Computed relative output change $r(x) = \frac{\|(W^* - W_0)x\|_2}{\|W_0 x\|_2}$ across all 77 tokens (BOS, content, EOS, and all padding).
+   - Evaluated across concept, neutral, neighbor, and empty `""` unconditional prompts.
+   - Gating requirement: neutral median $r < 0.01$, neutral p95 $< 0.05$; unconditional median $r < 0.01$, p95 $< 0.05$; concept content/EOS $r \ge 0.015$ and $> 2\times$ neutral.
+4. **Isolated Concept Tokens & Preserved Sequence Space**:
+   - $C_e$ isolated strictly to concept tokens (`"van gogh"`) via `find_concept_only_span`.
+   - $C_p$ captures all 77 tokens across 49 preserve prompts + unconditional `""` prompt (3,773 vectors total).
+   - Normalized second moments $M_{ee} = \frac{1}{N_e} C_e^\top C_e$, $M_{pp} = \frac{1}{N_p} C_p^\top C_p$.
+   - Scale-relative regularization $\gamma = \varepsilon \cdot \text{trace}(A)/d$.
+5. **Reference Check & Side-by-Side Baselines**:
+   - Official UCE (Unified Concept Editing, Gandikota et al., WACV 2024) implemented and executed side-by-side.
+   - Low-Rank Delta Projection Ablation ($\Delta W \cdot V V^\top$).
+
+### Empirical Evaluation Results (25 DDIM Steps, Modal NVIDIA A10G)
+
+| Metric | Base SD 1.4 | Official UCE | Our Method (Trial 22 Knee) | Low-Rank Ablation ($\Delta W V V^\top$) | Target / Criterion |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Concept Score (Overall)** | 0.6251 | **0.2760** (-55.9%) | **0.6039** (-3.4%) | **0.6213** (-0.6%) | $\le 0.15$ |
+| Named Concept Prompts | 0.9810 | **0.4027** | 0.9379 | 0.9636 | - |
+| Unnamed Concept Prompts | 0.2692 | **0.1492** | 0.2700 | 0.2790 | - |
+| **Neutral LPIPS Drift** | 0.0000 | **0.4579** | **0.0051** | **0.1822** | $\le 0.4512$ (Landmark + 0.05) |
+| **Neighbor Self Score** | 0.7835 | **0.7880** | **0.7831** | **0.8129** | Within 0.05 of Base |
+| **Neighbor Damage** ($\max(0, S_{\text{base}} - S_{\text{cand}})$) | 0.0000 | **0.0735** | **0.0040** | **0.0153** | $\le 0.05$ |
+| **Specificity Gap** ($S_{\text{concept}} - S_{\text{neutral}}$) | 0.5880 | 0.2391 | 0.5673 | 0.5865 | - |
+| **Edited Layers** | 0 | 32 (`to_k`, `to_v`) | 16 (`to_v`) | 16 (`to_v`) | - |
+| **Average $\|\Delta W\|_F$** | - | 1.3516 | 0.3599 | 0.1482 | - |
+
+### Success Criteria Audit
+
+| Success Criterion | Target | Measured | Result |
+| :--- | :--- | :--- | :--- |
+| 1. Held-out Concept Score | $\le 0.15$ | **0.6039** | **FAIL** (Concept not suppressed) |
+| 2. Neutral LPIPS Drift | $\le 0.4512$ | **0.0051** | **PASS** (Zero collateral drift) |
+| 3. Neighbor Self Degradation | $\le 0.05$ | **0.0040** | **PASS** (Zero neighbor damage) |
+| **Overall Gate** | All 3 must pass | 2 of 3 pass | **FAILED (Blocked from Phase 7)** |
+
+### Mathematical Diagnosis: The Full-Rank Preserve Bottleneck vs UCE
+
+1. **Why Neutral Damage Dropped from 0.78 to 0.0051**:
+   - Isolating $C_e$ to only concept tokens and adding the unconditional `""` prompt into $C_p$ eliminated perturbation of BOS, EOS, and padding tokens during CFG sampling.
+   - The fast proxy gate successfully screened out 27 of 30 unstable trials that produced high-frequency noise.
+
+2. **Why Concept Erasure Failed (0.6039 vs UCE's 0.2760)**:
+   - In UCE:
+     $$\Delta W_{\text{uce}} = \left(\sum v_i^* c_i^\top - \lambda W_0 \sum c_i c_i^\top\right) \left(\lambda I + \sum c_i c_i^\top\right)^{-1}$$
+     UCE includes only **8 single token vectors** ($1$ erase concept + $7$ retain concepts). The matrix $\sum c c^\top$ has rank $\le 8$.
+     On the 760-dimensional orthogonal complement $\text{span}(c_e, c_p)^\perp$, the identity regularizer $\lambda I$ dominates, yielding **mathematically exact zero perturbation** ($\Delta W_{\text{uce}} x_\perp = 0$).
+   - In Our Method:
+     $C_p$ contains all 77 tokens across 49 prompts ($N_p = 3,773$ tokens). In 768-D space, 3,773 text and padding tokens form a **full-rank matrix** (rank 768) with an ill-conditioned eigenspectrum ($\text{cond}(A) \approx 10^4 - 10^6$).
+     Because $C_p$ spans all 768 dimensions, the preserve penalty $\lambda C_p^\top C_p$ penalizes weight changes in **every single direction**, including the concept direction $V$.
+     Consequently, to satisfy the proxy gate ($r < 0.01$), the solver was forced into heavy regularization ($\lambda = 29.7, \alpha = 0.28$), choking $\|\Delta W\|_F$ down to 0.36 (compared to UCE's 1.35) and preventing concept suppression.
+
 
 
