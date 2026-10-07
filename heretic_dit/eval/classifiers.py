@@ -23,6 +23,10 @@ __all__ = [
     "ImagenetteClassifier",
     "ClipZeroShotClassifier",
     "ClipStyleScorer",
+    "ClipOpenSetStyleScorer",
+    "ClipMultiClassScorer",
+    "specificity_gap",
+    "check_neighbor_preservation",
 ]
 
 #: The 10 Imagenette classes with their ImageNet-1k WordNet IDs.
@@ -335,3 +339,127 @@ class ClipStyleScorer:
             image_features = model.encode_image(batch)
             image_features = F.normalize(image_features.float(), dim=-1)
         return _clip_softmax_confidence(image_features, text_features, target_index=0)
+
+
+class ClipOpenSetStyleScorer(ClipStyleScorer):
+    """Open-set style presence scorer using OpenCLIP ViT-L-14.
+
+    Evaluates style presence against an open set of competing art styles
+    and neutral photographic counter-prompts. Defaults to ViT-L-14 for high-capacity
+    fine-grained artistic style discrimination.
+    """
+
+    def __init__(
+        self,
+        model_name: str = "ViT-L-14",
+        pretrained: str = "openai",
+        style_templates: Sequence[str] = (
+            "a painting in the style of {}",
+            "an artwork in the style of {}",
+            "a picture that looks like it was painted by {}",
+        ),
+        counter_templates: Sequence[str] = (
+            "a plain photograph",
+            "a regular photo taken with a camera",
+        ),
+        competing_styles: Optional[Sequence[str]] = None,
+        device: Optional[str] = None,
+    ) -> None:
+        super().__init__(
+            model_name=model_name,
+            pretrained=pretrained,
+            style_templates=style_templates,
+            counter_templates=counter_templates,
+            competing_styles=competing_styles,
+            device=device,
+        )
+
+
+class ClipMultiClassScorer(ClipZeroShotClassifier):
+    """Multi-class CLIP scorer using OpenCLIP ViT-B-32 over target and neighbor classes.
+
+    Returns softmax probability distribution over all registered classes.
+    """
+
+    def __init__(
+        self,
+        classes: Sequence[str],
+        model_name: str = "ViT-B-32",
+        pretrained: str = "openai",
+        templates: Sequence[str] = (
+            "a painting in the style of {}",
+            "an artwork in the style of {}",
+            "a rendering of {}",
+            "a photo of {}",
+        ),
+        device: Optional[str] = None,
+    ) -> None:
+        super().__init__(
+            concepts=classes,
+            model_name=model_name,
+            pretrained=pretrained,
+            templates=templates,
+            device=device,
+        )
+
+    def score_all_classes(self, images: Tensor | Sequence[Any]) -> Sequence[Dict[str, float]]:
+        """Return dict of {class_name: probability} per image."""
+        model, text_features = self._ensure_features()
+        batch = _as_image_batch(images)
+        resized = _resize(batch, 224)
+        normalized = _normalize(resized, _CLIP_MEAN, _CLIP_STD).to(self._device_used)
+        with torch.no_grad():
+            image_features = model.encode_image(normalized)
+            image_features = F.normalize(image_features.float(), dim=-1)
+            logits = 100.0 * image_features @ text_features.to(image_features.dtype).T
+            probs = F.softmax(logits, dim=-1)
+        results = []
+        for row in probs:
+            results.append({cls: float(row[i]) for i, cls in enumerate(self._concepts)})
+        return results
+
+
+def specificity_gap(concept_scores: Sequence[float], neutral_scores: Sequence[float]) -> float:
+    """Compute the specificity gap: S_concept - S_neutral.
+
+    A high specificity gap on the base model indicates strong concept identification.
+    After erasure, S_concept should drop close to S_neutral.
+    """
+    if not concept_scores:
+        raise ValueError("concept_scores cannot be empty.")
+    if not neutral_scores:
+        raise ValueError("neutral_scores cannot be empty.")
+    s_concept = sum(concept_scores) / len(concept_scores)
+    s_neutral = sum(neutral_scores) / len(neutral_scores)
+    return float(s_concept - s_neutral)
+
+
+def check_neighbor_preservation(
+    base_scores: Mapping[str, float],
+    edited_scores: Mapping[str, float],
+    max_margin: float = 0.05,
+) -> tuple[bool, Dict[str, float]]:
+    """Verify that neighbor concept accuracy / style presence stays within margin of base.
+
+    Args:
+        base_scores: Mapping from neighbor name to base model score.
+        edited_scores: Mapping from neighbor name to edited model score.
+        max_margin: Maximum allowed drop in score (default 0.05, i.e. 5 percentage points).
+
+    Returns:
+        (passed, deltas): passed is True if all neighbor drops are <= max_margin.
+                          deltas maps neighbor name to score change (edited - base).
+    """
+    deltas: Dict[str, float] = {}
+    passed = True
+    for name, base_val in base_scores.items():
+        if name not in edited_scores:
+            raise KeyError(f"Neighbor {name!r} missing from edited_scores.")
+        edited_val = edited_scores[name]
+        delta = float(edited_val - base_val)
+        deltas[name] = delta
+        # Check if score dropped by more than max_margin
+        if (base_val - edited_val) > max_margin:
+            passed = False
+    return passed, deltas
+

@@ -13,7 +13,7 @@ This document tracks progress across all phases of the Heretic-DiT project. Ever
 | **Phase 2** | Activation-Based, Token-Aligned Subspace Extraction | **DONE** | 264 passed, 2 skipped | `00e78a8` |
 | **Phase 3** | Damage-Minimizing Closed-Form Editor (`preserve_lstsq`) | **DONE** | 270 passed, 2 skipped | `3450e51` |
 | **Phase 4** | Strict Prompt Splits & Leakage Prevention Test | **DONE** | 276 passed, 2 skipped | `b365299` |
-| **Phase 5** | Comprehensive Evaluation Suite & Calibration Landmarks | PENDING | - | - |
+| **Phase 5** | Comprehensive Evaluation Suite & Calibration Landmarks | **DONE** | 283 passed, 2 skipped | (Current) |
 | **Phase 6** | Multi-Objective Optuna Pareto Search | PENDING | - | - |
 | **Phase 7** | Benchmark Runs on All 4 Architectures (SD1.4, PixArt, SD3.5, Flux) | PENDING | - | - |
 | **Phase 8** | Robustness & Adversarial Recovery Stress Tests | PENDING | - | - |
@@ -170,15 +170,57 @@ Documented the 6 critical known issues in [`docs/AUDIT.md`](file:///c:/Users/sha
 
 ---
 
-## Next Steps: Phase 5
-- Comprehensive Evaluation Suite:
-  1. Implement OpenCLIP ViT-L-14 open-set style scorer + ViT-B-32 multi-class scorer.
-  2. Implement specificity gap ($S_{\text{concept}} - S_{\text{neutral}}$) and neighbor preservation check ($\le 5$ pt margin vs base).
-  3. COCO-2017 val quality evaluation (FID via `clean-fid` / `torch-fidelity` + CLIP score).
-  4. Calibrated paired LPIPS + CLIP similarity landmarks:
-     - (a) Base vs Base with paraphrase prompt.
-     - (b) SD 1.4 vs SD 1.5.
-  5. Structural weight audit: assert non-site parameters bit-identical to base.
-  6. Standardized logging to `results/<arch>/<concept>/<run_id>/metrics.json` with seed and config hash.
+## Phase 5: Comprehensive Evaluation Suite & Calibration Landmarks (Completed)
+
+### 1. Implementation
+- **OpenCLIP Fine-Grained & Multi-Class Scorers** ([`heretic_dit/eval/classifiers.py`](file:///c:/Users/shaik/Diffusion_Ablate/heretic_dit/eval/classifiers.py)):
+  - Implemented `ClipOpenSetStyleScorer`: Evaluates target style presence with high capacity OpenCLIP ViT-L-14 against an open set of competing art styles and photographic counter-prompts.
+  - Implemented `ClipMultiClassScorer`: Multi-class probability distribution estimator via OpenCLIP ViT-B-32 with softmax normalization across target, neighbor, and control concepts.
+  - Implemented `specificity_gap(concept_scores, neutral_scores)`: Quantifies discrimination margin $S_{\text{gap}} = \bar{S}_{\text{concept}} - \bar{S}_{\text{neutral}}$.
+  - Implemented `check_neighbor_preservation(base_scores, edited_scores, max_margin=0.05)`: Verifies that artistic neighbor preservation does not degrade beyond $\le 5$ percentage points of base performance.
+
+- **COCO-2017 Validation Quality Evaluation** ([`heretic_dit/eval/coco.py`](file:///c:/Users/shaik/Diffusion_Ablate/heretic_dit/eval/coco.py)):
+  - Built `CocoQualityEvaluator` over 50 diverse standard COCO-2017 validation captions across people, vehicles, animals, indoor scenes, food, and landscapes.
+  - Computes paired elementwise FID (`fid_score`) and CLIP prompt-image alignment (`clip_score`).
+  - Returns `CocoQualityReport` capturing FID, base CLIP score, edited CLIP score, alignment delta, and execution wall-clock time.
+
+- **Calibrated Landmarks** ([`heretic_dit/eval/landmarks.py`](file:///c:/Users/shaik/Diffusion_Ablate/heretic_dit/eval/landmarks.py)):
+  - Landmark A (`evaluate_paraphrase_landmark`): Measures paired LPIPS and CLIP image-image similarity between base model generations from original vs paraphrased prompts under identical seeds, defining the sampler noise floor.
+  - Landmark B (`evaluate_cross_model_landmark`): Measures cross-checkpoint variation between SD 1.4 and SD 1.5 across identical prompts and seeds, defining the expected model distance ceiling.
+  - Implemented `clip_image_similarity(images_a, images_b)` for elementwise cosine similarity between visual embeddings.
+
+- **Structural Parameter Audit** ([`heretic_dit/eval/structural_audit.py`](file:///c:/Users/shaik/Diffusion_Ablate/heretic_dit/eval/structural_audit.py)):
+  - Built `audit_model_parameters(base_model, edited_model, spec)`: Inspects every parameter tensor across the network.
+  - Strictly asserts that all parameters outside `spec.edit_sites(base_model)` remain **100% bit-identical** (`torch.equal(p_base, p_edited)`).
+  - Returns `StructuralAuditReport` with detailed mutation breakdown and `assert_clean()` assertion guard.
+
+- **Standardized Metrics Logging** ([`heretic_dit/eval/logging.py`](file:///c:/Users/shaik/Diffusion_Ablate/heretic_dit/eval/logging.py)):
+  - Built `log_metrics` and `load_metrics` writing to structured paths `results/<arch>/<concept>/<run_id>/metrics.json`.
+  - Computes canonical deterministic SHA-256 `config_hash` from experiment configuration.
+  - Automatically logs UTC timestamp, seed, architecture, concept, full config, and all evaluation metrics.
+
+### 2. Unit Testing & Verification
+- Created [`tests/test_phase5_eval.py`](file:///c:/Users/shaik/Diffusion_Ablate/tests/test_phase5_eval.py):
+  1. `test_specificity_gap`: Verified math and error handling.
+  2. `test_neighbor_preservation`: Verified passing on drops $\le 0.05$ and failing when any neighbor drops $> 0.05$.
+  3. `test_clip_scorers_initialization`: Verified ViT-L-14 and ViT-B-32 scorer setups and templates.
+  4. `test_coco_quality_evaluator`: Verified paired COCO evaluation, FID calculation, and `CocoQualityReport` schema.
+  5. `test_paraphrase_landmark_evaluation`: Verified Landmark A measurement and reporting.
+  6. `test_structural_audit_clean_and_tampered`: Verified permitted edit site changes pass with `non_site_bit_identical=True`, while unauthorized non-site changes (e.g. layer norms, self-attention) trigger `AssertionError`.
+  7. `test_metrics_logging`: Verified standardized path creation, `config_hash` calculation, and metric roundtripping.
+- Full Test Suite Results:
+  - **`283 passed, 2 skipped, 2 warnings in 29.79s`** (all non-CUDA tests pass).
+
+---
+
+## Next Steps: Phase 6
+- Multi-Objective Optuna Pareto Search:
+  1. Define search space over hyperparameters: $\lambda_{\text{preserve}} \in [10^{-2}, 10^3]$, $\gamma_{\text{reg}} \in [10^{-4}, 10^0]$, rank $k \in \{1, 2, 4, 8, 16\}$, site subsets, and contrastive anchor phrases.
+  2. Multi-objective Pareto optimization on `search_prompts`:
+     - Objective 1: Minimize target concept score on `search_prompts`.
+     - Objective 2: Maximize specificity gap ($S_{\text{gap}} = S_{\text{concept}} - S_{\text{neutral}}$).
+     - Objective 3: Minimize neighbor degradation $\max_{\text{neighbor}} (S_{\text{base}} - S_{\text{edited}})$.
+     - Objective 4: Minimize LPIPS drift on neutral prompts.
+  3. Automatic Pareto frontier selection: select the knee point with minimal damage, then evaluate **once** on held-out `test_prompts`.
 
 
