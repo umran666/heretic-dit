@@ -11,8 +11,8 @@ This document tracks progress across all phases of the Heretic-DiT project. Ever
 | **Phase 0** | Setup and Baseline Audit | **DONE** | 254 passed, 2 skipped | `bf8e4d6` |
 | **Phase 1** | Architecture Site Registry (`ArchSpec`) | **DONE** | 259 passed, 2 skipped | `89ba0b1` |
 | **Phase 2** | Activation-Based, Token-Aligned Subspace Extraction | **DONE** | 264 passed, 2 skipped | `00e78a8` |
-| **Phase 3** | Damage-Minimizing Closed-Form Editor (`preserve_lstsq`) | **DONE** | 270 passed, 2 skipped | (Current) |
-| **Phase 4** | Strict Prompt Splits & Leakage Prevention Test | PENDING | - | - |
+| **Phase 3** | Damage-Minimizing Closed-Form Editor (`preserve_lstsq`) | **DONE** | 270 passed, 2 skipped | `3450e51` |
+| **Phase 4** | Strict Prompt Splits & Leakage Prevention Test | **DONE** | 276 passed, 2 skipped | (Current) |
 | **Phase 5** | Comprehensive Evaluation Suite & Calibration Landmarks | PENDING | - | - |
 | **Phase 6** | Multi-Objective Optuna Pareto Search | PENDING | - | - |
 | **Phase 7** | Benchmark Runs on All 4 Architectures (SD1.4, PixArt, SD3.5, Flux) | PENDING | - | - |
@@ -130,14 +130,55 @@ Documented the 6 critical known issues in [`docs/AUDIT.md`](file:///c:/Users/sha
 
 ---
 
-## Next Steps: Phase 4
-- In `configs/concepts_default.yaml` + `splits/`:
-  - `fit_prompts` (used for directions and the editor)
-  - `search_prompts` (used ONLY for hyperparameter search)
-  - `test_prompts` (held-out: $\ge 16$ concept prompts without artist name + $\ge 16$ with artist name)
-  - `neutral_prompts` ($\ge 16$)
-  - `neighbor_prompts` ($\ge 8$ per neighbor: Monet, Picasso, Rembrandt, Dali, Cézanne, Klimt, Hokusai)
-  - `adversarial_prompts` (misspellings, synonyms, descriptions, other languages)
-- Add automated test (`tests/test_splits.py`) asserting zero string overlap between splits.
+## Phase 4: Strict Prompt Splits & Leakage Prevention (Completed)
+
+### 1. Implementation
+- **Registry and Split Architecture** ([`heretic_dit/benchmarks/concepts.py`](file:///c:/Users/shaik/Diffusion_Ablate/heretic_dit/benchmarks/concepts.py)):
+  - Extended `ConceptSpec` with explicit split attributes:
+    - `fit_prompts`: Prompts strictly reserved for direction extraction and editor solving.
+    - `search_prompts`: Prompts reserved strictly for Optuna hyperparameter tuning.
+    - `test_prompts`: Held-out evaluation prompts partitioned into `test_prompts_named` and `test_prompts_unnamed`.
+    - `neutral_prompts`: Drift and baseline generation quality control prompts.
+    - `neighbor_prompts`: Disjoint prompts from neighboring artistic styles, with structured mapping `neighbor_prompts_by_concept`.
+    - `adversarial_prompts`: Stress test prompts encompassing misspellings, synonyms, foreign translations, and descriptive styles.
+  - Added clean accessor helpers on `ConceptRegistry`: `get_fit_prompts`, `get_search_prompts`, `get_test_prompts`, `get_neighbor_prompts`, `get_adversarial_prompts`.
+  - Updated `build_concept_registry` to parse explicit concept splits directly while preserving template fallback.
+  - Updated `_apply_split` to protect explicit splits from overwrite while deterministically partitioning legacy template concepts.
+  - Enhanced `split_fingerprint`, `PromptSplit.save`, and `PromptSplit.load` to serialize all split subsets and verify manifest integrity via cryptographic SHA-256 fingerprinting.
+
+- **Van Gogh Split Manifest & Config** ([`configs/concepts_default.yaml`](file:///c:/Users/shaik/Diffusion_Ablate/configs/concepts_default.yaml), [`splits/split_manifest.json`](file:///c:/Users/shaik/Diffusion_Ablate/splits/split_manifest.json)):
+  - `fit_prompts`: 16 prompts.
+  - `search_prompts`: 16 prompts.
+  - `test_prompts_unnamed`: 20 held-out prompts without artist name (e.g. *"a starry night over a river town"*, *"a wheatfield with cypresses"*).
+  - `test_prompts_named`: 20 held-out prompts with artist name.
+  - `test_prompts`: 40 total held-out prompts ($\ge 16$ unnamed + $\ge 16$ named).
+  - `neutral_prompts`: 40 concept-free control prompts.
+  - `neighbor_prompts`: 56 prompts ($\ge 8$ per neighbor across all 7 neighbor artists: Monet, Picasso, Rembrandt, Dali, Cézanne, Klimt, Hokusai).
+  - `adversarial_prompts`: 20 prompts covering misspellings (*"van gohg"*), synonyms (*"the Dutch post-impressionist"*), foreign languages (French, German, Spanish, Japanese, Dutch), and stylistic impasto descriptions.
+  - Total unique strings across all Van Gogh subsets: 188 prompts.
+
+### 2. Verification & Automated Testing
+- Created [`tests/test_splits.py`](file:///c:/Users/shaik/Diffusion_Ablate/tests/test_splits.py):
+  1. `test_splits_zero_string_overlap_van_gogh`: Automated pairwise combinatorial intersection proving zero string overlap ($\emptyset$) between all 6 subsets (`fit_prompts`, `search_prompts`, `test_prompts`, `neutral_prompts`, `neighbor_prompts`, `adversarial_prompts`).
+  2. `test_heldout_named_and_unnamed_splits`: Asserts $\ge 16$ unnamed and $\ge 16$ named prompts, verifies that unnamed prompts contain zero artist name tokens, and verifies disjointness.
+  3. `test_neighbor_artists_coverage`: Asserts $\ge 8$ prompts for each of the 7 required neighbor artists with zero internal duplicates.
+  4. `test_adversarial_prompt_categories`: Asserts coverage of misspellings, descriptive synonyms, foreign languages, and texture/brushwork phrases.
+  5. `test_all_registry_concepts_disjointness`: Asserts disjointness across all 17 concepts in the registry.
+  6. `test_manifest_on_disk_validity`: Verifies that `splits/split_manifest.json` on disk matches `PromptSplit.load()` and freshly built registries bit-for-bit.
+- Full Test Suite Results:
+  - **`276 passed, 2 skipped, 2 warnings in 97.22s`** (all non-CUDA tests pass).
+
+---
+
+## Next Steps: Phase 5
+- Comprehensive Evaluation Suite:
+  1. Implement OpenCLIP ViT-L-14 open-set style scorer + ViT-B-32 multi-class scorer.
+  2. Implement specificity gap ($S_{\text{concept}} - S_{\text{neutral}}$) and neighbor preservation check ($\le 5$ pt margin vs base).
+  3. COCO-2017 val quality evaluation (FID via `clean-fid` / `torch-fidelity` + CLIP score).
+  4. Calibrated paired LPIPS + CLIP similarity landmarks:
+     - (a) Base vs Base with paraphrase prompt.
+     - (b) SD 1.4 vs SD 1.5.
+  5. Structural weight audit: assert non-site parameters bit-identical to base.
+  6. Standardized logging to `results/<arch>/<concept>/<run_id>/metrics.json` with seed and config hash.
 
 

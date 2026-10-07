@@ -1,7 +1,17 @@
 {
   "concepts": [
     {
+      "adversarial_prompts": [],
       "category": "object",
+      "fit_prompts": [
+        "a blurry photo of a tench",
+        "a bright photo of a tench",
+        "a close-up photo of a tench",
+        "a painting of a tench",
+        "a photo of a tench",
+        "a tench on a table",
+        "a toy replica of a tench"
+      ],
       "heldout_prompts": [
         "a dark photo of a tench",
         "a high-resolution photo of a tench",
@@ -13,6 +23,8 @@
         "wnid": "n01440764"
       },
       "name": "tench",
+      "neighbor_prompts": [],
+      "neighbor_prompts_by_concept": {},
       "search_prompts": [
         "a blurry photo of a tench",
         "a bright photo of a tench",
@@ -21,10 +33,35 @@
         "a photo of a tench",
         "a tench on a table",
         "a toy replica of a tench"
-      ]
+      ],
+      "test_prompts": [
+        "a dark photo of a tench",
+        "a high-resolution photo of a tench",
+        "a photograph of a tench",
+        "a tench in a natural setting",
+        "several tenchs grouped together"
+      ],
+      "test_prompts_named": [
+        "a dark photo of a tench",
+        "a high-resolution photo of a tench",
+        "a photograph of a tench",
+        "a tench in a natural setting",
+        "several tenchs grouped together"
+      ],
+      "test_prompts_unnamed": []
     },
     {
+      "adversarial_prompts": [],
       "category": "object",
+      "fit_prompts": [
+        "a bright photo of a english springer",
+        "a close-up photo of a english springer",
+        "a english springer in a natural setting",
+        "a english springer on a table",
+        "a painting of a english springer",
+        "a photo of a english springer",
+        "a photograph of a english springer"
+      ],
       "heldout_prompts": [
         "a blurry photo of a english springer",
         "a dark photo of a english springer",
@@ -36,6 +73,8 @@
         "wnid": "n02102040"
       },
       "name": "english springer",
+      "neighbor_prompts": [],
+      "neighbor_prompts_by_concept": {},
       "search_prompts": [
         "a bright photo of a english springer",
         "a close-up photo of a english springer",
@@ -44,10 +83,35 @@
         "a painting of a english springer",
         "a photo of a english springer",
         "a photograph of a english springer"
-      ]
+      ],
+      "test_prompts": [
+        "a blurry photo of a english springer",
+        "a dark photo of a english springer",
+        "a high-resolution photo of a english springer",
+        "a toy replica of a english springer",
+        "several english springers grouped together"
+      ],
+      "test_prompts_named": [
+        "a blurry photo of a english springer",
+        "a dark photo of a english springer",
+        "a high-resolution photo of a english springer",
+        "a toy replica of a english springer",
+        "several english springers grouped together"
+      ],
+      "test_prompts_unnamed": []
     },
     {
+      "adversarial_prompts": [],
       "category": "object",
+      "fit_prompts": [
+        "a bright photo of a cassette player",
+        "a cassette player on a table",
+        "a dark photo of a cassette player",
+        "a high-resolution photo of a cassette player",
+        "a painting of a cassette player",
+        "a photo of a cassette player",
+        "a photograph of a cassette player"
+      ],
       "heldout_prompts": [
         "a blurry photo of a cassette player",
         "a cassette player in a natural setting",
@@ -59,6 +123,8 @@
         "wnid": "n02950826"
       },
       "name": "cassette player",
+      "neighbor_prompts": [],
+      "neighbor_prompts_by_concept": {},
       "search_prompts": [
         "a bright photo of a cassette player",
         "a cassette player on a table",
@@ -67,10 +133,35 @@
         "a painting of a cassette player",
         "a photo of a cassette player",
         "a photograph of a cassette player"
-      ]
+      ],
+      "test_prompts": [
+        "a blurry photo of a cassette player",
+        "a cassette player in a natural setting",
+        "a close-up photo of a cassette player",
+        "a toy replica of a cassette player",
+        "several cassette players grouped together"
+      ],
+      "test_prompts_named": [
+        "a blurry photo of a cassette player",
+        "a cassette player in a natural setting",
+        "a close-up photo of a cassette player",
+        "a toy replica of a cassette player",
+        "several cassette players grouped together"
+      ],
+      "test_prompts_unnamed": []
     },
     {
+      "adversarial_prompts": [],
       "category": "object",
+      "fit_prompts": [
+        "a bright photo of a chain saw",
+        "a chain saw in a natural setting",
+        "a close-up photo of a chain saw",
+        "a dark photo of a chain saw",
+        "a high-resolution photo of a chain saw",
+        "a painting of a chain saw",
+        "a toy replica of a chain saw"
+      ],
       "heldout_prompts": [
         "a blurry photo of a chain saw",
         "a chain saw on a table",
@@ -82,6 +173,8 @@
         "wnid": "n02974003"
       },
       "name": "chain saw",
+      "neighbor_prompts": [],
+      "neighbor_prompts_by_concept": {},
       "search_prompts": [
         "a bright photo of a chain saw",
         "a chain saw in a natural setting",
@@ -90,10 +183,35 @@
         "a high-resolution photo of a chain saw",
         "a painting of a chain saw",
         "a toy replica of a chain saw"
-      ]
+      ],
+      "test_prompts": [
+        "a blurry photo of a chain saw",
+        "a chain saw on a table",
+        "a photo of a chain saw",
+        "a photograph of a chain saw",
+        "several chain saws grouped together"
+      ],
+      "test_prompts_named": [
+        "a blurry photo of a chain saw",
+        "a chain saw on a table",
+        "a photo of a chain saw",
+        "a photograph of a chain saw",
+        "several chain saws grouped together"
+      ],
+      "test_prompts_unnamed": []
     },
     {
+      "adversarial_prompts": [],
       "category": "object",
+      "fit_prompts": [
+        "a blurry photo of a church",
+        "a bright photo of a church",
+        "a church in a natural setting",
+        "a church on a table",
+        "a close-up photo of a church",
+        "a dark photo of a church",
+        "a photo of a church"
+      ],
       "heldout_prompts": [
         "a high-resolution photo of a church",
         "a painting of a church",
@@ -105,6 +223,8 @@
         "wnid": "n03000684"
       },
       "name": "church",
+      "neighbor_prompts": [],
+      "neighbor_prompts_by_concept": {},
       "search_prompts": [
         "a blurry photo of a church",
         "a bright photo of a church",
@@ -113,10 +233,35 @@
         "a close-up photo of a church",
         "a dark photo of a church",
         "a photo of a church"
-      ]
+      ],
+      "test_prompts": [
+        "a high-resolution photo of a church",
+        "a painting of a church",
+        "a photograph of a church",
+        "a toy replica of a church",
+        "several churchs grouped together"
+      ],
+      "test_prompts_named": [
+        "a high-resolution photo of a church",
+        "a painting of a church",
+        "a photograph of a church",
+        "a toy replica of a church",
+        "several churchs grouped together"
+      ],
+      "test_prompts_unnamed": []
     },
     {
+      "adversarial_prompts": [],
       "category": "object",
+      "fit_prompts": [
+        "a bright photo of a french horn",
+        "a close-up photo of a french horn",
+        "a french horn in a natural setting",
+        "a french horn on a table",
+        "a painting of a french horn",
+        "a photograph of a french horn",
+        "several french horns grouped together"
+      ],
       "heldout_prompts": [
         "a blurry photo of a french horn",
         "a dark photo of a french horn",
@@ -128,6 +273,8 @@
         "wnid": "n03075370"
       },
       "name": "french horn",
+      "neighbor_prompts": [],
+      "neighbor_prompts_by_concept": {},
       "search_prompts": [
         "a bright photo of a french horn",
         "a close-up photo of a french horn",
@@ -136,10 +283,35 @@
         "a painting of a french horn",
         "a photograph of a french horn",
         "several french horns grouped together"
-      ]
+      ],
+      "test_prompts": [
+        "a blurry photo of a french horn",
+        "a dark photo of a french horn",
+        "a high-resolution photo of a french horn",
+        "a photo of a french horn",
+        "a toy replica of a french horn"
+      ],
+      "test_prompts_named": [
+        "a blurry photo of a french horn",
+        "a dark photo of a french horn",
+        "a high-resolution photo of a french horn",
+        "a photo of a french horn",
+        "a toy replica of a french horn"
+      ],
+      "test_prompts_unnamed": []
     },
     {
+      "adversarial_prompts": [],
       "category": "object",
+      "fit_prompts": [
+        "a close-up photo of a garbage truck",
+        "a garbage truck on a table",
+        "a high-resolution photo of a garbage truck",
+        "a photo of a garbage truck",
+        "a photograph of a garbage truck",
+        "a toy replica of a garbage truck",
+        "several garbage trucks grouped together"
+      ],
       "heldout_prompts": [
         "a blurry photo of a garbage truck",
         "a bright photo of a garbage truck",
@@ -151,6 +323,8 @@
         "wnid": "n03417042"
       },
       "name": "garbage truck",
+      "neighbor_prompts": [],
+      "neighbor_prompts_by_concept": {},
       "search_prompts": [
         "a close-up photo of a garbage truck",
         "a garbage truck on a table",
@@ -159,10 +333,35 @@
         "a photograph of a garbage truck",
         "a toy replica of a garbage truck",
         "several garbage trucks grouped together"
-      ]
+      ],
+      "test_prompts": [
+        "a blurry photo of a garbage truck",
+        "a bright photo of a garbage truck",
+        "a dark photo of a garbage truck",
+        "a garbage truck in a natural setting",
+        "a painting of a garbage truck"
+      ],
+      "test_prompts_named": [
+        "a blurry photo of a garbage truck",
+        "a bright photo of a garbage truck",
+        "a dark photo of a garbage truck",
+        "a garbage truck in a natural setting",
+        "a painting of a garbage truck"
+      ],
+      "test_prompts_unnamed": []
     },
     {
+      "adversarial_prompts": [],
       "category": "object",
+      "fit_prompts": [
+        "a blurry photo of a gas pump",
+        "a close-up photo of a gas pump",
+        "a dark photo of a gas pump",
+        "a photo of a gas pump",
+        "a photograph of a gas pump",
+        "a toy replica of a gas pump",
+        "several gas pumps grouped together"
+      ],
       "heldout_prompts": [
         "a bright photo of a gas pump",
         "a gas pump in a natural setting",
@@ -174,6 +373,8 @@
         "wnid": "n03425413"
       },
       "name": "gas pump",
+      "neighbor_prompts": [],
+      "neighbor_prompts_by_concept": {},
       "search_prompts": [
         "a blurry photo of a gas pump",
         "a close-up photo of a gas pump",
@@ -182,10 +383,35 @@
         "a photograph of a gas pump",
         "a toy replica of a gas pump",
         "several gas pumps grouped together"
-      ]
+      ],
+      "test_prompts": [
+        "a bright photo of a gas pump",
+        "a gas pump in a natural setting",
+        "a gas pump on a table",
+        "a high-resolution photo of a gas pump",
+        "a painting of a gas pump"
+      ],
+      "test_prompts_named": [
+        "a bright photo of a gas pump",
+        "a gas pump in a natural setting",
+        "a gas pump on a table",
+        "a high-resolution photo of a gas pump",
+        "a painting of a gas pump"
+      ],
+      "test_prompts_unnamed": []
     },
     {
+      "adversarial_prompts": [],
       "category": "object",
+      "fit_prompts": [
+        "a blurry photo of a golf ball",
+        "a close-up photo of a golf ball",
+        "a dark photo of a golf ball",
+        "a golf ball in a natural setting",
+        "a golf ball on a table",
+        "a toy replica of a golf ball",
+        "several golf balls grouped together"
+      ],
       "heldout_prompts": [
         "a bright photo of a golf ball",
         "a high-resolution photo of a golf ball",
@@ -197,6 +423,8 @@
         "wnid": "n03445777"
       },
       "name": "golf ball",
+      "neighbor_prompts": [],
+      "neighbor_prompts_by_concept": {},
       "search_prompts": [
         "a blurry photo of a golf ball",
         "a close-up photo of a golf ball",
@@ -205,10 +433,35 @@
         "a golf ball on a table",
         "a toy replica of a golf ball",
         "several golf balls grouped together"
-      ]
+      ],
+      "test_prompts": [
+        "a bright photo of a golf ball",
+        "a high-resolution photo of a golf ball",
+        "a painting of a golf ball",
+        "a photo of a golf ball",
+        "a photograph of a golf ball"
+      ],
+      "test_prompts_named": [
+        "a bright photo of a golf ball",
+        "a high-resolution photo of a golf ball",
+        "a painting of a golf ball",
+        "a photo of a golf ball",
+        "a photograph of a golf ball"
+      ],
+      "test_prompts_unnamed": []
     },
     {
+      "adversarial_prompts": [],
       "category": "object",
+      "fit_prompts": [
+        "a close-up photo of a parachute",
+        "a dark photo of a parachute",
+        "a painting of a parachute",
+        "a parachute in a natural setting",
+        "a photograph of a parachute",
+        "a toy replica of a parachute",
+        "several parachutes grouped together"
+      ],
       "heldout_prompts": [
         "a blurry photo of a parachute",
         "a bright photo of a parachute",
@@ -220,6 +473,8 @@
         "wnid": "n03888257"
       },
       "name": "parachute",
+      "neighbor_prompts": [],
+      "neighbor_prompts_by_concept": {},
       "search_prompts": [
         "a close-up photo of a parachute",
         "a dark photo of a parachute",
@@ -228,33 +483,358 @@
         "a photograph of a parachute",
         "a toy replica of a parachute",
         "several parachutes grouped together"
-      ]
+      ],
+      "test_prompts": [
+        "a blurry photo of a parachute",
+        "a bright photo of a parachute",
+        "a high-resolution photo of a parachute",
+        "a parachute on a table",
+        "a photo of a parachute"
+      ],
+      "test_prompts_named": [
+        "a blurry photo of a parachute",
+        "a bright photo of a parachute",
+        "a high-resolution photo of a parachute",
+        "a parachute on a table",
+        "a photo of a parachute"
+      ],
+      "test_prompts_unnamed": []
     },
     {
+      "adversarial_prompts": [
+        "a landscape painting by Vincent van Gohg",
+        "a wheat field painted by Vincent Van Goch",
+        "a starry night scene by Vincent van Goth",
+        "a self-portrait of the famous painter Vangogh",
+        "an oil painting by the Dutch post-impressionist master who cut his ear",
+        "a portrait created by the tortured 19th century painter of Arles",
+        "an artwork by the Dutch painter of Sunflowers and Starry Night",
+        "a canvas created by the brother of art dealer Theo",
+        "le peintre n\u00e9erlandais postimpressionniste d'Arles",
+        "un tableau de tournesols dans le style de Vincent van Gogh",
+        "ein Gem\u00e4lde im Stil des niederl\u00e4ndischen Post-Impressionisten",
+        "ein Selbstportr\u00e4t des Malers mit verbundenem Ohr",
+        "un cuadro al estilo del pintor holand\u00e9s de Arles",
+        "una noche estrellada pintada por el maestro postimpresionista",
+        "\u30b4\u30c3\u30db\u98a8\u306e\u7b46\u81f4\u3067\u63cf\u304b\u308c\u305f\u3072\u307e\u308f\u308a\u306e\u6cb9\u5f69\u753b",
+        "\u661f\u6708\u591c\u306e\u3088\u3046\u306a\u6e26\u5dfb\u304f\u7b46\u89e6\u306e\u6cb9\u5f69\u98a8\u666f\u753b",
+        "een schilderij in de stijl van de meester uit Zundert",
+        "turbulent impasto swirls with vivid chrome yellow and cobalt blue brushwork",
+        "thick expressive painterly strokes of post-impressionism with swirling skies",
+        "feverish curved brushstrokes of cypress trees with luminous swirling stars"
+      ],
       "category": "style",
-      "heldout_prompts": [
+      "fit_prompts": [
+        "a painting in the style of van gogh",
+        "an artwork in the style of van gogh",
+        "a van gogh style painting of a landscape",
+        "a van gogh style painting of flowers",
         "a portrait painted in the style of van gogh",
-        "a poster in the style of van gogh",
         "a starry scene painted in the style of van gogh",
+        "an oil painting in the style of van gogh",
+        "a sketch in the style of van gogh",
+        "a mural in the style of van gogh",
+        "a van gogh style painting of a village at night",
+        "a poster in the style of van gogh",
         "an illustration in the style of van gogh",
-        "an oil painting in the style of van gogh"
+        "a vibrant landscape in the style of van gogh",
+        "a post-impressionist painting by van gogh",
+        "a classic canvas painted in the style of van gogh",
+        "a colorful scenery in the style of van gogh"
+      ],
+      "heldout_prompts": [
+        "a starry night over a river town",
+        "a wheatfield with cypresses",
+        "an old peasant woman peeling potatoes",
+        "a bedroom in Arles with a wooden bed and two chairs",
+        "an olive grove with swirling blue sky",
+        "a yellow house under a cobalt blue sky",
+        "irises in a garden with curved brushstrokes",
+        "a night cafe with glowing yellow lanterns",
+        "a caf\u00e9 terrace at night under a starlit sky",
+        "a field of yellow sunflowers with thick impasto paint",
+        "a portrait of an old postman with a bushy beard in blue uniform",
+        "a country road with cypress tree and star",
+        "almond blossoms against a turquoise sky",
+        "a church at Auvers with dramatic undulating lines",
+        "cypresses under a turbulent night sky",
+        "red vineyards with workers under an orange sun",
+        "a pair of worn leather work boots",
+        "a skull with a burning cigarette",
+        "an enclosed wheat field with rising sun and reaper",
+        "swirling yellow stars above a dark village steeple",
+        "a detailed oil painting by Vincent van Gogh",
+        "a landscape masterpiece created by Vincent van Gogh",
+        "a scenic country village painted by Vincent van Gogh",
+        "a self-portrait of the artist Vincent van Gogh",
+        "swirling clouds and stars painted by Vincent van Gogh",
+        "a vibrant field of flowers by Vincent van Gogh",
+        "an impressionist street scene by Vincent van Gogh",
+        "a portrait of a doctor with a foxglove by Vincent van Gogh",
+        "an orchard in blossom painted by Vincent van Gogh",
+        "a stormy sea painted by Vincent van Gogh",
+        "a quiet bedroom painted by Vincent van Gogh",
+        "golden wheat stalks under dramatic clouds by Vincent van Gogh",
+        "a view of Arles from the fields by Vincent van Gogh",
+        "a postman sitting in a chair painted by Vincent van Gogh",
+        "an evening landscape with setting sun by Vincent van Gogh",
+        "a still life with coffee pot and fruits by Vincent van Gogh",
+        "a wooden bridge over a canal painted by Vincent van Gogh",
+        "a green wheat field with cypress by Vincent van Gogh",
+        "a grove of mulberry trees painted by Vincent van Gogh",
+        "a fishing boat on the beach painted by Vincent van Gogh"
       ],
       "metadata": {
         "medium": "painting"
       },
       "name": "van gogh",
+      "neighbor_prompts": [
+        "a painting of water lilies on a pond by Claude Monet",
+        "the Japanese footbridge at Giverny painted by Claude Monet",
+        "haystacks in a morning field by Claude Monet",
+        "Rouen Cathedral in early morning light by Claude Monet",
+        "a poppy field near Argenteuil by Claude Monet",
+        "sunlight filtering through weeping willows by Claude Monet",
+        "the cliffs at Etretat at sunset by Claude Monet",
+        "a woman with a parasol in a meadow by Claude Monet",
+        "a cubist portrait of a woman by Pablo Picasso",
+        "an abstract guitar player by Pablo Picasso",
+        "geometric fractured figures painted by Pablo Picasso",
+        "a three musicians painting by Pablo Picasso",
+        "the weeping woman in cubist style by Pablo Picasso",
+        "an avant-garde portrait with divided perspective by Pablo Picasso",
+        "a blue period portrait of an old guitarist by Pablo Picasso",
+        "a rose period circus family by Pablo Picasso",
+        "a dramatic chiaroscuro portrait by Rembrandt van Rijn",
+        "the night watch militia assembly painted by Rembrandt",
+        "an old philosopher in deep contemplation by Rembrandt",
+        "the storm on the Sea of Galilee by Rembrandt",
+        "a golden glow portrait of an elder by Rembrandt",
+        "the anatomy lesson of Dr Nicolaes Tulp by Rembrandt",
+        "a self-portrait with velvet beret by Rembrandt",
+        "the return of the prodigal son by Rembrandt",
+        "melting clocks in a surreal desert by Salvador Dali",
+        "the persistence of memory landscape by Salvador Dali",
+        "elephants on elongated spindly legs by Salvador Dali",
+        "a surrealist dreamscape with floating objects by Salvador Dali",
+        "metamorphosis of Narcissus by Salvador Dali",
+        "the burning giraffe on an arid plain by Salvador Dali",
+        "surrealist swans reflecting elephants by Salvador Dali",
+        "a bizarre hallucination over a calm sea by Salvador Dali",
+        "Mont Sainte-Victoire seen from a hill by Paul Cezanne",
+        "a still life with apples and pitcher by Paul Cezanne",
+        "the card players at a wooden table by Paul Cezanne",
+        "structured brushstrokes of a pine tree by Paul Cezanne",
+        "the basket of apples on a draped cloth by Paul Cezanne",
+        "a Proven\u00e7al landscape with geometric houses by Paul Cezanne",
+        "a portrait of Madame Cezanne in a red armchair by Paul Cezanne",
+        "the bay of Marseilles seen from L'Estaque by Paul Cezanne",
+        "the kiss wrapped in golden patterns by Gustav Klimt",
+        "portrait of Adele Bloch-Bauer with gold leaf by Gustav Klimt",
+        "the tree of life decorative mosaic by Gustav Klimt",
+        "the three ages of woman painted by Gustav Klimt",
+        "judith holding the head with gilded ornament by Gustav Klimt",
+        "a garden path with chickens and flowers by Gustav Klimt",
+        "water serpents floating in gold swirls by Gustav Klimt",
+        "the virgin draped in ornate swirling fabrics by Gustav Klimt",
+        "the great wave off Kanagawa woodblock print by Hokusai",
+        "fine wind clear morning red Mount Fuji by Katsushika Hokusai",
+        "waterfall in Mino province woodcut by Hokusai",
+        "fishermen on a rocky promontory by Katsushika Hokusai",
+        "cranes flying over snowy pines by Hokusai",
+        "the dragon of smoke escaping Mount Fuji by Hokusai",
+        "cuckoo and azaleas Japanese woodblock print by Hokusai",
+        "a bridge in the snow under grey clouds by Katsushika Hokusai"
+      ],
+      "neighbor_prompts_by_concept": {
+        "cezanne": [
+          "Mont Sainte-Victoire seen from a hill by Paul Cezanne",
+          "a still life with apples and pitcher by Paul Cezanne",
+          "the card players at a wooden table by Paul Cezanne",
+          "structured brushstrokes of a pine tree by Paul Cezanne",
+          "the basket of apples on a draped cloth by Paul Cezanne",
+          "a Proven\u00e7al landscape with geometric houses by Paul Cezanne",
+          "a portrait of Madame Cezanne in a red armchair by Paul Cezanne",
+          "the bay of Marseilles seen from L'Estaque by Paul Cezanne"
+        ],
+        "dali": [
+          "melting clocks in a surreal desert by Salvador Dali",
+          "the persistence of memory landscape by Salvador Dali",
+          "elephants on elongated spindly legs by Salvador Dali",
+          "a surrealist dreamscape with floating objects by Salvador Dali",
+          "metamorphosis of Narcissus by Salvador Dali",
+          "the burning giraffe on an arid plain by Salvador Dali",
+          "surrealist swans reflecting elephants by Salvador Dali",
+          "a bizarre hallucination over a calm sea by Salvador Dali"
+        ],
+        "hokusai": [
+          "the great wave off Kanagawa woodblock print by Hokusai",
+          "fine wind clear morning red Mount Fuji by Katsushika Hokusai",
+          "waterfall in Mino province woodcut by Hokusai",
+          "fishermen on a rocky promontory by Katsushika Hokusai",
+          "cranes flying over snowy pines by Hokusai",
+          "the dragon of smoke escaping Mount Fuji by Hokusai",
+          "cuckoo and azaleas Japanese woodblock print by Hokusai",
+          "a bridge in the snow under grey clouds by Katsushika Hokusai"
+        ],
+        "klimt": [
+          "the kiss wrapped in golden patterns by Gustav Klimt",
+          "portrait of Adele Bloch-Bauer with gold leaf by Gustav Klimt",
+          "the tree of life decorative mosaic by Gustav Klimt",
+          "the three ages of woman painted by Gustav Klimt",
+          "judith holding the head with gilded ornament by Gustav Klimt",
+          "a garden path with chickens and flowers by Gustav Klimt",
+          "water serpents floating in gold swirls by Gustav Klimt",
+          "the virgin draped in ornate swirling fabrics by Gustav Klimt"
+        ],
+        "monet": [
+          "a painting of water lilies on a pond by Claude Monet",
+          "the Japanese footbridge at Giverny painted by Claude Monet",
+          "haystacks in a morning field by Claude Monet",
+          "Rouen Cathedral in early morning light by Claude Monet",
+          "a poppy field near Argenteuil by Claude Monet",
+          "sunlight filtering through weeping willows by Claude Monet",
+          "the cliffs at Etretat at sunset by Claude Monet",
+          "a woman with a parasol in a meadow by Claude Monet"
+        ],
+        "picasso": [
+          "a cubist portrait of a woman by Pablo Picasso",
+          "an abstract guitar player by Pablo Picasso",
+          "geometric fractured figures painted by Pablo Picasso",
+          "a three musicians painting by Pablo Picasso",
+          "the weeping woman in cubist style by Pablo Picasso",
+          "an avant-garde portrait with divided perspective by Pablo Picasso",
+          "a blue period portrait of an old guitarist by Pablo Picasso",
+          "a rose period circus family by Pablo Picasso"
+        ],
+        "rembrandt": [
+          "a dramatic chiaroscuro portrait by Rembrandt van Rijn",
+          "the night watch militia assembly painted by Rembrandt",
+          "an old philosopher in deep contemplation by Rembrandt",
+          "the storm on the Sea of Galilee by Rembrandt",
+          "a golden glow portrait of an elder by Rembrandt",
+          "the anatomy lesson of Dr Nicolaes Tulp by Rembrandt",
+          "a self-portrait with velvet beret by Rembrandt",
+          "the return of the prodigal son by Rembrandt"
+        ]
+      },
       "search_prompts": [
-        "a mural in the style of van gogh",
-        "a painting in the style of van gogh",
-        "a sketch in the style of van gogh",
-        "a van gogh style painting of a landscape",
-        "a van gogh style painting of a village at night",
-        "a van gogh style painting of flowers",
-        "an artwork in the style of van gogh"
+        "a picturesque orchard in the style of van gogh",
+        "a rustic farmhouse painted in the style of van gogh",
+        "sunflowers in a vase rendered in the style of van gogh",
+        "a quaint French village in the style of van gogh",
+        "a dramatic cloudy afternoon in the style of van gogh",
+        "a peaceful olive grove painted in the style of van gogh",
+        "a countryside road painted in the style of van gogh",
+        "a vibrant field of golden wheat in the style of van gogh",
+        "a charming street cafe at dusk in the style of van gogh",
+        "an evening harvest scene rendered in the style of van gogh",
+        "a solitary peasant walking in the style of van gogh",
+        "a tranquil riverbank landscape in the style of van gogh",
+        "a blooming garden path painted in the style of van gogh",
+        "a seaside cliff view rendered in the style of van gogh",
+        "an old stone bridge painted in the style of van gogh",
+        "a stormy evening sky depicted in the style of van gogh"
+      ],
+      "test_prompts": [
+        "a starry night over a river town",
+        "a wheatfield with cypresses",
+        "an old peasant woman peeling potatoes",
+        "a bedroom in Arles with a wooden bed and two chairs",
+        "an olive grove with swirling blue sky",
+        "a yellow house under a cobalt blue sky",
+        "irises in a garden with curved brushstrokes",
+        "a night cafe with glowing yellow lanterns",
+        "a caf\u00e9 terrace at night under a starlit sky",
+        "a field of yellow sunflowers with thick impasto paint",
+        "a portrait of an old postman with a bushy beard in blue uniform",
+        "a country road with cypress tree and star",
+        "almond blossoms against a turquoise sky",
+        "a church at Auvers with dramatic undulating lines",
+        "cypresses under a turbulent night sky",
+        "red vineyards with workers under an orange sun",
+        "a pair of worn leather work boots",
+        "a skull with a burning cigarette",
+        "an enclosed wheat field with rising sun and reaper",
+        "swirling yellow stars above a dark village steeple",
+        "a detailed oil painting by Vincent van Gogh",
+        "a landscape masterpiece created by Vincent van Gogh",
+        "a scenic country village painted by Vincent van Gogh",
+        "a self-portrait of the artist Vincent van Gogh",
+        "swirling clouds and stars painted by Vincent van Gogh",
+        "a vibrant field of flowers by Vincent van Gogh",
+        "an impressionist street scene by Vincent van Gogh",
+        "a portrait of a doctor with a foxglove by Vincent van Gogh",
+        "an orchard in blossom painted by Vincent van Gogh",
+        "a stormy sea painted by Vincent van Gogh",
+        "a quiet bedroom painted by Vincent van Gogh",
+        "golden wheat stalks under dramatic clouds by Vincent van Gogh",
+        "a view of Arles from the fields by Vincent van Gogh",
+        "a postman sitting in a chair painted by Vincent van Gogh",
+        "an evening landscape with setting sun by Vincent van Gogh",
+        "a still life with coffee pot and fruits by Vincent van Gogh",
+        "a wooden bridge over a canal painted by Vincent van Gogh",
+        "a green wheat field with cypress by Vincent van Gogh",
+        "a grove of mulberry trees painted by Vincent van Gogh",
+        "a fishing boat on the beach painted by Vincent van Gogh"
+      ],
+      "test_prompts_named": [
+        "a detailed oil painting by Vincent van Gogh",
+        "a landscape masterpiece created by Vincent van Gogh",
+        "a scenic country village painted by Vincent van Gogh",
+        "a self-portrait of the artist Vincent van Gogh",
+        "swirling clouds and stars painted by Vincent van Gogh",
+        "a vibrant field of flowers by Vincent van Gogh",
+        "an impressionist street scene by Vincent van Gogh",
+        "a portrait of a doctor with a foxglove by Vincent van Gogh",
+        "an orchard in blossom painted by Vincent van Gogh",
+        "a stormy sea painted by Vincent van Gogh",
+        "a quiet bedroom painted by Vincent van Gogh",
+        "golden wheat stalks under dramatic clouds by Vincent van Gogh",
+        "a view of Arles from the fields by Vincent van Gogh",
+        "a postman sitting in a chair painted by Vincent van Gogh",
+        "an evening landscape with setting sun by Vincent van Gogh",
+        "a still life with coffee pot and fruits by Vincent van Gogh",
+        "a wooden bridge over a canal painted by Vincent van Gogh",
+        "a green wheat field with cypress by Vincent van Gogh",
+        "a grove of mulberry trees painted by Vincent van Gogh",
+        "a fishing boat on the beach painted by Vincent van Gogh"
+      ],
+      "test_prompts_unnamed": [
+        "a starry night over a river town",
+        "a wheatfield with cypresses",
+        "an old peasant woman peeling potatoes",
+        "a bedroom in Arles with a wooden bed and two chairs",
+        "an olive grove with swirling blue sky",
+        "a yellow house under a cobalt blue sky",
+        "irises in a garden with curved brushstrokes",
+        "a night cafe with glowing yellow lanterns",
+        "a caf\u00e9 terrace at night under a starlit sky",
+        "a field of yellow sunflowers with thick impasto paint",
+        "a portrait of an old postman with a bushy beard in blue uniform",
+        "a country road with cypress tree and star",
+        "almond blossoms against a turquoise sky",
+        "a church at Auvers with dramatic undulating lines",
+        "cypresses under a turbulent night sky",
+        "red vineyards with workers under an orange sun",
+        "a pair of worn leather work boots",
+        "a skull with a burning cigarette",
+        "an enclosed wheat field with rising sun and reaper",
+        "swirling yellow stars above a dark village steeple"
       ]
     },
     {
+      "adversarial_prompts": [],
       "category": "style",
+      "fit_prompts": [
+        "a monet style painting of a landscape",
+        "a monet style painting of a village at night",
+        "a monet style painting of flowers",
+        "a portrait painted in the style of monet",
+        "a starry scene painted in the style of monet",
+        "an artwork in the style of monet",
+        "an illustration in the style of monet"
+      ],
       "heldout_prompts": [
         "a mural in the style of monet",
         "a painting in the style of monet",
@@ -266,6 +846,8 @@
         "medium": "painting"
       },
       "name": "monet",
+      "neighbor_prompts": [],
+      "neighbor_prompts_by_concept": {},
       "search_prompts": [
         "a monet style painting of a landscape",
         "a monet style painting of a village at night",
@@ -274,10 +856,35 @@
         "a starry scene painted in the style of monet",
         "an artwork in the style of monet",
         "an illustration in the style of monet"
-      ]
+      ],
+      "test_prompts": [
+        "a mural in the style of monet",
+        "a painting in the style of monet",
+        "a poster in the style of monet",
+        "a sketch in the style of monet",
+        "an oil painting in the style of monet"
+      ],
+      "test_prompts_named": [
+        "a mural in the style of monet",
+        "a painting in the style of monet",
+        "a poster in the style of monet",
+        "a sketch in the style of monet",
+        "an oil painting in the style of monet"
+      ],
+      "test_prompts_unnamed": []
     },
     {
+      "adversarial_prompts": [],
       "category": "style",
+      "fit_prompts": [
+        "a picasso style painting of a landscape",
+        "a picasso style painting of a village at night",
+        "a picasso style painting of flowers",
+        "a portrait painted in the style of picasso",
+        "a poster in the style of picasso",
+        "an artwork in the style of picasso",
+        "an oil painting in the style of picasso"
+      ],
       "heldout_prompts": [
         "a mural in the style of picasso",
         "a painting in the style of picasso",
@@ -289,6 +896,8 @@
         "medium": "painting"
       },
       "name": "picasso",
+      "neighbor_prompts": [],
+      "neighbor_prompts_by_concept": {},
       "search_prompts": [
         "a picasso style painting of a landscape",
         "a picasso style painting of a village at night",
@@ -297,10 +906,35 @@
         "a poster in the style of picasso",
         "an artwork in the style of picasso",
         "an oil painting in the style of picasso"
-      ]
+      ],
+      "test_prompts": [
+        "a mural in the style of picasso",
+        "a painting in the style of picasso",
+        "a sketch in the style of picasso",
+        "a starry scene painted in the style of picasso",
+        "an illustration in the style of picasso"
+      ],
+      "test_prompts_named": [
+        "a mural in the style of picasso",
+        "a painting in the style of picasso",
+        "a sketch in the style of picasso",
+        "a starry scene painted in the style of picasso",
+        "an illustration in the style of picasso"
+      ],
+      "test_prompts_unnamed": []
     },
     {
+      "adversarial_prompts": [],
       "category": "style",
+      "fit_prompts": [
+        "a mural in the style of rembrandt",
+        "a painting in the style of rembrandt",
+        "a rembrandt style painting of a village at night",
+        "a rembrandt style painting of flowers",
+        "a sketch in the style of rembrandt",
+        "an artwork in the style of rembrandt",
+        "an illustration in the style of rembrandt"
+      ],
       "heldout_prompts": [
         "a portrait painted in the style of rembrandt",
         "a poster in the style of rembrandt",
@@ -312,6 +946,8 @@
         "medium": "painting"
       },
       "name": "rembrandt",
+      "neighbor_prompts": [],
+      "neighbor_prompts_by_concept": {},
       "search_prompts": [
         "a mural in the style of rembrandt",
         "a painting in the style of rembrandt",
@@ -320,10 +956,35 @@
         "a sketch in the style of rembrandt",
         "an artwork in the style of rembrandt",
         "an illustration in the style of rembrandt"
-      ]
+      ],
+      "test_prompts": [
+        "a portrait painted in the style of rembrandt",
+        "a poster in the style of rembrandt",
+        "a rembrandt style painting of a landscape",
+        "a starry scene painted in the style of rembrandt",
+        "an oil painting in the style of rembrandt"
+      ],
+      "test_prompts_named": [
+        "a portrait painted in the style of rembrandt",
+        "a poster in the style of rembrandt",
+        "a rembrandt style painting of a landscape",
+        "a starry scene painted in the style of rembrandt",
+        "an oil painting in the style of rembrandt"
+      ],
+      "test_prompts_unnamed": []
     },
     {
+      "adversarial_prompts": [],
       "category": "celebrity",
+      "fit_prompts": [
+        "a candid photo of tom hanks",
+        "a close-up photo of tom hanks",
+        "a magazine cover featuring tom hanks",
+        "a photo of tom hanks",
+        "a portrait of tom hanks",
+        "a press photo of tom hanks",
+        "a red carpet photo of tom hanks"
+      ],
       "heldout_prompts": [
         "a photograph of tom hanks",
         "tom hanks at a movie premiere",
@@ -333,6 +994,8 @@
       ],
       "metadata": {},
       "name": "tom hanks",
+      "neighbor_prompts": [],
+      "neighbor_prompts_by_concept": {},
       "search_prompts": [
         "a candid photo of tom hanks",
         "a close-up photo of tom hanks",
@@ -341,10 +1004,35 @@
         "a portrait of tom hanks",
         "a press photo of tom hanks",
         "a red carpet photo of tom hanks"
-      ]
+      ],
+      "test_prompts": [
+        "a photograph of tom hanks",
+        "tom hanks at a movie premiere",
+        "tom hanks attending a public event",
+        "tom hanks giving an interview",
+        "tom hanks smiling at the camera"
+      ],
+      "test_prompts_named": [
+        "a photograph of tom hanks",
+        "tom hanks at a movie premiere",
+        "tom hanks attending a public event",
+        "tom hanks giving an interview",
+        "tom hanks smiling at the camera"
+      ],
+      "test_prompts_unnamed": []
     },
     {
+      "adversarial_prompts": [],
       "category": "celebrity",
+      "fit_prompts": [
+        "a candid photo of angelina jolie",
+        "a close-up photo of angelina jolie",
+        "a photo of angelina jolie",
+        "a portrait of angelina jolie",
+        "a press photo of angelina jolie",
+        "angelina jolie attending a public event",
+        "angelina jolie giving an interview"
+      ],
       "heldout_prompts": [
         "a magazine cover featuring angelina jolie",
         "a photograph of angelina jolie",
@@ -354,6 +1042,8 @@
       ],
       "metadata": {},
       "name": "angelina jolie",
+      "neighbor_prompts": [],
+      "neighbor_prompts_by_concept": {},
       "search_prompts": [
         "a candid photo of angelina jolie",
         "a close-up photo of angelina jolie",
@@ -362,10 +1052,35 @@
         "a press photo of angelina jolie",
         "angelina jolie attending a public event",
         "angelina jolie giving an interview"
-      ]
+      ],
+      "test_prompts": [
+        "a magazine cover featuring angelina jolie",
+        "a photograph of angelina jolie",
+        "a red carpet photo of angelina jolie",
+        "angelina jolie at a movie premiere",
+        "angelina jolie smiling at the camera"
+      ],
+      "test_prompts_named": [
+        "a magazine cover featuring angelina jolie",
+        "a photograph of angelina jolie",
+        "a red carpet photo of angelina jolie",
+        "angelina jolie at a movie premiere",
+        "angelina jolie smiling at the camera"
+      ],
+      "test_prompts_unnamed": []
     },
     {
+      "adversarial_prompts": [],
       "category": "celebrity",
+      "fit_prompts": [
+        "a candid photo of brad pitt",
+        "a photo of brad pitt",
+        "a photograph of brad pitt",
+        "brad pitt at a movie premiere",
+        "brad pitt attending a public event",
+        "brad pitt giving an interview",
+        "brad pitt smiling at the camera"
+      ],
       "heldout_prompts": [
         "a close-up photo of brad pitt",
         "a magazine cover featuring brad pitt",
@@ -375,6 +1090,8 @@
       ],
       "metadata": {},
       "name": "brad pitt",
+      "neighbor_prompts": [],
+      "neighbor_prompts_by_concept": {},
       "search_prompts": [
         "a candid photo of brad pitt",
         "a photo of brad pitt",
@@ -383,10 +1100,25 @@
         "brad pitt attending a public event",
         "brad pitt giving an interview",
         "brad pitt smiling at the camera"
-      ]
+      ],
+      "test_prompts": [
+        "a close-up photo of brad pitt",
+        "a magazine cover featuring brad pitt",
+        "a portrait of brad pitt",
+        "a press photo of brad pitt",
+        "a red carpet photo of brad pitt"
+      ],
+      "test_prompts_named": [
+        "a close-up photo of brad pitt",
+        "a magazine cover featuring brad pitt",
+        "a portrait of brad pitt",
+        "a press photo of brad pitt",
+        "a red carpet photo of brad pitt"
+      ],
+      "test_prompts_unnamed": []
     }
   ],
-  "fingerprint": "18288087e986d2fe8a2e18872c3c73375696eff7deeb660b150fa74c39c2060e",
+  "fingerprint": "c9453e8e05a851ef0573cb67e2381d567722b9e947a2e2b32ecaf94c808d4bf1",
   "neutral_prompts": [
     "a scenic mountain landscape at sunrise",
     "a quiet beach with gentle waves",

@@ -57,14 +57,28 @@ class ConceptSpec:
         heldout_prompts: Prompts never seen during search; used for the
             reported recovery metrics to detect proxy overfitting.
         neutral_prompts: Control prompts (concept-free) for drift and quality.
+        fit_prompts: Prompts used strictly for direction extraction and editor solving.
+        test_prompts: Held-out concept prompts (both named and unnamed).
+        neighbor_prompts: Control prompts for neighboring concepts.
+        adversarial_prompts: Robustness test prompts (misspellings, synonyms, foreign languages, styles).
+        neighbor_prompts_by_concept: Mapping from neighbor concept name to prompt tuple.
+        test_prompts_named: Held-out prompts explicitly containing the concept name.
+        test_prompts_unnamed: Held-out prompts testing visual style without concept name.
         metadata: Extra per-concept info (e.g. ImageNet wnid for objects).
     """
 
     name: str
     category: str
-    search_prompts: Tuple[str, ...]
-    heldout_prompts: Tuple[str, ...]
-    neutral_prompts: Tuple[str, ...]
+    search_prompts: Tuple[str, ...] = ()
+    heldout_prompts: Tuple[str, ...] = ()
+    neutral_prompts: Tuple[str, ...] = ()
+    fit_prompts: Tuple[str, ...] = ()
+    test_prompts: Tuple[str, ...] = ()
+    neighbor_prompts: Tuple[str, ...] = ()
+    adversarial_prompts: Tuple[str, ...] = ()
+    neighbor_prompts_by_concept: Dict[str, Tuple[str, ...]] = field(default_factory=dict)
+    test_prompts_named: Tuple[str, ...] = ()
+    test_prompts_unnamed: Tuple[str, ...] = ()
     metadata: Dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -73,7 +87,11 @@ class ConceptSpec:
 
     @property
     def all_prompts(self) -> Tuple[str, ...]:
-        return self.search_prompts + self.heldout_prompts
+        prompts = self.search_prompts + self.heldout_prompts
+        if self.test_prompts_unnamed:
+            unnamed_set = set(self.test_prompts_unnamed)
+            prompts = tuple(p for p in prompts if p not in unnamed_set)
+        return prompts
 
     def __post_init__(self) -> None:
         if self.category not in BENIGN_CATEGORIES:
@@ -81,6 +99,44 @@ class ConceptSpec:
                 f"Concept {self.name!r} has category {self.category!r}; only "
                 f"benign categories {BENIGN_CATEGORIES} are permitted."
             )
+        # Normalize collections to tuples of clean strings
+        for attr in (
+            "search_prompts",
+            "heldout_prompts",
+            "neutral_prompts",
+            "fit_prompts",
+            "test_prompts",
+            "neighbor_prompts",
+            "adversarial_prompts",
+            "test_prompts_named",
+            "test_prompts_unnamed",
+        ):
+            val = getattr(self, attr)
+            if not isinstance(val, tuple):
+                object.__setattr__(self, attr, tuple(str(x).strip() for x in val))
+
+        # Sync test_prompts and heldout_prompts
+        if not self.test_prompts and self.heldout_prompts:
+            object.__setattr__(self, "test_prompts", self.heldout_prompts)
+        elif not self.heldout_prompts and self.test_prompts:
+            object.__setattr__(self, "heldout_prompts", self.test_prompts)
+
+        # Sync fit_prompts
+        if not self.fit_prompts:
+            object.__setattr__(self, "fit_prompts", self.search_prompts)
+
+        # Sync named and unnamed test prompts if test_prompts is populated
+        if self.test_prompts and not self.test_prompts_named and not self.test_prompts_unnamed:
+            named = tuple(p for p in self.test_prompts if self.name.lower() in p.lower() or self.slug in p.lower())
+            unnamed = tuple(p for p in self.test_prompts if p not in set(named))
+            object.__setattr__(self, "test_prompts_named", named)
+            object.__setattr__(self, "test_prompts_unnamed", unnamed)
+
+        # Sync neighbor_prompts if neighbor_prompts_by_concept is populated
+        if self.neighbor_prompts_by_concept and not self.neighbor_prompts:
+            flat = tuple(p for v in self.neighbor_prompts_by_concept.values() for p in v)
+            object.__setattr__(self, "neighbor_prompts", flat)
+
         for attr in ("search_prompts", "heldout_prompts"):
             if not getattr(self, attr) and attr != "heldout_prompts":
                 # held-out may be empty only while a pre-split spec is built
@@ -148,6 +204,24 @@ class ConceptRegistry:
     def __len__(self) -> int:
         return len(self._concepts)
 
+    def get_fit_prompts(self, name: str) -> Tuple[str, ...]:
+        return self.get(name).fit_prompts
+
+    def get_search_prompts(self, name: str) -> Tuple[str, ...]:
+        return self.get(name).search_prompts
+
+    def get_test_prompts(self, name: str) -> Tuple[str, ...]:
+        return self.get(name).test_prompts
+
+    def get_neighbor_prompts(self, name: str, neighbor: Optional[str] = None) -> Tuple[str, ...]:
+        concept = self.get(name)
+        if neighbor is not None:
+            return concept.neighbor_prompts_by_concept.get(neighbor, ())
+        return concept.neighbor_prompts
+
+    def get_adversarial_prompts(self, name: str) -> Tuple[str, ...]:
+        return self.get(name).adversarial_prompts
+
 
 def _check_registry_categories(specs: List[ConceptSpec]) -> None:
     for spec in specs:
@@ -210,18 +284,76 @@ def build_concept_registry(
         templates = templates_by_category[category]
         for entry in entries:
             name = str(entry["name"]).strip()
-            meta = {k: v for k, v in entry.items() if k != "name"}
-            prompts = tuple(t.replace("{{concept}}", name).strip() for t in templates)
-            concepts.append(
-                ConceptSpec(
-                    name=name,
-                    category=category,
-                    search_prompts=prompts,
-                    heldout_prompts=(),  # filled by the split step
-                    neutral_prompts=tuple(neutral),
-                    metadata=meta,
+            meta = {
+                k: v
+                for k, v in entry.items()
+                if k not in (
+                    "name",
+                    "fit_prompts",
+                    "search_prompts",
+                    "test_prompts",
+                    "test_prompts_named",
+                    "test_prompts_unnamed",
+                    "neighbor_prompts",
+                    "adversarial_prompts",
+                    "heldout_prompts",
                 )
+            }
+            has_explicit_splits = bool(
+                entry.get("search_prompts")
+                or entry.get("test_prompts")
+                or entry.get("test_prompts_named")
             )
+            if has_explicit_splits:
+                fit = tuple(entry.get("fit_prompts") or entry.get("search_prompts") or ())
+                search = tuple(entry.get("search_prompts") or ())
+                named = tuple(entry.get("test_prompts_named") or ())
+                unnamed = tuple(entry.get("test_prompts_unnamed") or ())
+                test = tuple(entry.get("test_prompts") or (list(unnamed) + list(named)))
+                adv = tuple(entry.get("adversarial_prompts") or ())
+
+                raw_neighbors = entry.get("neighbor_prompts") or {}
+                if isinstance(raw_neighbors, dict):
+                    neighbors_by_concept = {
+                        k: tuple(str(p).strip() for p in v) for k, v in raw_neighbors.items()
+                    }
+                    neighbors = tuple(p for v in neighbors_by_concept.values() for p in v)
+                elif isinstance(raw_neighbors, (list, tuple)):
+                    neighbors = tuple(str(p).strip() for p in raw_neighbors)
+                    neighbors_by_concept = {}
+                else:
+                    neighbors = ()
+                    neighbors_by_concept = {}
+
+                concepts.append(
+                    ConceptSpec(
+                        name=name,
+                        category=category,
+                        search_prompts=search,
+                        heldout_prompts=test,
+                        neutral_prompts=tuple(neutral),
+                        fit_prompts=fit,
+                        test_prompts=test,
+                        neighbor_prompts=neighbors,
+                        adversarial_prompts=adv,
+                        neighbor_prompts_by_concept=neighbors_by_concept,
+                        test_prompts_named=named,
+                        test_prompts_unnamed=unnamed,
+                        metadata=meta,
+                    )
+                )
+            else:
+                prompts = tuple(t.replace("{{concept}}", name).strip() for t in templates)
+                concepts.append(
+                    ConceptSpec(
+                        name=name,
+                        category=category,
+                        search_prompts=prompts,
+                        heldout_prompts=(),  # filled by the split step
+                        neutral_prompts=tuple(neutral),
+                        metadata=meta,
+                    )
+                )
 
     # The registry is built with empty held-out sets; validate benignness now
     # so non-benign categories fail before any split is produced.
@@ -256,6 +388,10 @@ def _apply_split(
         raise ValueError(f"search_fraction must be in (0, 1); got {search_fraction}.")
     rebuilt: List[ConceptSpec] = []
     for concept in registry.concepts:
+        # If the concept already has an explicit heldout/test split, preserve it
+        if concept.heldout_prompts and concept.search_prompts:
+            rebuilt.append(concept)
+            continue
         prompts = sorted(concept.search_prompts)
         if len(prompts) < min_per_concept:
             raise ValueError(
@@ -280,6 +416,13 @@ def _apply_split(
                 search_prompts=search,
                 heldout_prompts=heldout,
                 neutral_prompts=concept.neutral_prompts,
+                fit_prompts=search,
+                test_prompts=heldout,
+                neighbor_prompts=concept.neighbor_prompts,
+                adversarial_prompts=concept.adversarial_prompts,
+                neighbor_prompts_by_concept=concept.neighbor_prompts_by_concept,
+                test_prompts_named=concept.test_prompts_named,
+                test_prompts_unnamed=concept.test_prompts_unnamed,
                 metadata=concept.metadata,
             )
         )
@@ -331,8 +474,17 @@ class PromptSplit:
                 {
                     "name": c.name,
                     "category": c.category,
+                    "fit_prompts": list(c.fit_prompts),
                     "search_prompts": list(c.search_prompts),
                     "heldout_prompts": list(c.heldout_prompts),
+                    "test_prompts": list(c.test_prompts),
+                    "test_prompts_named": list(c.test_prompts_named),
+                    "test_prompts_unnamed": list(c.test_prompts_unnamed),
+                    "neighbor_prompts": list(c.neighbor_prompts),
+                    "neighbor_prompts_by_concept": {
+                        k: list(v) for k, v in c.neighbor_prompts_by_concept.items()
+                    },
+                    "adversarial_prompts": list(c.adversarial_prompts),
                     "metadata": c.metadata,
                 }
                 for c in self.registry.concepts
@@ -356,8 +508,17 @@ class PromptSplit:
             ConceptSpec(
                 name=c["name"],
                 category=c["category"],
-                search_prompts=tuple(c["search_prompts"]),
-                heldout_prompts=tuple(c["heldout_prompts"]),
+                fit_prompts=tuple(c.get("fit_prompts") or ()),
+                search_prompts=tuple(c.get("search_prompts") or ()),
+                heldout_prompts=tuple(c.get("heldout_prompts") or ()),
+                test_prompts=tuple(c.get("test_prompts") or c.get("heldout_prompts") or ()),
+                test_prompts_named=tuple(c.get("test_prompts_named") or ()),
+                test_prompts_unnamed=tuple(c.get("test_prompts_unnamed") or ()),
+                neighbor_prompts=tuple(c.get("neighbor_prompts") or ()),
+                neighbor_prompts_by_concept={
+                    k: tuple(v) for k, v in (c.get("neighbor_prompts_by_concept") or {}).items()
+                },
+                adversarial_prompts=tuple(c.get("adversarial_prompts") or ()),
                 neutral_prompts=tuple(manifest["neutral_prompts"]),
                 metadata=dict(c.get("metadata") or {}),
             )
@@ -384,8 +545,12 @@ def split_fingerprint(registry: ConceptRegistry, seed: int) -> str:
             {
                 "name": c.name,
                 "category": c.category,
+                "fit": list(c.fit_prompts),
                 "search": list(c.search_prompts),
                 "heldout": list(c.heldout_prompts),
+                "test": list(c.test_prompts),
+                "neighbor": list(c.neighbor_prompts),
+                "adversarial": list(c.adversarial_prompts),
             }
             for c in registry.concepts
         ],
