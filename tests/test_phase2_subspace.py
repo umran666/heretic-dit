@@ -136,3 +136,27 @@ def test_collect_site_inputs_hooking():
     assert act.shape[1] == dim
     assert act.shape[0] > 0
     assert act.dtype == torch.float64
+
+
+def test_concept_subspace_uncentered_preserves_mean_shift():
+    """Verify that uncentered SVD (default) aligns with the primary concept shift direction."""
+    dim = 64
+    n_samples = 50
+    # Mean shift direction
+    shift_dir = torch.randn(dim, 1, dtype=torch.float64)
+    shift_dir /= shift_dir.norm()
+
+    # pos has a clear mean shift along shift_dir; neg has 0 mean
+    pos = torch.randn(n_samples, dim, dtype=torch.float64) * 0.1 + 5.0 * shift_dir.T
+    neg = torch.randn(n_samples, dim, dtype=torch.float64) * 0.1
+
+    # Uncentered (default)
+    basis_uncentered, _, _ = concept_subspace(pos, neg, k=1, center=False)
+    cos_sim_uncentered = abs(float((basis_uncentered.T @ shift_dir).item()))
+    assert cos_sim_uncentered > 0.99, f"Uncentered SVD should align with shift dir, got {cos_sim_uncentered}"
+
+    # Centered (removes mean shift)
+    basis_centered, _, _ = concept_subspace(pos, neg, k=1, center=True)
+    cos_sim_centered = abs(float((basis_centered.T @ shift_dir).item()))
+    assert cos_sim_centered < 0.20, f"Centered SVD should discard mean shift, got {cos_sim_centered}"
+

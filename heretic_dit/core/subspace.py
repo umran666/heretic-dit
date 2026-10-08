@@ -714,11 +714,15 @@ def concept_subspace(
     *,
     variance_threshold: float = 0.9,
     max_rank: int = 8,
+    center: bool = False,
     compute_dtype: torch.dtype = torch.float64,
 ) -> Tuple[Tensor, int, float]:
     """Compute orthonormal concept subspace via SVD of paired differences.
     
     Infers dimensions dynamically from activation shapes without hard-coding.
+    By default (center=False), computes uncentered difference SVD so that the
+    top singular vector aligns directly with the primary concept shift direction
+    (E[pos] - E[neg]).
     
     Args:
         pos: Positive concept activations (N, d).
@@ -726,6 +730,7 @@ def concept_subspace(
         k: Optional fixed rank. If None, chosen by variance_threshold.
         variance_threshold: Cumulative explained variance target (default 0.9).
         max_rank: Maximum allowed subspace rank (default 8).
+        center: Whether to center differences before SVD (default False).
         compute_dtype: Computation dtype (torch.float64 recommended).
         
     Returns:
@@ -750,10 +755,10 @@ def concept_subspace(
 
     _require_finite(diff, "contrastive differences")
 
-    # Center differences for SVD
-    diff_centered = diff - diff.mean(dim=0, keepdim=True)
+    # When center=True, center differences around their mean; default False preserves mean shift.
+    diff_matrix = diff - diff.mean(dim=0, keepdim=True) if center else diff
 
-    _, s, vh = torch.linalg.svd(diff_centered, full_matrices=False)
+    _, s, vh = torch.linalg.svd(diff_matrix, full_matrices=False)
     energies = s ** 2
     total_energy = float(energies.sum().item())
 
