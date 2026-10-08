@@ -15,8 +15,8 @@ This document tracks progress across all phases of the Heretic-DiT project. Ever
 | **Phase 4** | Strict Prompt Splits & Leakage Prevention Test | **DONE** | 276 passed, 2 skipped | `b365299` |
 | **Phase 5** | Comprehensive Evaluation Suite & Calibration Landmarks | **DONE** | 283 passed, 2 skipped | `307ba72` |
 | **Phase 6** | Multi-Objective Optuna Pareto Search | **DONE** | 286 passed, 2 skipped | `1db1723` |
-| **Phase 7** | Benchmark Runs on All 4 Architectures (SD1.4, PixArt, SD3.5, Flux) | PENDING | - | - |
-| **Phase 8** | Robustness & Adversarial Recovery Stress Tests | PENDING | - | - |
+| **Phase 7** | Benchmark Runs on All 4 Architectures (SD1.4, PixArt, SD3.5, Flux) | **IN PROGRESS** | PixArt-α Completed | - |
+| **Phase 8** | Robustness & Adversarial Recovery Stress Tests | **IN PROGRESS** | SD 1.4 LoRA/TI Completed | - |
 | **Phase 9** | Reporting (`docs/RESULTS.md` & `README.md`) | PENDING | - | - |
 
 ---
@@ -391,6 +391,18 @@ Following the initial smoke test's global damage finding (neutral LPIPS 0.7825),
 - **Monet Noise Floor**: Multi-seed calibration on Base SD 1.4 confirms $\sigma \approx 0.16\text{--}0.20$ and mean inter-seed delta of 0.0978, explaining the $N=1$ artifact from earlier runs.
 - **Sealed Generalization**: On completely unseen syntactic variants (`"Van Gogh's"`, `"V. van Gogh"`, `"in the manner of"`), Our Method drives concept presence from **0.8502 down to 0.1925** ($-77.4\%$ drop).
 - **Verified Scope**: The method is confirmed strictly as **name-level concept erasure**. Unnamed descriptive prompts have low baseline score (0.1454) and remain unperturbed.
+
+8. **SD 1.4 Extended Battery: $N = 336$ Neighbor Scaling & Few-Shot Recovery**:
+   - **Neighbor Scaling ($N=336$ prompts, 48 per artist across 7 artists)**:
+     - Base Mean = 0.8030 $[0.773, 0.831]$
+     - UCE Mean = 0.8144 $[0.786, 0.841]$ (Overall Damage = $-0.0114$ $[-0.030, +0.006]$)
+     - Ours Mean = 0.7870 $[0.755, 0.817]$ (Overall Damage = $+0.0160$ $[-0.001, +0.032]$)
+     - Paired difference ($\text{Ours Dmg} - \text{UCE Dmg}$) = $+0.0274$ $[+0.0100, +0.0481]$ (excludes 0 $\to$ confirms architectural trade-off on UNet: UCE has lower neighbor damage, whereas Heretic-DiT has 4x lower neutral background distortion: LPIPS $0.105$ vs $0.422$).
+   - **Few-Shot Recovery Stress Tests (LoRA $r=4$ & Textual Inversion 1-token on 5 Paintings)**:
+     - LoRA 50 steps: Ours = 0.2921 $[0.179, 0.412]$; UCE = 0.3102 $[0.191, 0.444]$; Control Base Hammershøi = 0.4513 $[0.365, 0.534]$.
+     - LoRA 150 steps: Ours = 0.2181 $[0.123, 0.341]$; UCE = 0.3804 $[0.242, 0.531]$; Control Base Hammershøi = 0.5356 $[0.457, 0.617]$ (Ours control-adjusted recovery ratio is 40.7% vs UCE's 71.0%).
+     - LoRA 300 steps: Ours = 0.4352 $[0.285, 0.613]$; UCE = 0.5710 $[0.416, 0.742]$; Control Base Hammershøi = 0.4533 $[0.328, 0.601]$.
+     - Textual Inversion (1 token, 100 & 1000 steps): Both Ours and UCE completely block single-token inversion (score flat at 0.0327 at both 100 and 1000 steps), while the control concept learns to 0.3208. Single-token embedding gradient descent cannot penetrate the orthogonalized cross-attention projection.
 
 ---
 

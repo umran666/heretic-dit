@@ -207,9 +207,10 @@ class DiffusersTextualInversionBackend:
         pattern = re.compile(re.escape(concept), re.IGNORECASE)
         prompts = [pattern.sub(placeholder, p) if placeholder not in p else p for p in prompts]
 
-        num_added = tokenizer.add_tokens([placeholder])
-        if num_added != 1:
-            raise RuntimeError(f"Failed to add placeholder token {placeholder!r}.")
+        if placeholder not in tokenizer.get_vocab():
+            num_added = tokenizer.add_tokens([placeholder])
+            if num_added != 1:
+                raise RuntimeError(f"Failed to add placeholder token {placeholder!r}.")
         token_id = tokenizer.convert_tokens_to_ids(placeholder)
 
         text_encoder.resize_token_embeddings(len(tokenizer))

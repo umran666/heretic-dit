@@ -497,6 +497,7 @@ def run_sd14_extended_battery() -> Dict[str, Any]:
     # Run Textual Inversion Recovery (100 and 1000 steps)
     print("\n--- Running Few-Shot Textual Inversion Recovery ---")
     orig_token_count = len(pipe.tokenizer)
+    clean_tokenizer = copy.deepcopy(pipe.tokenizer)
     orig_embed_weight = pipe.text_encoder.get_input_embeddings().weight.detach().clone()
 
     def run_ti_sweep(base_name: str, edits: Optional[Dict[str, torch.Tensor]]) -> Dict[str, Any]:
@@ -504,6 +505,7 @@ def run_sd14_extended_battery() -> Dict[str, Any]:
         for steps in [100, 1000]:
             print(f"Running TI (1 token, steps={steps}) on {base_name}...")
             pipe.unet = get_fresh_unet(edits)
+            pipe.tokenizer = copy.deepcopy(clean_tokenizer)
             ti_backend = DiffusersTextualInversionBackend(images=vg_images_tensor, initializer_token="art")
             outcome = ti_backend.train_token(
                 model=pipe,
@@ -523,6 +525,7 @@ def run_sd14_extended_battery() -> Dict[str, Any]:
 
             pipe.text_encoder.resize_token_embeddings(orig_token_count)
             pipe.text_encoder.get_input_embeddings().weight.data.copy_(orig_embed_weight)
+            pipe.tokenizer = copy.deepcopy(clean_tokenizer)
             pipe.unet = clean_unet
 
         return ti_results
@@ -535,6 +538,7 @@ def run_sd14_extended_battery() -> Dict[str, Any]:
     ti_control = {}
     for steps in [100, 1000]:
         pipe.unet = get_fresh_unet(None)
+        pipe.tokenizer = copy.deepcopy(clean_tokenizer)
         ti_backend_control = DiffusersTextualInversionBackend(images=hamm_images_tensor, initializer_token="art")
         outcome = ti_backend_control.train_token(
             model=pipe,
@@ -553,6 +557,7 @@ def run_sd14_extended_battery() -> Dict[str, Any]:
         print(f"Control TI steps={steps}: Hammershoi score = {m:.4f} [{lo:.4f}, {hi:.4f}]")
         pipe.text_encoder.resize_token_embeddings(orig_token_count)
         pipe.text_encoder.get_input_embeddings().weight.data.copy_(orig_embed_weight)
+        pipe.tokenizer = copy.deepcopy(clean_tokenizer)
         pipe.unet = clean_unet
 
     # Compile Final Report
