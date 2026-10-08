@@ -106,38 +106,54 @@ def compute_token_r(delta_w: Tensor, w_0: Tensor, x: Tensor) -> Tensor:
     return r.reshape(orig_shape)
 
 
-def partition_token_positions(tokenizer: Any, prompt: str) -> Dict[str, List[int]]:
-    """Partition 77 token positions into BOS, content, EOS, and padding groups.
+def partition_token_positions(tokenizer: Any, prompt: str, max_length: Optional[int] = None) -> Dict[str, List[int]]:
+    """Partition token positions into BOS, content, EOS, and padding groups.
 
     Args:
-        tokenizer: PreTrainedTokenizer (e.g. CLIPTokenizer).
+        tokenizer: PreTrainedTokenizer (e.g. CLIPTokenizer, T5Tokenizer).
         prompt: Text string.
+        max_length: Optional sequence length (defaults to tokenizer.model_max_length capped at 120).
 
     Returns:
-        Dict with keys "bos", "content", "eos", "padding" mapping to lists of integer indices in [0, 76].
+        Dict with keys "bos", "content", "eos", "padding" mapping to lists of integer indices.
     """
+    if max_length is None:
+        max_length = getattr(tokenizer, "model_max_length", 77)
+        if max_length > 1000:
+            max_length = 120
     encoded = tokenizer(
         prompt,
         padding="max_length",
-        max_length=getattr(tokenizer, "model_max_length", 77),
+        max_length=max_length,
         truncation=True,
         return_tensors="pt",
     )
     input_ids = encoded.input_ids[0].tolist()
 
-    bos_id = getattr(tokenizer, "bos_token_id", 49406)
+    bos_id = getattr(tokenizer, "bos_token_id", None)
     eos_id = getattr(tokenizer, "eos_token_id", 49407)
 
+    has_bos = (bos_id is not None) and (len(input_ids) > 0 and input_ids[0] == bos_id)
+
     # Find the index of the first EOS token
-    eos_idx = 1
-    for idx, token_id in enumerate(input_ids):
-        if idx > 0 and token_id == eos_id:
+    eos_idx = None
+    start_search = 1 if has_bos else 0
+    for idx in range(start_search, len(input_ids)):
+        if input_ids[idx] == eos_id:
             eos_idx = idx
             break
 
-    bos_indices = [0]
-    content_indices = list(range(1, eos_idx))
-    eos_indices = [eos_idx]
+    if eos_idx is None:
+        eos_idx = len(input_ids) - 1
+
+    if has_bos:
+        bos_indices = [0]
+        content_indices = list(range(1, eos_idx))
+    else:
+        bos_indices = []
+        content_indices = list(range(0, eos_idx))
+
+    eos_indices = [eos_idx] if eos_idx < len(input_ids) else []
     padding_indices = list(range(eos_idx + 1, len(input_ids)))
 
     return {

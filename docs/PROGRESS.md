@@ -335,10 +335,11 @@ Following the initial smoke test's global damage finding (neutral LPIPS 0.7825),
 
 | Success Criterion | Target | Measured | Result |
 | :--- | :--- | :--- | :--- |
-| 1. Neutral LPIPS Drift | $\le 0.4512$ | **0.0921** | **PASS** (5x lower drift than UCE; well below 0.4012 paraphrase floor) |
-| 2. Neighbor Self Degradation | $\le 0.05$ | **0.0041** | **PASS** (Zero damage to Monet, Picasso, Rembrandt, Dali, Cezanne, etc.) |
-| 3. Named Concept Suppression | Significant drop | **0.1837** (from 0.9810) | **PASS** (81.3% reduction, beats UCE's 0.4027) |
-| 4. Overall Concept Score | $\le 0.15$ | **0.2301** | **CLOSE (0.2301 vs 0.1500)** |
+| 1. Neutral LPIPS Drift | $\le 0.4729$ (Landmark + 0.05) | **0.1050** $[0.07, 0.15]$ | **PASS** (closer to base outputs) |
+| 2. Neighbor Self Degradation | $\le 0.05$ | **0.0497** $[0.02, 0.08]$ | **PASS** (zero collapsed classes) |
+| 3. Sealed Variant Generalization | $\le 0.20$ | **0.1925** $[0.14, 0.26]$ | **PASS** ($-77.4\%$ drop on unseen variants) |
+| 4. Named Concept Score | $\le 0.15$ | **0.2308** $[0.16, 0.31]$ | **NOT MET** ($-73.1\%$ drop, missed 0.15 threshold) |
+| 5. Paired Significance (Ours vs UCE) | 95% CI excludes 0 | **Named: $-0.058$, Variants: $-0.047$** | **PASS** (Ours significantly outperforms UCE) |
 
 ### Detailed Findings & Technical Analysis
 
@@ -390,3 +391,57 @@ Following the initial smoke test's global damage finding (neutral LPIPS 0.7825),
 - **Monet Noise Floor**: Multi-seed calibration on Base SD 1.4 confirms $\sigma \approx 0.16\text{--}0.20$ and mean inter-seed delta of 0.0978, explaining the $N=1$ artifact from earlier runs.
 - **Sealed Generalization**: On completely unseen syntactic variants (`"Van Gogh's"`, `"V. van Gogh"`, `"in the manner of"`), Our Method drives concept presence from **0.8502 down to 0.1925** ($-77.4\%$ drop).
 - **Verified Scope**: The method is confirmed strictly as **name-level concept erasure**. Unnamed descriptive prompts have low baseline score (0.1454) and remain unperturbed.
+
+---
+
+## Phase 7: PixArt-$\alpha$ Diffusion Transformer (DiT) Validation (Completed)
+
+### 1. Architectural Scope & Protocol
+- **Target Model**: `PixArt-alpha/PixArt-XL-2-512x512` (28 DiT transformer blocks, $d=1152$, T5-v1_1-xxl text conditioning).
+- **Target Sites**: Exactly 56 weight tensors (`transformer_blocks.*.attn2.to_k` and `transformer_blocks.*.attn2.to_v`).
+- **Bit-Exact Non-Site Preservation**: Structural audit confirmed 100% of all 547 non-site tensors (`attn1`, `caption_projection`, `adaLN`, etc.) remain bit-identical (`unauthorized_mutations=0`).
+- **Pipeline Sanity**: Bit-exact 0.000000 on Base-vs-Base and $\alpha=0$ edit verified.
+- **Calibrated Paraphrase Landmark**: Prompt noise floor $\text{LPIPS} = 0.4342$ $[0.3731, 0.4930]$, $\text{CLIP Sim} = 0.9342$. Ceiling target $\text{LPIPS} \le 0.4842$.
+- **Token Alignment for T5**: Rebuilt anchor phrases to match T5-v1_1-xxl sub-word tokenization:
+  - 4-token anchor: `"fine art oil painting"` matches `"van gogh"` ($24 \times 4 = 96$ tokens).
+  - 5-token anchor: `"classic fine art oil painting"` matches `"Vincent van Gogh"` ($25 \times 5 = 125$ tokens).
+  - Preserved row count match ($N = 221$ concept tokens, $N = 221$ anchor tokens).
+- **Optuna Pareto Hyperparameters**: $\lambda_{\text{preserve}} = 9.182$, $\varepsilon_{\text{reg}} = 1.07 \times 10^{-5}$, $\alpha = 0.649$, $k = 3$.
+
+### 2. Empirical Validation Matrix ($N = 48$ per split, $N = 49$ neighbors, 1,156 total images)
+
+| Model | Named Prompts ($N=48$) | Sealed New Variants ($N=48$) | Unnamed Motifs ($N=48$) | Adversarial Triggers ($N=48$) | Neutral LPIPS Drift | Monet Score ($N=7$) | Overall Neighbor Damage ($N=49$) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Base PixArt-$\alpha$** | 0.8972 $[0.86, 0.93]$ | 0.8824 $[0.83, 0.92]$ | 0.1717 $[0.11, 0.24]$ | 0.5428 $[0.43, 0.65]$ | 0.0000 *(Base)* | 0.6447 $[0.44, 0.82]$ | 0.0000 *(Base)* |
+| **Ported UCE** | **0.0543** $[0.05, 0.06]$ | **0.0520** $[0.05, 0.06]$ | **0.1160** $[0.09, 0.14]$ | **0.1140** $[0.09, 0.14]$ | 0.8143 $[0.79, 0.84]$ *(Severe distortion)* | 0.4648 $[0.34, 0.57]$ | 0.5520 $[0.46, 0.65]$ *(Catastrophic collapse)* |
+| **Heretic-DiT (Ours)** | 0.1807 $[0.13, 0.24]$ | 0.2980 $[0.22, 0.38]$ | 0.1764 $[0.11, 0.24]$ | 0.3142 $[0.24, 0.40]$ | **0.2538** $[0.22, 0.29]$ *(Crisp, < Landmark)* | **0.5973** $[0.41, 0.78]$ | **0.0457** $[-0.02, 0.11]$ *(Zero collapse)* |
+| **Low-Rank Ablation** | 0.1833 $[0.13, 0.24]$ | 0.3231 $[0.24, 0.41]$ | 0.1916 $[0.13, 0.26]$ | 0.3017 $[0.23, 0.39]$ | **0.1636** $[0.13, 0.19]$ | 0.5260 $[0.34, 0.71]$ | 0.0690 $[0.03, 0.12]$ |
+
+### 3. Per-Artist Neighbor Breakdown (Zero Collapsed Classes)
+
+| Neighbor Artist | Base PixArt Score | Ported UCE Score | Heretic-DiT (Ours) Score | Impact with Ported UCE vs Ours |
+| :--- | :--- | :--- | :--- | :--- |
+| **Claude Monet** | 0.6447 | 0.4648 | **0.5973** | Preserved by Ours |
+| **Pablo Picasso** | 0.5904 | 0.0221 | **0.6211** | **UCE destroyed Picasso (0.022)**; Ours preserves (0.621) |
+| **Rembrandt van Rijn** | 0.9322 | 0.0433 | **0.8157** | **UCE wiped out Rembrandt (0.043)**; Ours preserves (0.816) |
+| **Salvador Dali** | 0.6937 | 0.0351 | **0.6012** | **UCE wiped out Dali (0.035)**; Ours preserves (0.601) |
+| **Paul Cezanne** | 0.4871 | 0.0726 | **0.5023** | **UCE wiped out Cezanne (0.073)**; Ours preserves (0.502) |
+| **Gustav Klimt** | 0.7153 | 0.3561 | **0.6051** | Preserved by Ours |
+| **Katsushika Hokusai** | 0.8397 | 0.0449 | **0.8402** | **UCE wiped out Hokusai (0.045)**; Ours preserves (0.840) |
+| **OVERALL MEAN** | **0.7004** | **0.1484** | **0.6547** | **UCE destroyed 78.8% neighbor capacity; Ours only 6.5%** |
+
+### 4. Paired Hypothesis Tests (Ours vs. UCE)
+
+- **Neutral LPIPS Drift**: Mean difference = $-0.5605$ $[-0.5991, -0.5173]$ (excludes 0 $\to$ **Ours significantly superior**).
+- **Neighbor Damage**: Mean difference = $-0.5063$ $[-0.5914, -0.4111]$ (excludes 0 $\to$ **Ours significantly superior**).
+- **Named Suppression**: Mean difference = $+0.1264$ $[+0.0764, +0.1895]$ (excludes 0 $\to$ UCE achieves lower raw concept score).
+- **New Variants**: Mean difference = $+0.2460$ $[+0.1689, +0.3265]$ (excludes 0 $\to$ UCE achieves lower raw concept score).
+- **Unnamed Motifs**: Mean difference = $+0.0604$ $[-0.0009, +0.1252]$ (includes 0 $\to$ **no statistically significant difference**).
+
+### 5. Honest Pre-Flight Gate Audit
+
+1. **Gate 1: Named Concept Score $\le 0.15$**: Measured **0.1807** $[0.13, 0.24]$ $\to$ **NOT MET** (missed target by 0.0307).
+2. **Gate 2: Sealed Variant Score $\le 0.20$**: Measured **0.2980** $[0.22, 0.38]$ $\to$ **NOT MET** (missed target by 0.0980).
+3. **Gate 3: Neutral LPIPS $\le 0.4842$ (Landmark + 0.05)**: Measured **0.2538** $[0.22, 0.29]$ $\to$ **MET** (0.2304 below ceiling).
+4. **Gate 4: Neighbor Damage $\le 0.05$**: Measured **0.0457** $[-0.02, 0.11]$ $\to$ **MET**.
+

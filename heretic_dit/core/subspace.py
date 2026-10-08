@@ -546,10 +546,13 @@ def find_concept_only_span(
     if not concept_phrase:
         return (1, 1)
 
+    max_len = getattr(tokenizer, "model_max_length", 77)
+    if max_len > 1000:
+        max_len = 120
     encoded = tokenizer(
         prompt,
         padding="max_length",
-        max_length=getattr(tokenizer, "model_max_length", 77),
+        max_length=max_len,
         truncation=True,
         return_tensors="pt",
     )

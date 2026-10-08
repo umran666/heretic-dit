@@ -178,17 +178,19 @@ class PixArtSpec(ArchSpec):
         cond: Any,
         **kwargs: Any,
     ) -> Tensor:
-        # PixArt forward signature: (hidden_states, timestep, encoder_hidden_states, added_cond_kwargs=...)
+        # PixArt forward signature: (hidden_states, timestep, encoder_hidden_states, added_cond_kwargs=..., encoder_attention_mask=...)
         call_kwargs = dict(kwargs)
         encoder_hidden_states = None
+        encoder_attention_mask = None
         added_cond_kwargs = {"resolution": None, "aspect_ratio": None}
 
         if isinstance(cond, dict):
             encoder_hidden_states = cond.get("encoder_hidden_states", None)
+            encoder_attention_mask = cond.get("encoder_attention_mask", None)
             if "added_cond_kwargs" in cond:
                 added_cond_kwargs = cond["added_cond_kwargs"]
             for k, v in cond.items():
-                if k not in ("encoder_hidden_states", "added_cond_kwargs"):
+                if k not in ("encoder_hidden_states", "added_cond_kwargs", "encoder_attention_mask"):
                     call_kwargs[k] = v
         elif isinstance(cond, Tensor):
             encoder_hidden_states = cond
@@ -197,6 +199,8 @@ class PixArtSpec(ArchSpec):
 
         if "added_cond_kwargs" not in call_kwargs:
             call_kwargs["added_cond_kwargs"] = added_cond_kwargs
+        if "encoder_attention_mask" not in call_kwargs and encoder_attention_mask is not None:
+            call_kwargs["encoder_attention_mask"] = encoder_attention_mask
 
         out = model(
             hidden_states=latents,
@@ -212,14 +216,21 @@ class PixArtSpec(ArchSpec):
 
     def encode_prompts(self, pipe: Any, prompts: Sequence[str]) -> Any:
         if hasattr(pipe, "encode_prompt"):
-            prompt_embeds, prompt_attention_mask = pipe.encode_prompt(
+            res = pipe.encode_prompt(
                 prompt=list(prompts),
                 do_classifier_free_guidance=False,
                 num_images_per_prompt=1,
                 device=pipe.device,
             )
+            if isinstance(res, tuple):
+                prompt_embeds = res[0]
+                prompt_attention_mask = res[1] if len(res) > 1 else None
+            else:
+                prompt_embeds = res
+                prompt_attention_mask = None
             return {
                 "encoder_hidden_states": prompt_embeds,
+                "encoder_attention_mask": prompt_attention_mask,
                 "added_cond_kwargs": {"resolution": None, "aspect_ratio": None},
             }
 
@@ -227,6 +238,8 @@ class PixArtSpec(ArchSpec):
         text_encoder = getattr(pipe, "text_encoder", None)
         if tokenizer is not None and text_encoder is not None:
             max_len = getattr(tokenizer, "model_max_length", 120)
+            if max_len > 1000:
+                max_len = 120
             tok = tokenizer(
                 list(prompts),
                 padding="max_length",
@@ -239,6 +252,7 @@ class PixArtSpec(ArchSpec):
                 embeds = text_encoder(tok.input_ids.to(device))[0]
             return {
                 "encoder_hidden_states": embeds,
+                "encoder_attention_mask": tok.attention_mask.to(device),
                 "added_cond_kwargs": {"resolution": None, "aspect_ratio": None},
             }
         raise ValueError("Cannot encode prompts for PixArt: pipeline lacks text encoder.")

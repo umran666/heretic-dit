@@ -26,14 +26,19 @@ def extract_concept_token_embedding(
     device: Optional[torch.device] = None,
 ) -> Tensor:
     """Extract text token embedding for concept word following official UCE index convention."""
-    tokenizer = pipe.tokenizer
-    text_encoder = pipe.text_encoder
+    tokenizer = getattr(pipe, "tokenizer", None)
+    text_encoder = getattr(pipe, "text_encoder", None)
+    transformer = getattr(pipe, "transformer", None)
     dev = device or next(iter(text_encoder.parameters())).device
+
+    max_len = getattr(tokenizer, "model_max_length", 77)
+    if max_len > 1000:
+        max_len = 120
 
     encoded = tokenizer(
         concept_prompt,
         padding="max_length",
-        max_length=tokenizer.model_max_length,
+        max_length=max_len,
         truncation=True,
         return_tensors="pt",
     )
@@ -43,12 +48,20 @@ def extract_concept_token_embedding(
     # In official UCE: last_token_idx = (attention_mask).sum() - 2
     # which points to the last content token before EOS
     last_token_idx = int(attn_mask.sum().item()) - 2
-    last_token_idx = max(0, min(last_token_idx, tokenizer.model_max_length - 1))
+    last_token_idx = max(0, min(last_token_idx, max_len - 1))
 
     with torch.no_grad():
-        out = text_encoder(input_ids)
-        # out[0]: (1, 77, d)
-        t_emb = out[0][:, last_token_idx, :]  # (1, d)
+        try:
+            out = text_encoder(input_ids, attention_mask=attn_mask)
+        except TypeError:
+            out = text_encoder(input_ids)
+        t_emb = out[0][:, last_token_idx, :]  # (1, text_dim)
+
+    # If model has caption_projection (e.g. PixArt), project embedding to match cross-attention in_dim
+    if transformer is not None and getattr(transformer, "caption_projection", None) is not None:
+        with torch.no_grad():
+            t_emb = transformer.caption_projection(t_emb.unsqueeze(1)).squeeze(1)
+
     return t_emb
 
 
@@ -67,7 +80,7 @@ def compute_uce_edits(
     """Compute exact official UCE weight deltas across cross-attention layers.
 
     Args:
-        pipe: StableDiffusionPipeline.
+        pipe: StableDiffusionPipeline or PixArtAlphaPipeline.
         edit_concepts: Concepts to erase (e.g. ["Van Gogh"]).
         guide_concepts: Guidance concepts (e.g. ["art"]).
         preserve_concepts: Retained concepts (e.g. ["Monet", "Picasso", "Rembrandt"]).
@@ -80,11 +93,14 @@ def compute_uce_edits(
     Returns:
         Dict mapping module_name to delta Tensor (w_new - w_old).
     """
-    dev = device or next(iter(pipe.unet.parameters())).device
+    model = getattr(pipe, "transformer", None) or getattr(pipe, "unet", None) or pipe
+    dev = device or next(iter(model.parameters())).device
 
-    # 1. Discover cross-attention modules
+    # 1. Discover cross-attention modules (strictly excluding self-attention attn1)
     uce_modules: List[Tuple[str, nn.Module]] = []
-    for name, module in pipe.unet.named_modules():
+    for name, module in model.named_modules():
+        if "attn1" in name:
+            continue
         if "attn2" in name:
             if site_filter == "to_v" and not name.endswith("to_v"):
                 continue
