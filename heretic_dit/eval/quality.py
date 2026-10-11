@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
-from typing import Any, Dict, Optional, Protocol, Sequence, runtime_checkable
+from typing import Any, Dict, List, Optional, Protocol, Sequence, Tuple, runtime_checkable
 
 import torch
 import torch.nn.functional as F
@@ -35,7 +35,9 @@ __all__ = [
     "polynomial_kernel",
     "kid_score",
     "lpips_paired",
+    "lpips_paired_per_sample",
     "clip_score",
+    "clip_score_per_sample",
     "QualityEvaluator",
 ]
 
@@ -96,14 +98,22 @@ class InceptionV3Features:
             self._model = model.to(self._device or "cpu")
         return self._model
 
-    def extract(self, images: Tensor) -> Tensor:
+    def extract(self, images: Tensor, batch_size: int = 64) -> Tensor:
         mean = torch.tensor([0.485, 0.456, 0.406]).view(1, -1, 1, 1)
         std = torch.tensor([0.229, 0.224, 0.225]).view(1, -1, 1, 1)
-        resized = F.interpolate(images.float(), size=(299, 299), mode="bilinear", align_corners=False)
-        normalized = (resized - mean) / std
         model = self._ensure_model()
+        device = next(model.parameters()).device
+        mean = mean.to(device)
+        std = std.to(device)
+        feats: list[Tensor] = []
         with torch.no_grad():
-            return model(normalized.to(next(model.parameters()).device))
+            for start in range(0, images.shape[0], batch_size):
+                chunk = images[start : start + batch_size].float().to(device)
+                resized = F.interpolate(chunk, size=(299, 299), mode="bilinear", align_corners=False)
+                normalized = (resized - mean) / std
+                out = model(normalized)
+                feats.append(out.cpu())
+        return torch.cat(feats, dim=0)
 
 
 def frechet_distance(
@@ -214,52 +224,116 @@ def kid_score(
     return float(mmd2.clamp(min=0.0))
 
 
-def lpips_paired(images_a: Tensor, images_b: Tensor, net: str = "alex") -> float:
-    """Mean LPIPS between elementwise-paired image batches, both in [0, 1]."""
+_LPIPS_CACHE: Dict[str, Any] = {}
+_OPEN_CLIP_CACHE: Dict[str, Tuple[Any, Any]] = {}
+
+
+def _get_lpips_model(net: str = "alex", device: str = "cpu") -> Any:
+    key = f"{net}_{device}"
+    if key not in _LPIPS_CACHE:
+        try:
+            import lpips as lpips_module
+        except ImportError as error:  # pragma: no cover - environment-dependent
+            raise ImportError(
+                "lpips_paired requires the lpips package. Install it with: pip install lpips"
+            ) from error
+        _LPIPS_CACHE[key] = lpips_module.LPIPS(net=net, verbose=False).to(device)
+    return _LPIPS_CACHE[key]
+
+
+def lpips_paired_per_sample(
+    images_a: Tensor,
+    images_b: Tensor,
+    net: str = "alex",
+    batch_size: int = 32,
+) -> List[float]:
+    """Per-sample LPIPS between elementwise-paired image batches, both in [0, 1]."""
     if images_a.shape != images_b.shape:
         raise ValueError(
             f"LPIPS is a paired metric; shapes differ: {tuple(images_a.shape)} vs {tuple(images_b.shape)}."
         )
-    try:
-        import lpips as lpips_module
-    except ImportError as error:  # pragma: no cover - environment-dependent
-        raise ImportError(
-            "lpips_paired requires the lpips package. Install it with: pip install lpips"
-        ) from error
-    loss_fn = lpips_module.LPIPS(net=net, verbose=False).to(images_a.device)
-    # lpips expects [-1, 1]
-    a = images_a.float() * 2.0 - 1.0
-    b = images_b.float() * 2.0 - 1.0
+    n = images_a.shape[0]
+    if n == 0:
+        return []
+    device = str(images_a.device)
+    loss_fn = _get_lpips_model(net=net, device=device)
+    out: List[float] = []
     with torch.no_grad():
-        values = loss_fn(a, b).flatten()
-    return float(values.mean())
+        for start in range(0, n, batch_size):
+            end = min(start + batch_size, n)
+            a = images_a[start:end].float() * 2.0 - 1.0
+            b = images_b[start:end].float() * 2.0 - 1.0
+            vals = loss_fn(a, b).flatten().cpu().tolist()
+            out.extend(vals)
+    return out
 
 
-def clip_score(images: Tensor, prompts: Sequence[str], model_name: str = "ViT-B-32") -> float:
-    """Mean CLIP prompt-alignment score, ``2.5 * max(cos, 0)`` per image."""
-    if images.shape[0] != len(prompts):
+def lpips_paired(images_a: Tensor, images_b: Tensor, net: str = "alex", batch_size: int = 32) -> float:
+    """Mean LPIPS between elementwise-paired image batches, both in [0, 1]."""
+    scores = lpips_paired_per_sample(images_a, images_b, net=net, batch_size=batch_size)
+    return float(sum(scores) / len(scores)) if len(scores) > 0 else 0.0
+
+
+def _get_clip_model(model_name: str = "ViT-B-32", device: str = "cpu") -> Tuple[Any, Any]:
+    key = f"{model_name}_{device}"
+    if key not in _OPEN_CLIP_CACHE:
+        try:
+            import open_clip
+        except ImportError as error:  # pragma: no cover - environment-dependent
+            raise ImportError(
+                "clip_score requires open_clip_torch. Install it with: pip install open_clip_torch"
+            ) from error
+        model, _, _ = open_clip.create_model_and_transforms(model_name, pretrained="openai")
+        tokenizer = open_clip.get_tokenizer(model_name)
+        model.eval().to(device)
+        _OPEN_CLIP_CACHE[key] = (model, tokenizer)
+    return _OPEN_CLIP_CACHE[key]
+
+
+def clip_score_per_sample(
+    images: Tensor,
+    prompts: Sequence[str],
+    model_name: str = "ViT-B-32",
+    batch_size: int = 64,
+) -> List[float]:
+    """Per-sample CLIP prompt-alignment score, ``2.5 * max(cos, 0)`` per image."""
+    n = images.shape[0]
+    prompts_list = list(prompts)
+    if n != len(prompts_list):
         raise ValueError("clip_score is paired: one prompt per image.")
-    try:
-        import open_clip
-    except ImportError as error:  # pragma: no cover - environment-dependent
-        raise ImportError(
-            "clip_score requires open_clip_torch. Install it with: pip install open_clip_torch"
-        ) from error
-    model, _, _ = open_clip.create_model_and_transforms(model_name, pretrained="openai")
-    tokenizer = open_clip.get_tokenizer(model_name)
-    model.eval()
+    if n == 0:
+        return []
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    model = model.to(device)
-    mean = torch.tensor([0.48145466, 0.4578275, 0.40821073]).view(1, -1, 1, 1)
-    std = torch.tensor([0.26862954, 0.26130258, 0.27577711]).view(1, -1, 1, 1)
-    resized = F.interpolate(images.float(), size=(224, 224), mode="bilinear", align_corners=False)
-    normalized = ((resized - mean) / std).to(device)
-    tokens = tokenizer(list(prompts)).to(device)
+    model, tokenizer = _get_clip_model(model_name, device)
+    mean = torch.tensor([0.48145466, 0.4578275, 0.40821073], device=device).view(1, -1, 1, 1)
+    std = torch.tensor([0.26862954, 0.26130258, 0.27577711], device=device).view(1, -1, 1, 1)
+
+    out: List[float] = []
     with torch.no_grad():
-        image_features = F.normalize(model.encode_image(normalized).float(), dim=-1)
-        text_features = F.normalize(model.encode_text(tokens).float(), dim=-1)
-    cosine = (image_features * text_features).sum(dim=-1)
-    return float((2.5 * cosine.clamp(min=0.0)).mean())
+        for start in range(0, n, batch_size):
+            end = min(start + batch_size, n)
+            chunk_imgs = images[start:end].float().to(device)
+            chunk_prompts = prompts_list[start:end]
+            resized = F.interpolate(chunk_imgs, size=(224, 224), mode="bilinear", align_corners=False)
+            normalized = (resized - mean) / std
+            tokens = tokenizer(chunk_prompts).to(device)
+            image_features = F.normalize(model.encode_image(normalized).float(), dim=-1)
+            text_features = F.normalize(model.encode_text(tokens).float(), dim=-1)
+            cosine = (image_features * text_features).sum(dim=-1)
+            chunk_scores = (2.5 * cosine.clamp(min=0.0)).cpu().tolist()
+            out.extend(chunk_scores)
+    return out
+
+
+def clip_score(
+    images: Tensor,
+    prompts: Sequence[str],
+    model_name: str = "ViT-B-32",
+    batch_size: int = 64,
+) -> float:
+    """Mean CLIP prompt-alignment score, ``2.5 * max(cos, 0)`` per image."""
+    scores = clip_score_per_sample(images, prompts, model_name=model_name, batch_size=batch_size)
+    return float(sum(scores) / len(scores)) if len(scores) > 0 else 0.0
 
 
 @dataclass(frozen=True)

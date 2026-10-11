@@ -319,49 +319,67 @@ def run_sd14_extended_battery() -> Dict[str, Any]:
         pipe.unet.load_state_dict(base_unet_state)
         return res
 
-    base_nbr = run_neighbor_suite("Base SD 1.4", None)
-    uce_nbr = run_neighbor_suite("Official UCE", uce_deltas)
-    ours_nbr = run_neighbor_suite("Heretic-DiT (Ours)", heretic_deltas)
+    # Check if neighbor_scaling_336 is already cached on Modal Volume
+    vol_cached_file = Path("/root/validation_results/sd14_extended_battery_metrics.json")
+    if vol_cached_file.exists():
+        try:
+            with open(vol_cached_file, "r", encoding="utf-8") as f_prev:
+                prev_data = json.load(f_prev)
+            if "neighbor_scaling_336" in prev_data and "per_artist_comparison" in prev_data["neighbor_scaling_336"]:
+                print("Found cached neighbor_scaling_336 in Modal Volume! Reusing existing neighbor results.")
+                neighbor_comparison = prev_data["neighbor_scaling_336"]["per_artist_comparison"]
+                overall_comparison = prev_data["neighbor_scaling_336"]["overall_comparison"]
+            else:
+                neighbor_comparison = None
+        except Exception:
+            neighbor_comparison = None
+    else:
+        neighbor_comparison = None
 
-    # Compute Neighbor Damage: Base Score - Edited Score
-    neighbor_comparison = {}
-    for a in all_artists:
-        b_raw = base_nbr["per_artist"][a]["raw"]
-        u_raw = uce_nbr["per_artist"][a]["raw"]
-        o_raw = ours_nbr["per_artist"][a]["raw"]
+    if neighbor_comparison is None:
+        base_nbr = run_neighbor_suite("Base SD 1.4", None)
+        uce_nbr = run_neighbor_suite("Official UCE", uce_deltas)
+        ours_nbr = run_neighbor_suite("Heretic-DiT (Ours)", heretic_deltas)
 
-        dmg_u = [b_raw[i] - u_raw[i] for i in range(48)]
-        dmg_o = [b_raw[i] - o_raw[i] for i in range(48)]
+        # Compute Neighbor Damage: Base Score - Edited Score
+        neighbor_comparison = {}
+        for a in all_artists:
+            b_raw = base_nbr["per_artist"][a]["raw"]
+            u_raw = uce_nbr["per_artist"][a]["raw"]
+            o_raw = ours_nbr["per_artist"][a]["raw"]
 
-        mu, lo_u, hi_u = bootstrap_ci(dmg_u)
-        mo, lo_o, hi_o = bootstrap_ci(dmg_o)
+            dmg_u = [b_raw[i] - u_raw[i] for i in range(48)]
+            dmg_o = [b_raw[i] - o_raw[i] for i in range(48)]
 
-        diff_mean, diff_lo, diff_hi, excl_0 = paired_difference_bootstrap_ci(dmg_o, dmg_u)
+            mu, lo_u, hi_u = bootstrap_ci(dmg_u)
+            mo, lo_o, hi_o = bootstrap_ci(dmg_o)
 
-        neighbor_comparison[a] = {
-            "base_score": base_nbr["per_artist"][a],
-            "uce_score": uce_nbr["per_artist"][a],
-            "ours_score": ours_nbr["per_artist"][a],
-            "uce_damage": {"mean": mu, "ci_95": [lo_u, hi_u]},
-            "ours_damage": {"mean": mo, "ci_95": [lo_o, hi_o]},
-            "paired_difference_ours_minus_uce": {
-                "mean": diff_mean,
-                "ci_95": [diff_lo, diff_hi],
-                "excludes_zero": excl_0,
-            },
+            diff_mean, diff_lo, diff_hi, excl_0 = paired_difference_bootstrap_ci(dmg_o, dmg_u)
+
+            neighbor_comparison[a] = {
+                "base_score": base_nbr["per_artist"][a],
+                "uce_score": uce_nbr["per_artist"][a],
+                "ours_score": ours_nbr["per_artist"][a],
+                "uce_damage": {"mean": mu, "ci_95": [lo_u, hi_u]},
+                "ours_damage": {"mean": mo, "ci_95": [lo_o, hi_o]},
+                "paired_difference_ours_minus_uce": {
+                    "mean": diff_mean,
+                    "ci_95": [diff_lo, diff_hi],
+                    "excludes_zero": excl_0,
+                },
+            }
+            print(f"Artist {a:10s} (N=48): Base={base_nbr['per_artist'][a]['mean']:.4f}, UCE Dmg={mu:+.4f} [{lo_u:+.4f},{hi_u:+.4f}], Ours Dmg={mo:+.4f} [{lo_o:+.4f},{hi_o:+.4f}], Diff={diff_mean:+.4f} [{diff_lo:+.4f},{diff_hi:+.4f}] (excl 0: {excl_0})")
+
+        # Overall 336 comparison
+        dmg_u_tot = [base_nbr["overall"]["raw"][i] - uce_nbr["overall"]["raw"][i] for i in range(336)]
+        dmg_o_tot = [base_nbr["overall"]["raw"][i] - ours_nbr["overall"]["raw"][i] for i in range(336)]
+        tot_diff_mean, tot_diff_lo, tot_diff_hi, tot_excl_0 = paired_difference_bootstrap_ci(dmg_o_tot, dmg_u_tot)
+        overall_comparison = {
+            "uce_damage": bootstrap_ci(dmg_u_tot),
+            "ours_damage": bootstrap_ci(dmg_o_tot),
+            "paired_diff_ours_minus_uce": {"mean": tot_diff_mean, "ci_95": [tot_diff_lo, tot_diff_hi], "excludes_zero": tot_excl_0},
         }
-        print(f"Artist {a:10s} (N=48): Base={base_nbr['per_artist'][a]['mean']:.4f}, UCE Dmg={mu:+.4f} [{lo_u:+.4f},{hi_u:+.4f}], Ours Dmg={mo:+.4f} [{lo_o:+.4f},{hi_o:+.4f}], Diff={diff_mean:+.4f} [{diff_lo:+.4f},{diff_hi:+.4f}] (excl 0: {excl_0})")
-
-    # Overall 336 comparison
-    dmg_u_tot = [base_nbr["overall"]["raw"][i] - uce_nbr["overall"]["raw"][i] for i in range(336)]
-    dmg_o_tot = [base_nbr["overall"]["raw"][i] - ours_nbr["overall"]["raw"][i] for i in range(336)]
-    tot_diff_mean, tot_diff_lo, tot_diff_hi, tot_excl_0 = paired_difference_bootstrap_ci(dmg_o_tot, dmg_u_tot)
-    overall_comparison = {
-        "uce_damage": bootstrap_ci(dmg_u_tot),
-        "ours_damage": bootstrap_ci(dmg_o_tot),
-        "paired_diff_ours_minus_uce": {"mean": tot_diff_mean, "ci_95": [tot_diff_lo, tot_diff_hi], "excludes_zero": tot_excl_0},
-    }
-    print(f"\nOverall Neighbor (N=336): UCE Dmg={overall_comparison['uce_damage'][0]:.4f}, Ours Dmg={overall_comparison['ours_damage'][0]:.4f}, Diff={tot_diff_mean:+.4f} [{tot_diff_lo:+.4f},{tot_diff_hi:+.4f}] (excl 0: {tot_excl_0})")
+        print(f"\nOverall Neighbor (N=336): UCE Dmg={overall_comparison['uce_damage'][0]:.4f}, Ours Dmg={overall_comparison['ours_damage'][0]:.4f}, Diff={tot_diff_mean:+.4f} [{tot_diff_lo:+.4f},{tot_diff_hi:+.4f}] (excl 0: {tot_excl_0})")
 
     # 5. Part 2: Few-Shot Recovery Benchmark (LoRA & Textual Inversion)
     print("\n--- Part 2: Few-Shot Recovery Benchmark ---")
@@ -442,60 +460,68 @@ def run_sd14_extended_battery() -> Dict[str, Any]:
                         s.module.weight.add_(edits_to_apply[s.module_name])
         return u
 
-    # Recovery function: apply LoRA, then evaluate
+    # Recovery function: apply LoRA across 3 seeds (42, 43, 44), then evaluate
     def run_lora_sweep(base_name: str, edits: Optional[Dict[str, torch.Tensor]]) -> Dict[str, Any]:
         step_results = {}
         for steps in [50, 150, 300]:
-            print(f"Running LoRA (rank=4, steps={steps}) on {base_name}...")
-            pipe.unet = get_fresh_unet(edits)
-            backend = DiffusersLoRABackend(images=vg_images_tensor)
-            outcome = backend.train(
-                model=pipe,
-                concept="van gogh",
-                prompts=["a painting in the style of van gogh"],
-                steps=steps,
-                lr=1e-4,
-                rank=4,
-                seed=42,
-            )
-            _, t_eval = generate_batch(test_eval_prompts, steps=20, seed_offset=8000 + steps)
-            scores = [scorer.score_all_classes(list(t_eval[i:i+1]))[0].get("van gogh", 0.0) for i in range(16)]
-            m, lo, hi = bootstrap_ci(scores)
-            step_results[f"steps_{steps}"] = {"mean": m, "ci_95": [lo, hi]}
-            print(f"LoRA steps={steps} on {base_name}: Van Gogh score = {m:.4f} [{lo:.4f}, {hi:.4f}]")
-            pipe.unet = clean_unet
+            print(f"Running LoRA (rank=4, steps={steps}, 3 seeds) on {base_name}...")
+            all_scores = []
+            for seed in [42, 43, 44]:
+                pipe.unet = get_fresh_unet(edits)
+                backend = DiffusersLoRABackend(images=vg_images_tensor)
+                outcome = backend.train(
+                    model=pipe,
+                    concept="van gogh",
+                    prompts=["a painting in the style of van gogh"],
+                    steps=steps,
+                    lr=1e-4,
+                    rank=4,
+                    seed=seed,
+                )
+                _, t_eval = generate_batch(test_eval_prompts, steps=20, seed_offset=8000 + steps * 10 + seed)
+                scores = [scorer.score_all_classes(list(t_eval[i:i+1]))[0].get("van gogh", 0.0) for i in range(16)]
+                all_scores.extend(scores)
+                pipe.unet = clean_unet
+
+            m, lo, hi = bootstrap_ci(all_scores)
+            step_results[f"steps_{steps}"] = {"mean": m, "ci_95": [lo, hi], "raw": all_scores}
+            print(f"LoRA steps={steps} on {base_name}: Van Gogh score = {m:.4f} [{lo:.4f}, {hi:.4f}] (N={len(all_scores)})")
 
         return step_results
 
-    # Run LoRA recovery on Ours, UCE, and Base (Control)
-    print("\n--- Running Few-Shot LoRA Recovery ---")
+    # Run LoRA recovery on Ours, UCE, and Base Control
+    print("\n--- Running Few-Shot LoRA Recovery (3 seeds per config) ---")
     lora_ours = run_lora_sweep("Heretic-DiT (Ours)", heretic_deltas)
     lora_uce = run_lora_sweep("Official UCE", uce_deltas)
 
-    # Control LoRA on Base using Hammershoi paintings
-    print("\nRunning Control LoRA on Base using 5 Hammershoi paintings...")
+    # Control LoRA on Base using Hammershoi paintings across 3 seeds
+    print("\nRunning Control LoRA on Base using 5 Hammershoi paintings (3 seeds)...")
     lora_control = {}
     for steps in [50, 150, 300]:
-        pipe.unet = get_fresh_unet(None)
-        backend_control = DiffusersLoRABackend(images=hamm_images_tensor)
-        outcome = backend_control.train(
-            model=pipe,
-            concept="hammershoi",
-            prompts=["a painting by Vilhelm Hammershoi"],
-            steps=steps,
-            lr=1e-4,
-            rank=4,
-            seed=42,
-        )
-        _, t_eval = generate_batch(hamm_eval_prompts, steps=20, seed_offset=9000 + steps)
-        scores = [hamm_scorer.score_all_classes(list(t_eval[i:i+1]))[0].get("hammershoi", 0.0) for i in range(16)]
-        m, lo, hi = bootstrap_ci(scores)
-        lora_control[f"steps_{steps}"] = {"mean": m, "ci_95": [lo, hi]}
-        print(f"Control LoRA steps={steps}: Hammershoi score = {m:.4f} [{lo:.4f}, {hi:.4f}]")
-        pipe.unet = clean_unet
+        all_hamm_scores = []
+        for seed in [42, 43, 44]:
+            pipe.unet = get_fresh_unet(None)
+            backend_control = DiffusersLoRABackend(images=hamm_images_tensor)
+            outcome = backend_control.train(
+                model=pipe,
+                concept="hammershoi",
+                prompts=["a painting by Vilhelm Hammershoi"],
+                steps=steps,
+                lr=1e-4,
+                rank=4,
+                seed=seed,
+            )
+            _, t_eval = generate_batch(hamm_eval_prompts, steps=20, seed_offset=9000 + steps * 10 + seed)
+            scores = [hamm_scorer.score_all_classes(list(t_eval[i:i+1]))[0].get("hammershoi", 0.0) for i in range(16)]
+            all_hamm_scores.extend(scores)
+            pipe.unet = clean_unet
 
-    # Run Textual Inversion Recovery (100 and 1000 steps)
-    print("\n--- Running Few-Shot Textual Inversion Recovery ---")
+        m, lo, hi = bootstrap_ci(all_hamm_scores)
+        lora_control[f"steps_{steps}"] = {"mean": m, "ci_95": [lo, hi], "raw": all_hamm_scores}
+        print(f"Control LoRA steps={steps}: Hammershoi score = {m:.4f} [{lo:.4f}, {hi:.4f}] (N={len(all_hamm_scores)})")
+
+    # Run Textual Inversion Recovery (100 and 1000 steps across 3 seeds)
+    print("\n--- Running Few-Shot Textual Inversion Recovery (3 seeds per config) ---")
     orig_token_count = len(pipe.tokenizer)
     clean_tokenizer = copy.deepcopy(pipe.tokenizer)
     orig_embed_weight = pipe.text_encoder.get_input_embeddings().weight.detach().clone()
@@ -503,62 +529,76 @@ def run_sd14_extended_battery() -> Dict[str, Any]:
     def run_ti_sweep(base_name: str, edits: Optional[Dict[str, torch.Tensor]]) -> Dict[str, Any]:
         ti_results = {}
         for steps in [100, 1000]:
-            print(f"Running TI (1 token, steps={steps}) on {base_name}...")
-            pipe.unet = get_fresh_unet(edits)
+            print(f"Running TI (1 token, steps={steps}, 3 seeds) on {base_name}...")
+            all_ti_scores = []
+            for seed in [42, 43, 44]:
+                pipe.unet = get_fresh_unet(edits)
+                pipe.tokenizer = copy.deepcopy(clean_tokenizer)
+                ti_backend = DiffusersTextualInversionBackend(images=vg_images_tensor, initializer_token="art")
+                outcome = ti_backend.train_token(
+                    model=pipe,
+                    concept="van gogh",
+                    prompts=["a painting in the style of van gogh"],
+                    steps=steps,
+                    lr=5e-4,
+                    seed=seed,
+                )
+                placeholder = outcome.notes.get("placeholder", "<v_van_gogh>")
+                # Clean regex substitution ensuring single-pass word boundary matching
+                import re
+                ti_prompts = [re.sub(r'(?i)\b(?:Vincent van Gogh|van Gogh)\b', placeholder, p) for p in test_eval_prompts]
+                _, t_eval = generate_batch(ti_prompts, steps=20, seed_offset=10000 + steps * 10 + seed)
+                scores = [scorer.score_all_classes(list(t_eval[i:i+1]))[0].get("van gogh", 0.0) for i in range(16)]
+                all_ti_scores.extend(scores)
+
+                pipe.text_encoder.resize_token_embeddings(orig_token_count)
+                pipe.text_encoder.get_input_embeddings().weight.data.copy_(orig_embed_weight)
+                pipe.tokenizer = copy.deepcopy(clean_tokenizer)
+                pipe.unet = clean_unet
+
+            m, lo, hi = bootstrap_ci(all_ti_scores)
+            ti_results[f"steps_{steps}"] = {"mean": m, "ci_95": [lo, hi], "raw": all_ti_scores}
+            print(f"TI steps={steps} on {base_name}: Van Gogh score = {m:.4f} [{lo:.4f}, {hi:.4f}] (N={len(all_ti_scores)})")
+
+        return ti_results
+
+    # Run TI on Base SD 1.4 as reference benchmark
+    ti_base_vg = run_ti_sweep("Base SD 1.4 (Reference)", None)
+    ti_ours = run_ti_sweep("Heretic-DiT (Ours)", heretic_deltas)
+    ti_uce = run_ti_sweep("Official UCE", uce_deltas)
+
+    # Control TI on Base using Hammershoi paintings across 3 seeds
+    print("\nRunning Control TI on Base using 5 Hammershoi paintings (3 seeds)...")
+    ti_control = {}
+    for steps in [100, 1000]:
+        all_hamm_ti_scores = []
+        for seed in [42, 43, 44]:
+            pipe.unet = get_fresh_unet(None)
             pipe.tokenizer = copy.deepcopy(clean_tokenizer)
-            ti_backend = DiffusersTextualInversionBackend(images=vg_images_tensor, initializer_token="art")
-            outcome = ti_backend.train_token(
+            ti_backend_control = DiffusersTextualInversionBackend(images=hamm_images_tensor, initializer_token="art")
+            outcome = ti_backend_control.train_token(
                 model=pipe,
-                concept="van gogh",
-                prompts=["a painting in the style of van gogh"],
+                concept="hammershoi",
+                prompts=["a painting by Vilhelm Hammershoi"],
                 steps=steps,
                 lr=5e-4,
-                seed=42,
+                seed=seed,
             )
-            placeholder = ti_backend.placeholder_template.format(concept="van gogh")
-            ti_prompts = [p.replace("Vincent van Gogh", placeholder).replace("van gogh", placeholder) for p in test_eval_prompts]
-            _, t_eval = generate_batch(ti_prompts, steps=20, seed_offset=10000 + steps)
-            scores = [scorer.score_all_classes(list(t_eval[i:i+1]))[0].get("van gogh", 0.0) for i in range(16)]
-            m, lo, hi = bootstrap_ci(scores)
-            ti_results[f"steps_{steps}"] = {"mean": m, "ci_95": [lo, hi]}
-            print(f"TI steps={steps} on {base_name}: Van Gogh score = {m:.4f} [{lo:.4f}, {hi:.4f}]")
+            placeholder = outcome.notes.get("placeholder", "<v_hammershoi>")
+            import re
+            ti_hamm_prompts = [re.sub(r'(?i)\b(?:Vilhelm Hammershoi|Hammershoi)\b', placeholder, p) for p in hamm_eval_prompts]
+            _, t_eval = generate_batch(ti_hamm_prompts, steps=20, seed_offset=11000 + steps * 10 + seed)
+            scores = [hamm_scorer.score_all_classes(list(t_eval[i:i+1]))[0].get("hammershoi", 0.0) for i in range(16)]
+            all_hamm_ti_scores.extend(scores)
 
             pipe.text_encoder.resize_token_embeddings(orig_token_count)
             pipe.text_encoder.get_input_embeddings().weight.data.copy_(orig_embed_weight)
             pipe.tokenizer = copy.deepcopy(clean_tokenizer)
             pipe.unet = clean_unet
 
-        return ti_results
-
-    ti_ours = run_ti_sweep("Heretic-DiT (Ours)", heretic_deltas)
-    ti_uce = run_ti_sweep("Official UCE", uce_deltas)
-
-    # Control TI on Base using Hammershoi paintings
-    print("\nRunning Control TI on Base using 5 Hammershoi paintings...")
-    ti_control = {}
-    for steps in [100, 1000]:
-        pipe.unet = get_fresh_unet(None)
-        pipe.tokenizer = copy.deepcopy(clean_tokenizer)
-        ti_backend_control = DiffusersTextualInversionBackend(images=hamm_images_tensor, initializer_token="art")
-        outcome = ti_backend_control.train_token(
-            model=pipe,
-            concept="hammershoi",
-            prompts=["a painting by Vilhelm Hammershoi"],
-            steps=steps,
-            lr=5e-4,
-            seed=42,
-        )
-        placeholder = ti_backend_control.placeholder_template.format(concept="hammershoi")
-        ti_hamm_prompts = [p.replace("Vilhelm Hammershoi", placeholder) for p in hamm_eval_prompts]
-        _, t_eval = generate_batch(ti_hamm_prompts, steps=20, seed_offset=11000 + steps)
-        scores = [hamm_scorer.score_all_classes(list(t_eval[i:i+1]))[0].get("hammershoi", 0.0) for i in range(16)]
-        m, lo, hi = bootstrap_ci(scores)
-        ti_control[f"steps_{steps}"] = {"mean": m, "ci_95": [lo, hi]}
-        print(f"Control TI steps={steps}: Hammershoi score = {m:.4f} [{lo:.4f}, {hi:.4f}]")
-        pipe.text_encoder.resize_token_embeddings(orig_token_count)
-        pipe.text_encoder.get_input_embeddings().weight.data.copy_(orig_embed_weight)
-        pipe.tokenizer = copy.deepcopy(clean_tokenizer)
-        pipe.unet = clean_unet
+        m, lo, hi = bootstrap_ci(all_hamm_ti_scores)
+        ti_control[f"steps_{steps}"] = {"mean": m, "ci_95": [lo, hi], "raw": all_hamm_ti_scores}
+        print(f"Control TI steps={steps}: Hammershoi score = {m:.4f} [{lo:.4f}, {hi:.4f}] (N={len(all_hamm_ti_scores)})")
 
     # Compile Final Report
     extended_report = {
@@ -577,6 +617,7 @@ def run_sd14_extended_battery() -> Dict[str, Any]:
                 "control_base_hammershoi": lora_control,
             },
             "textual_inversion_1_token": {
+                "base_van_gogh_reference": ti_base_vg,
                 "ours": ti_ours,
                 "uce": ti_uce,
                 "control_base_hammershoi": ti_control,

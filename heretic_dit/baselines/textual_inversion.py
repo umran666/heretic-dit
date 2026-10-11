@@ -104,7 +104,7 @@ class _PromptRewritingAdapter:
     ) -> torch.Tensor:
         import re
 
-        pattern = re.compile(re.escape(self._concept), re.IGNORECASE)
+        pattern = re.compile(r'\b' + re.escape(self._concept) + r'\b', re.IGNORECASE)
         rewritten = pattern.sub(self._placeholder, prompt)
         return self._inner.generate(rewritten, seed, num_inference_steps, guidance_scale)
 
@@ -150,7 +150,7 @@ class DiffusersTextualInversionBackend:
           from the prompts (typically the *unerased* reference model).
     """
 
-    placeholder_template = "<{concept}>"
+    placeholder_template = "<v_{concept}>"
 
     def __init__(
         self,
@@ -202,9 +202,10 @@ class DiffusersTextualInversionBackend:
         unet = model.unet
         scheduler = model.scheduler
 
-        placeholder = self.placeholder_template.format(concept=concept)
+        clean_concept = concept.replace(" ", "_")
+        placeholder = self.placeholder_template.format(concept=clean_concept)
         import re
-        pattern = re.compile(re.escape(concept), re.IGNORECASE)
+        pattern = re.compile(r'\b' + re.escape(concept) + r'\b', re.IGNORECASE)
         prompts = [pattern.sub(placeholder, p) if placeholder not in p else p for p in prompts]
 
         if placeholder not in tokenizer.get_vocab():
@@ -278,49 +279,53 @@ class DiffusersTextualInversionBackend:
         num_train_timesteps = int(getattr(scheduler.config, "num_train_timesteps", 1000))
         prompts_cycle = [prompts[i % len(prompts)] for i in range(steps)]
         latents_cycle = [latents_batch[i % latents_batch.shape[0]].unsqueeze(0) for i in range(steps)]
-        alphas_cumprod = scheduler.alphas_cumprod.to(device=device, dtype=torch.float32)
+
+        # Keep text encoder in float32 for training stability to prevent fp16 gradient overflow/underflow
+        orig_text_encoder_dtype = next(text_encoder.parameters()).dtype
+        text_encoder.to(dtype=torch.float32)
 
         unet.eval()
         text_encoder.eval()
         trained_steps = 0
-        with torch.enable_grad():
-            for step_index in range(steps):
-                prompt = prompts_cycle[step_index]
-                latents = latents_cycle[step_index]
-                input_ids = tokenizer(
-                    [prompt],
-                    padding="max_length",
-                    truncation=True,
-                    return_tensors="pt",
-                ).input_ids.to(device)
+        try:
+            with torch.enable_grad():
+                for step_index in range(steps):
+                    prompt = prompts_cycle[step_index]
+                    latents = latents_cycle[step_index]
+                    input_ids = tokenizer(
+                        [prompt],
+                        padding="max_length",
+                        truncation=True,
+                        return_tensors="pt",
+                    ).input_ids.to(device)
 
-                encoder_hidden_states = text_encoder(input_ids)[0]
+                    encoder_hidden_states = text_encoder(input_ids)[0]
 
-                noise = torch.randn(latents.shape, device=device, generator=generator)
-                timestep = int(torch.randint(0, num_train_timesteps, (1,), device=device, generator=generator).item())
-                noisy = scheduler.add_noise(latents, noise, torch.tensor([timestep], device=device))
+                    noise = torch.randn(latents.shape, device=device, generator=generator)
+                    timestep = int(torch.randint(0, num_train_timesteps, (1,), device=device, generator=generator).item())
+                    noisy = scheduler.add_noise(latents, noise, torch.tensor([timestep], device=device))
 
-                alpha_prod = alphas_cumprod[timestep]
-                sqrt_alpha = float(alpha_prod**0.5)
-                sqrt_one_minus = float((1.0 - alpha_prod) ** 0.5)
-                predicted = unet(
-                    noisy.to(unet.dtype),
-                    torch.tensor([timestep], device=device),
-                    encoder_hidden_states=encoder_hidden_states.to(unet.dtype),
-                ).sample
-                # eps-prediction target: eps = (x_t - sqrt(alpha)*x_0) / sqrt(1-alpha).
-                target = (noisy - sqrt_alpha * latents) / sqrt_one_minus
-                loss = F.mse_loss(predicted.float(), target.float())
-                optimizer.zero_grad(set_to_none=True)
-                loss.backward()
+                    predicted = unet(
+                        noisy.to(unet.dtype),
+                        torch.tensor([timestep], device=device),
+                        encoder_hidden_states=encoder_hidden_states.to(unet.dtype),
+                    ).sample
 
-                # Zero out gradients for all tokens except the placeholder token
-                if embedding_layer.weight.grad is not None:
-                    mask_grads_to_zero = torch.arange(embedding_layer.weight.shape[0], device=device) != token_id
-                    embedding_layer.weight.grad.data[mask_grads_to_zero] = 0.0
+                    # Standard noise prediction MSE loss
+                    loss = F.mse_loss(predicted.float(), noise.float())
+                    optimizer.zero_grad(set_to_none=True)
+                    loss.backward()
 
-                optimizer.step()
-                trained_steps += 1
+                    # Zero out gradients for all tokens except the placeholder token and clip norm
+                    if embedding_layer.weight.grad is not None:
+                        mask_grads_to_zero = torch.arange(embedding_layer.weight.shape[0], device=device) != token_id
+                        embedding_layer.weight.grad.data[mask_grads_to_zero] = 0.0
+                        torch.nn.utils.clip_grad_norm_([embedding_layer.weight], 1.0)
+
+                    optimizer.step()
+                    trained_steps += 1
+        finally:
+            text_encoder.to(dtype=orig_text_encoder_dtype)
 
         return TrainingOutcome(
             recovered_model=model,

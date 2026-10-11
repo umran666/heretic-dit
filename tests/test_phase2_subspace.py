@@ -140,6 +140,7 @@ def test_collect_site_inputs_hooking():
 
 def test_concept_subspace_uncentered_preserves_mean_shift():
     """Verify that uncentered SVD (default) aligns with the primary concept shift direction."""
+    torch.manual_seed(42)
     dim = 64
     n_samples = 50
     # Mean shift direction

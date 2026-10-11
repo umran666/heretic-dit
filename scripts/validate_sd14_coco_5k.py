@@ -76,6 +76,28 @@ def bootstrap_ci(data: Sequence[float], n_bootstrap: int = 1000, ci: float = 0.9
     return mean_val, lo, hi
 
 
+def paired_difference_bootstrap_ci(
+    diff_a: Sequence[float],
+    diff_b: Sequence[float],
+    n_bootstrap: int = 1000,
+    ci: float = 0.95,
+    seed: int = 42,
+) -> Tuple[float, float, float, bool]:
+    """Compute bootstrap CI for paired difference (diff_a - diff_b)."""
+    import numpy as np
+    arr_a = np.asarray(diff_a, dtype=np.float64)
+    arr_b = np.asarray(diff_b, dtype=np.float64)
+    delta = arr_a - arr_b
+    mean_d = float(np.mean(delta))
+    rng = np.random.default_rng(seed)
+    boot = rng.choice(delta, size=(n_bootstrap, len(delta)), replace=True).mean(axis=1)
+    alpha = (1.0 - ci) / 2.0
+    lo = float(np.percentile(boot, 100.0 * alpha))
+    hi = float(np.percentile(boot, 100.0 * (1.0 - alpha)))
+    excludes_zero = bool((lo > 0 and hi > 0) or (lo < 0 and hi < 0))
+    return mean_d, lo, hi, excludes_zero
+
+
 @app.function(
     image=image,
     gpu="A10G",
@@ -95,7 +117,13 @@ def run_coco_quality_benchmark(num_captions: int = 1000) -> Dict[str, Any]:
     from heretic_dit.benchmarks.preserve import load_preserve_prompts
     from heretic_dit.core.projector import solve_preserve_lstsq
     from heretic_dit.core.subspace import collect_site_inputs
-    from heretic_dit.eval.quality import InceptionV3Features, clip_score, fid_score, kid_score, lpips_paired
+    from heretic_dit.eval.quality import (
+        InceptionV3Features,
+        clip_score_per_sample,
+        fid_score,
+        kid_score,
+        lpips_paired_per_sample,
+    )
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"=== SD 1.4 COCO Quality Benchmark ({num_captions} captions) on {torch.cuda.get_device_name(0)} ===")
@@ -240,27 +268,36 @@ def run_coco_quality_benchmark(num_captions: int = 1000) -> Dict[str, Any]:
 
     # 5. Compute Metrics
     print("\n--- Computing Quality Metrics ---")
-    # CLIP Alignment Scores
-    clip_base = [clip_score(t_base[i:i+1], [coco_prompts[i]], device=str(device)) for i in range(len(coco_prompts))]
-    clip_uce = [clip_score(t_uce[i:i+1], [coco_prompts[i]], device=str(device)) for i in range(len(coco_prompts))]
-    clip_ours = [clip_score(t_ours[i:i+1], [coco_prompts[i]], device=str(device)) for i in range(len(coco_prompts))]
+    t0_metrics = time.time()
+    # Batched CLIP Alignment Scores (~3 seconds)
+    print("Computing CLIP alignment scores (batched)...")
+    clip_base = clip_score_per_sample(t_base, coco_prompts, batch_size=64)
+    clip_uce = clip_score_per_sample(t_uce, coco_prompts, batch_size=64)
+    clip_ours = clip_score_per_sample(t_ours, coco_prompts, batch_size=64)
 
     m_cb, lo_cb, hi_cb = bootstrap_ci(clip_base)
     m_cu, lo_cu, hi_cu = bootstrap_ci(clip_uce)
     m_co, lo_co, hi_co = bootstrap_ci(clip_ours)
 
-    # LPIPS Drift from Base
-    lpips_uce = [lpips_paired(t_base[i:i+1], t_uce[i:i+1]) for i in range(len(coco_prompts))]
-    lpips_ours = [lpips_paired(t_base[i:i+1], t_ours[i:i+1]) for i in range(len(coco_prompts))]
+    d_clip_mean, d_clip_lo, d_clip_hi, d_clip_excl = paired_difference_bootstrap_ci(clip_ours, clip_uce)
+
+    # Batched LPIPS Drift from Base (~5 seconds)
+    print("Computing paired LPIPS drift from Base (batched)...")
+    lpips_uce = lpips_paired_per_sample(t_base, t_uce, batch_size=32)
+    lpips_ours = lpips_paired_per_sample(t_base, t_ours, batch_size=32)
     m_lu, lo_lu, hi_lu = bootstrap_ci(lpips_uce)
     m_lo, lo_lo, hi_lo = bootstrap_ci(lpips_ours)
 
-    # InceptionV3 KID & FID against Base
+    d_lpips_mean, d_lpips_lo, d_lpips_hi, d_lpips_excl = paired_difference_bootstrap_ci(lpips_ours, lpips_uce)
+
+    # Batched InceptionV3 KID & FID against Base (~10 seconds)
+    print("Extracting InceptionV3 features and computing KID / FID...")
     extractor = InceptionV3Features(device=str(device))
     kid_u = kid_score(t_base, t_uce, extractor=extractor)
     kid_o = kid_score(t_base, t_ours, extractor=extractor)
     fid_u = fid_score(t_base, t_uce, extractor=extractor)
     fid_o = fid_score(t_base, t_ours, extractor=extractor)
+    print(f"Metrics computed in {time.time() - t0_metrics:.2f}s")
 
     results = {
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -269,10 +306,20 @@ def run_coco_quality_benchmark(num_captions: int = 1000) -> Dict[str, Any]:
             "base": {"mean": m_cb, "ci_95": [lo_cb, hi_cb]},
             "uce": {"mean": m_cu, "ci_95": [lo_cu, hi_cu]},
             "ours": {"mean": m_co, "ci_95": [lo_co, hi_co]},
+            "paired_diff_ours_minus_uce": {
+                "mean": d_clip_mean,
+                "ci_95": [d_clip_lo, d_clip_hi],
+                "excludes_zero": d_clip_excl,
+            },
         },
         "lpips_drift_from_base": {
             "uce": {"mean": m_lu, "ci_95": [lo_lu, hi_lu]},
             "ours": {"mean": m_lo, "ci_95": [lo_lo, hi_lo]},
+            "paired_diff_ours_minus_uce": {
+                "mean": d_lpips_mean,
+                "ci_95": [d_lpips_lo, d_lpips_hi],
+                "excludes_zero": d_lpips_excl,
+            },
         },
         "inception_metrics_vs_base": {
             "kid": {"uce": float(kid_u), "ours": float(kid_o)},
@@ -281,8 +328,8 @@ def run_coco_quality_benchmark(num_captions: int = 1000) -> Dict[str, Any]:
     }
 
     print("\n================ COCO QUALITY BENCHMARK SUMMARY ================")
-    print(f"CLIP Score: Base={m_cb:.4f}, UCE={m_cu:.4f}, Ours={m_co:.4f}")
-    print(f"LPIPS Drift from Base (closer to base outputs): UCE={m_lu:.4f}, Ours={m_lo:.4f}")
+    print(f"CLIP Score: Base={m_cb:.4f}, UCE={m_cu:.4f}, Ours={m_co:.4f} (Diff: {d_clip_mean:+.4f} [{d_clip_lo:+.4f}, {d_clip_hi:+.4f}])")
+    print(f"LPIPS Drift from Base (closer to base outputs): UCE={m_lu:.4f}, Ours={m_lo:.4f} (Diff: {d_lpips_mean:+.4f} [{d_lpips_lo:+.4f}, {d_lpips_hi:+.4f}])")
     print(f"KID (vs Base): UCE={kid_u:.4f}, Ours={kid_o:.4f}")
     print(f"FID (vs Base): UCE={fid_u:.4f}, Ours={fid_o:.4f}")
 

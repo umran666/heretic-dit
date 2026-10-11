@@ -294,15 +294,6 @@ class SD3Spec(ArchSpec):
                 in_dim = text_emb.weight.shape[1]
                 sites.append(EditSite(module_name="time_text_embed.text_embedder", module=text_emb, input_dim=in_dim, role="pooled"))
 
-        # 3. Optional secondary sites: Block-0 context projections ONLY (add_k_proj / add_v_proj)
-        # NEVER touch attn.to_k or attn.to_v (image stream)
-        for name, module in model.named_modules():
-            lower = name.lower()
-            if "transformer_blocks.0" in lower and ("add_k_proj" in lower or "add_v_proj" in lower):
-                if hasattr(module, "weight") and isinstance(module.weight, (torch.nn.Parameter, Tensor)):
-                    in_dim = module.weight.shape[1]
-                    sites.append(EditSite(module_name=name, module=module, input_dim=in_dim, role="text_kv"))
-
         return sites
 
     def predict(
@@ -348,15 +339,24 @@ class SD3Spec(ArchSpec):
             return out[0]
         return out
 
-    def encode_prompts(self, pipe: Any, prompts: Sequence[str]) -> Any:
+    def encode_prompts(
+        self,
+        pipe: Any,
+        prompts: Sequence[str],
+        prompts_2: Optional[Sequence[str]] = None,
+        prompts_3: Optional[Sequence[str]] = None,
+    ) -> Any:
         if hasattr(pipe, "encode_prompt"):
             # Native SD 3.5 pipeline encoding
-            prompt_embeds, _, pooled_prompt_embeds, _ = pipe.encode_prompt(
-                prompt=list(prompts),
-                do_classifier_free_guidance=False,
-                num_images_per_prompt=1,
-                device=pipe.device,
-            )
+            call_kwargs: Dict[str, Any] = {
+                "prompt": list(prompts),
+                "prompt_2": list(prompts_2) if prompts_2 is not None else list(prompts),
+                "prompt_3": list(prompts_3) if prompts_3 is not None else list(prompts),
+                "do_classifier_free_guidance": False,
+                "num_images_per_prompt": 1,
+                "device": pipe.device,
+            }
+            prompt_embeds, _, pooled_prompt_embeds, _ = pipe.encode_prompt(**call_kwargs)
             return {
                 "encoder_hidden_states": prompt_embeds,
                 "pooled_projections": pooled_prompt_embeds,

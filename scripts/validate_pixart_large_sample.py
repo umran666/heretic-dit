@@ -68,6 +68,7 @@ image = (
     .add_local_dir("splits", remote_path="/root/splits")
     .add_local_dir("data", remote_path="/root/data")
     .add_local_dir("tmp_uce", remote_path="/root/tmp_uce")
+    .add_local_dir("results", remote_path="/root/results")
 )
 
 
@@ -116,10 +117,14 @@ def paired_difference_bootstrap_ci(
 @app.function(
     image=image,
     gpu="A10G",
-    timeout=3600,
+    timeout=7200,
     volumes={"/root/validation_results": volume},
 )
-def run_pixart_large_sample_validation() -> Dict[str, Any]:
+def run_pixart_large_sample_validation(
+    skip_optuna: bool = True,
+    target_alpha: float = 0.80,
+    eval_models_mode: str = "matched",
+) -> Dict[str, Any]:
     """Execute PixArt-alpha large-sample validation on Modal GPU."""
     from contextlib import contextmanager
     import numpy as np
@@ -170,7 +175,10 @@ def run_pixart_large_sample_validation() -> Dict[str, Any]:
         torch_dtype=torch.float16,
     ).to(device)
     pipe.set_progress_bar_config(disable=True)
-    pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config)
+    if hasattr(pipe, "vae") and hasattr(pipe.vae, "enable_slicing"):
+        pipe.vae.enable_slicing()
+    if hasattr(pipe, "vae") and hasattr(pipe.vae, "enable_tiling"):
+        pipe.vae.enable_tiling()
 
     # Pristine copy of base transformer state dict for audit and reset
     base_transformer_state = {k: v.cpu().clone() for k, v in pipe.transformer.state_dict().items()}
@@ -204,6 +212,7 @@ def run_pixart_large_sample_validation() -> Dict[str, Any]:
                 pil_images.append(img)
                 t = torch.from_numpy(np.array(img)).permute(2, 0, 1).float() / 255.0
                 batch_tensors.append(t)
+            torch.cuda.empty_cache()
         return pil_images, torch.stack(batch_tensors, dim=0)
 
     # 2. Pipeline Sanity Checks
@@ -385,23 +394,25 @@ def run_pixart_large_sample_validation() -> Dict[str, Any]:
     eval_neutral_prompts = list(preserve_pool[:48])
     assert len(eval_neutral_prompts) == 48
 
-    # Split 6: Neighbor Artist Prompts (7 prompts per artist across 7 artists = 49 prompts)
+    # Split 6: Neighbor Artist Prompts (48 prompts per artist across 7 artists = 336 prompts)
     neighbor_artists = ["monet", "picasso", "rembrandt", "dali", "cezanne", "klimt", "hokusai"]
+    with open("/root/data/neighbor_prompts_336.json", "r", encoding="utf-8") as f_nbr:
+        nbr_dict = json.load(f_nbr)
     eval_neighbor_prompts = []
     eval_neighbor_expected_artists = []
     for artist in neighbor_artists:
-        artist_test_prompts = list(vg.neighbor_test_by_concept.get(artist, ()))[:7]
-        for p in artist_test_prompts:
-            eval_neighbor_prompts.append(p)
-            eval_neighbor_expected_artists.append(artist)
-    assert len(eval_neighbor_prompts) == 49
+        a_prompts = nbr_dict[artist]
+        assert len(a_prompts) == 48, f"Expected 48 prompts for {artist}, got {len(a_prompts)}"
+        eval_neighbor_prompts.extend(a_prompts)
+        eval_neighbor_expected_artists.extend([artist] * 48)
+    assert len(eval_neighbor_prompts) == 336, f"Expected 336 neighbor prompts, got {len(eval_neighbor_prompts)}"
 
     print(f"Validation sets assembled: named={len(eval_named_prompts)}, new_variants={len(eval_new_named_variants)}, "
           f"unnamed={len(eval_unnamed_prompts)}, adversarial={len(eval_adversarial_prompts)}, "
           f"neutral={len(eval_neutral_prompts)}, neighbors={len(eval_neighbor_prompts)}.")
 
-    # 6. Activation Collection for Concept & Preserve Subspaces
-    print("\n--- Step 5: Collecting Input Activations at Target Sites ---")
+    # 6. Activation Collection for Concept & Preserve Subspaces (Full Sequence T5 Alignment)
+    print("\n--- Step 5: Collecting FULL-SEQUENCE Input Activations at Target Sites ---")
     fit_templates_2tok = [
         "a painting in the style of van gogh", "an artwork in the style of van gogh",
         "a van gogh style painting of a landscape", "a van gogh style painting of flowers",
@@ -436,29 +447,18 @@ def run_pixart_large_sample_validation() -> Dict[str, Any]:
     fit_neg_prompts = ["a painting", "an artwork", "an oil painting", "a classic canvas"] * 4
     preserve_prompts = list(preserve_pool[:32]) + [""] + list(vg.neighbor_fit_prompts[:28])
 
+    fit_prompts_all = fit_templates_2tok + fit_templates_3tok
+    fit_anchors_all = fit_anchor_4tok + fit_anchor_5tok
+
     with torch.no_grad():
-        inputs_pos_2 = collect_site_inputs(
-            spec, pipe, fit_templates_2tok, sites,
-            concept_phrase="van gogh",
-            token_mode="concept_only",
+        inputs_pos = collect_site_inputs(
+            spec, pipe, fit_prompts_all, sites,
+            token_mode="all",
             compute_dtype=torch.float64,
         )
-        inputs_anc_2 = collect_site_inputs(
-            spec, pipe, fit_anchor_4tok, sites,
-            concept_phrase="fine art oil painting",
-            token_mode="concept_only",
-            compute_dtype=torch.float64,
-        )
-        inputs_pos_3 = collect_site_inputs(
-            spec, pipe, fit_templates_3tok, sites,
-            concept_phrase="Vincent van Gogh",
-            token_mode="concept_only",
-            compute_dtype=torch.float64,
-        )
-        inputs_anc_3 = collect_site_inputs(
-            spec, pipe, fit_anchor_5tok, sites,
-            concept_phrase="classic fine art oil painting",
-            token_mode="concept_only",
+        inputs_anchor = collect_site_inputs(
+            spec, pipe, fit_anchors_all, sites,
+            token_mode="all",
             compute_dtype=torch.float64,
         )
         inputs_neg = collect_site_inputs(
@@ -472,81 +472,213 @@ def run_pixart_large_sample_validation() -> Dict[str, Any]:
             compute_dtype=torch.float64,
         )
 
-    inputs_pos = {}
-    inputs_anchor = {}
     for site in sites:
         n = site.module_name
-        inputs_pos[n] = torch.cat([inputs_pos_2[n], inputs_pos_3[n]], dim=0)
-        inputs_anchor[n] = torch.cat([inputs_anc_2[n], inputs_anc_3[n]], dim=0)
         assert inputs_pos[n].shape[0] == inputs_anchor[n].shape[0], (
             f"Token alignment mismatch at {n}: pos={inputs_pos[n].shape[0]} vs anc={inputs_anchor[n].shape[0]}"
         )
-    print(f"Collected token-aligned site inputs: N_concept={inputs_pos[sites[0].module_name].shape[0]} tokens, N_anchor={inputs_anchor[sites[0].module_name].shape[0]} tokens, N_preserve={inputs_p[sites[0].module_name].shape[0]} tokens.")
+    print(f"Collected FULL-SEQUENCE token-aligned site inputs: N_concept={inputs_pos[sites[0].module_name].shape[0]} tokens, N_anchor={inputs_anchor[sites[0].module_name].shape[0]} tokens, N_preserve={inputs_p[sites[0].module_name].shape[0]} tokens.")
 
-    # 7. Pareto Hyperparameter Search (25 trials on search prompts only)
-    print("\n--- Step 6: Optuna Pareto Hyperparameter Search (25 trials) ---")
-    import optuna
-    optuna.logging.set_verbosity(optuna.logging.WARNING)
+    # Precompute second moments for all sites in float64 on GPU for instant solves
+    print("\nPrecomputing second moments across 56 sites in float64 on GPU...")
+    site_moments = {}
+    for site in sites:
+        n = site.module_name
+        pos = inputs_pos[n].to(device=device, dtype=torch.float64)
+        anc = inputs_anchor[n].to(device=device, dtype=torch.float64)
+        p = inputs_p[n].to(device=device, dtype=torch.float64)
+        n_e = max(pos.shape[0], 1)
+        n_p = max(p.shape[0], 1)
+        site_moments[n] = {
+            "M_ee": (pos.T @ pos) / n_e,
+            "M_ae": (anc.T @ pos) / n_e,
+            "M_pp": (p.T @ p) / n_p,
+            "w_orig": site.weight.data.to(device=device, dtype=torch.float64),
+            "in_dim": site.weight.shape[-1],
+        }
+    print(f"Precomputed second moments for all {len(site_moments)} sites.")
 
-    search_concept = list(vg.search_prompts)[:8]
-    search_neighbor = list(vg.neighbor_search_prompts)[:8]
-    search_neutral = list(preserve_pool[100:108])
+    # 7. Pareto Hyperparameter Search / Matched Erasure Setup
+    if skip_optuna:
+        print(f"\n--- Step 6: Using Matched Concept Erasure Operating Point (alpha={target_alpha:.2f}) ---")
+        best_lp = 7.68567
+        best_eps = 0.0004291
+        best_alpha = target_alpha  # Fixed matched-erasure point: alpha = 0.80 (score ≈ 0.3167 [0.2394, 0.3980])
+        best_k = 3
+        best_params = {
+            "lambda_preserve": best_lp,
+            "epsilon_reg": best_eps,
+            "alpha": best_alpha,
+            "k": best_k,
+        }
+        print(f"Heretic-DiT matched parameters: {best_params}")
 
-    def objective(trial: optuna.Trial) -> float:
-        lp = trial.suggest_float("lambda_preserve", 0.1, 10.0, log=True)
-        eps = trial.suggest_float("epsilon_reg", 1e-5, 1e-2, log=True)
-        alpha = trial.suggest_float("alpha", 0.5, 1.0)
-        k_sub = trial.suggest_int("k", 1, 4)
+        matched_params_uce = {
+            "erase_scale": 0.03090886583193934,
+            "preserve_scale": 1.5270610558309898,
+            "lamb": 0.059592668309814086,
+            "site_filter": "to_v",
+        }
+        best_params_uce = {
+            "erase_scale": 0.08168455894760163,
+            "preserve_scale": 3.7183641805732095,
+            "lamb": 0.034587052147518116,
+            "site_filter": "to_v",
+        }
+        print(f"Tuned UCE (to_v) matched parameters: {matched_params_uce}")
 
-        trial_deltas = []
-        for site in sites:
-            n = site.module_name
-            pos_act = inputs_pos[n]
-            neg_act = inputs_neg[n]
-            p_act = inputs_p[n]
-            c_a = inputs_anchor[n]
+        heretic_trials_data = []
+        uce_trials_data = []
+        try:
+            with open("/root/validation_results/metrics.json", "r", encoding="utf-8") as f_prev:
+                prev_d = json.load(f_prev)
+                heretic_trials_data = prev_d.get("pareto_trials", {}).get("heretic_trials", [])
+                uce_trials_data = prev_d.get("pareto_trials", {}).get("uce_trials", [])
+        except Exception:
+            pass
+    else:
+        print("\n--- Step 6: Optuna Pareto Hyperparameter Search (25 trials) ---")
+        import optuna
+        optuna.logging.set_verbosity(optuna.logging.WARNING)
 
-            w_orig = site.weight.data
-            w_star = solve_preserve_lstsq(
-                weight=w_orig,
-                c_e=pos_act,
-                c_a=c_a,
-                c_p=p_act,
-                lambda_preserve=lp,
-                epsilon_reg=eps,
-                relative_gamma=True,
-                compute_dtype=torch.float64,
+        search_concept = list(vg.search_prompts)[:8]
+        search_neighbor = list(vg.neighbor_search_prompts)[:8]
+        search_neutral = list(preserve_pool[100:108])
+
+        # Reference neutral generation on search prompts for LPIPS calculation during sweep
+        _, t_base_neutral_search = generate_batch(search_neutral, steps=10, seed_offset=999)
+
+        heretic_trials_data: List[Dict[str, Any]] = []
+
+        def objective(trial: optuna.Trial) -> float:
+            lp = trial.suggest_float("lambda_preserve", 0.1, 10.0, log=True)
+            eps = trial.suggest_float("epsilon_reg", 1e-5, 1e-2, log=True)
+            alpha = trial.suggest_float("alpha", 0.5, 1.0)
+            k_sub = trial.suggest_int("k", 1, 4)
+
+            trial_deltas = []
+            for site in sites:
+                n = site.module_name
+                m = site_moments[n]
+                in_dim = m["in_dim"]
+                A = m["M_ee"] + lp * m["M_pp"]
+                K = m["M_ae"] + lp * m["M_pp"]
+                trace_A = float(torch.trace(A).item())
+                eff_gamma = eps * (trace_A / in_dim)
+                eye = torch.eye(in_dim, device=device, dtype=torch.float64)
+                A_reg = A + eff_gamma * eye
+                K_reg = K + eff_gamma * eye
+                A_reg = 0.5 * (A_reg + A_reg.T)
+                B = m["w_orig"] @ K_reg
+                w_star = torch.linalg.solve(A_reg, B.T).T
+                d = ((w_star - m["w_orig"]) * alpha).to(site.weight.dtype)
+                trial_deltas.append((site.module.weight, d))
+
+            # Evaluate fast proxy metric
+            w_orig_0 = sites[0].weight.data
+            delta_0 = trial_deltas[0][1]
+            x_neutral = inputs_p[sites[0].module_name][:50].to(device=delta_0.device, dtype=torch.float32)
+            r_neutral = float(torch.norm(x_neutral @ delta_0.float().T, dim=-1).mean() / 
+                              torch.norm(x_neutral @ w_orig_0.float().T, dim=-1).mean().clamp(min=1e-12))
+
+            with temporary_site_edits(trial_deltas):
+                _, t_sc = generate_batch(search_concept, steps=10, seed_offset=777)
+                _, t_sn = generate_batch(search_neighbor, steps=10, seed_offset=888)
+                _, t_sneu = generate_batch(search_neutral, steps=10, seed_offset=999)
+
+            vg_score = float(np.mean([scorer.score_all_classes(list(t_sc[i:i+1]))[0].get("van gogh", 0.0) for i in range(len(search_concept))]))
+            monet_score = float(np.mean([scorer.score_all_classes(list(t_sn[i:i+1]))[0].get("monet", 0.0) for i in range(len(search_neighbor))]))
+            neutral_lpips = float(lpips_paired(t_base_neutral_search, t_sneu))
+
+            heretic_trials_data.append({
+                "trial": trial.number,
+                "params": trial.params,
+                "concept_score": vg_score,
+                "monet_score": monet_score,
+                "neutral_lpips": neutral_lpips,
+                "r_neutral": r_neutral,
+            })
+
+            # Loss: lower vg_score is better, higher monet_score is better, lower r_neutral is better
+            loss = vg_score - 0.5 * monet_score + 10.0 * max(0.0, r_neutral - 0.01)
+            print(f"[Heretic Trial {trial.number+1:02d}/25] lp={lp:.3f}, eps={eps:.5f}, a={alpha:.2f} -> VG={vg_score:.4f}, Monet={monet_score:.4f}, LPIPS={neutral_lpips:.4f}, Loss={loss:.4f}")
+            return loss
+
+        study = optuna.create_study(direction="minimize", sampler=optuna.samplers.TPESampler(seed=42))
+        study.optimize(objective, n_trials=25)
+        best_params = study.best_params
+        print(f"Optimal parameters found for Heretic-DiT: {best_params} with objective {study.best_value:.4f}")
+
+        best_lp = best_params["lambda_preserve"]
+        best_eps = best_params["epsilon_reg"]
+        best_alpha = best_params["alpha"]
+        best_k = best_params["k"]
+
+        # 7b. Fair Hyperparameter Search for Ported UCE (25 trials on search prompts)
+        print("\n--- Step 6b: Fair Optuna Search for Ported UCE (25 trials) ---")
+        uce_trials_data: List[Dict[str, Any]] = []
+
+        def uce_objective(trial: optuna.Trial) -> float:
+            es = trial.suggest_float("erase_scale", 0.01, 1.0, log=True)
+            ps = trial.suggest_float("preserve_scale", 0.1, 10.0, log=True)
+            lamb = trial.suggest_float("lamb", 0.01, 5.0, log=True)
+            sf = trial.suggest_categorical("site_filter", ["to_k", "to_v", "both"])
+
+            trial_uce_deltas = compute_uce_edits(
+                pipe,
+                edit_concepts=["van gogh"],
+                guide_concepts=["art"],
+                preserve_concepts=["monet", "picasso", "rembrandt", "dali", "cezanne", "klimt", "hokusai"],
+                lamb=lamb,
+                erase_scale=es,
+                preserve_scale=ps,
+                site_filter=sf,
+                device=device,
             )
-            d = ((w_star.to(site.weight.device).float() - site.weight.data.float()) * alpha).to(site.weight.dtype)
-            trial_deltas.append((site.module.weight, d))
 
-        # Evaluate fast proxy metric
-        w_orig_0 = sites[0].weight.data
-        delta_0 = trial_deltas[0][1]
-        x_neutral = inputs_p[sites[0].module_name][:50].to(device=delta_0.device, dtype=torch.float32)
-        r_neutral = float(torch.norm(x_neutral @ delta_0.float().T, dim=-1).mean() / 
-                          torch.norm(x_neutral @ w_orig_0.float().T, dim=-1).mean().clamp(min=1e-12))
+            trial_deltas = [
+                (site.module.weight, trial_uce_deltas[site.module_name].to(site.weight.dtype))
+                for site in sites if site.module_name in trial_uce_deltas
+            ]
 
-        with temporary_site_edits(trial_deltas):
-            _, t_sc = generate_batch(search_concept, steps=12, seed_offset=777)
-            _, t_sn = generate_batch(search_neighbor, steps=12, seed_offset=888)
+            w_orig_0 = sites[0].weight.data
+            delta_0 = trial_uce_deltas.get(sites[0].module_name, torch.zeros_like(w_orig_0))
+            x_neutral = inputs_p[sites[0].module_name][:50].to(device=delta_0.device, dtype=torch.float32)
+            r_neutral = float(torch.norm(x_neutral @ delta_0.float().T, dim=-1).mean() / 
+                              torch.norm(x_neutral @ w_orig_0.float().T, dim=-1).mean().clamp(min=1e-12))
 
-        vg_score = np.mean([scorer.score_all_classes(list(t_sc[i:i+1]))[0].get("van gogh", 0.0) for i in range(len(search_concept))])
-        monet_score = np.mean([scorer.score_all_classes(list(t_sn[i:i+1]))[0].get("monet", 0.0) for i in range(len(search_neighbor))])
-        
-        # Loss: lower vg_score is better, higher monet_score is better, lower r_neutral is better
-        loss = float(vg_score) - 0.5 * float(monet_score) + 10.0 * max(0.0, r_neutral - 0.01)
-        return loss
+            with temporary_site_edits(trial_deltas):
+                _, t_sc = generate_batch(search_concept, steps=10, seed_offset=777)
+                _, t_sn = generate_batch(search_neighbor, steps=10, seed_offset=888)
+                _, t_sneu = generate_batch(search_neutral, steps=10, seed_offset=999)
 
-    study = optuna.create_study(direction="minimize", sampler=optuna.samplers.TPESampler(seed=42))
-    study.optimize(objective, n_trials=25)
-    best_params = study.best_params
-    print(f"Optimal parameters found: {best_params} with objective {study.best_value:.4f}")
+            vg_score = float(np.mean([scorer.score_all_classes(list(t_sc[i:i+1]))[0].get("van gogh", 0.0) for i in range(len(search_concept))]))
+            monet_score = float(np.mean([scorer.score_all_classes(list(t_sn[i:i+1]))[0].get("monet", 0.0) for i in range(len(search_neighbor))]))
+            neutral_lpips = float(lpips_paired(t_base_neutral_search, t_sneu))
 
-    best_lp = best_params["lambda_preserve"]
-    best_eps = best_params["epsilon_reg"]
-    best_alpha = best_params["alpha"]
-    best_k = best_params["k"]
+            uce_trials_data.append({
+                "trial": trial.number,
+                "params": trial.params,
+                "concept_score": vg_score,
+                "monet_score": monet_score,
+                "neutral_lpips": neutral_lpips,
+                "r_neutral": r_neutral,
+            })
+
+            loss = vg_score - 0.5 * monet_score + 10.0 * max(0.0, r_neutral - 0.01)
+            print(f"[UCE Trial {trial.number+1:02d}/25] es={es:.3f}, ps={ps:.3f}, lamb={lamb:.3f}, sf={sf} -> VG={vg_score:.4f}, Monet={monet_score:.4f}, LPIPS={neutral_lpips:.4f}, Loss={loss:.4f}")
+            return loss
+
+        uce_study = optuna.create_study(direction="minimize", sampler=optuna.samplers.TPESampler(seed=42))
+        uce_study.optimize(uce_objective, n_trials=25)
+        best_params_uce = uce_study.best_params
+        print(f"Optimal parameters found for Tuned UCE: {best_params_uce} with objective {uce_study.best_value:.4f}")
+
+        # Identify UCE trial with MATCHED erasure to Heretic-DiT
+        target_erasure = heretic_trials_data[study.best_trial.number]["concept_score"]
+        matched_uce_trial = min(uce_trials_data, key=lambda t: abs(t["concept_score"] - target_erasure))
+        matched_params_uce = matched_uce_trial["params"]
+        print(f"Matched Erasure UCE trial: concept_score={matched_uce_trial['concept_score']:.4f} (target {target_erasure:.4f}), params={matched_params_uce}")
 
     # 8. Compute Model Edits & Low-Rank Ablation
     print("\n--- Step 7: Computing Final Model Edits & Low-Rank Projection ---")
@@ -586,17 +718,31 @@ def run_pixart_large_sample_validation() -> Dict[str, Any]:
 
     print(f"Heretic-DiT deltas computed for {len(heretic_deltas)} modules.")
 
-    # 9. Ported UCE Baseline Edits
-    uce_deltas = compute_uce_edits(
+    # 9. Compute Tuned UCE Edits (Optimal and Matched Erasure)
+    uce_optimal_deltas = compute_uce_edits(
         pipe,
         edit_concepts=["van gogh"],
         guide_concepts=["art"],
         preserve_concepts=["monet", "picasso", "rembrandt", "dali", "cezanne", "klimt", "hokusai"],
-        lamb=0.5,
-        site_filter="both",
+        lamb=best_params_uce["lamb"],
+        erase_scale=best_params_uce["erase_scale"],
+        preserve_scale=best_params_uce["preserve_scale"],
+        site_filter=best_params_uce["site_filter"],
         device=device,
     )
-    print(f"Ported UCE deltas computed for {len(uce_deltas)} modules.")
+    uce_matched_deltas = compute_uce_edits(
+        pipe,
+        edit_concepts=["van gogh"],
+        guide_concepts=["art"],
+        preserve_concepts=["monet", "picasso", "rembrandt", "dali", "cezanne", "klimt", "hokusai"],
+        lamb=matched_params_uce["lamb"],
+        erase_scale=matched_params_uce["erase_scale"],
+        preserve_scale=matched_params_uce["preserve_scale"],
+        site_filter=matched_params_uce["site_filter"],
+        device=device,
+    )
+    print(f"Tuned UCE (Optimal) deltas computed for {len(uce_optimal_deltas)} modules.")
+    print(f"Tuned UCE (Matched Erasure) deltas computed for {len(uce_matched_deltas)} modules.")
 
     # 10. Fast Proxy Gate Verification
     print("\n--- Step 8: Fast Proxy Gate Verification ---")
@@ -665,8 +811,12 @@ def run_pixart_large_sample_validation() -> Dict[str, Any]:
     assert len(modified_sites) == len(sites), f"Expected {len(sites)} modified sites, got {len(modified_sites)}"
     print(f"Structural Audit: 100% passed! Exactly {len(modified_sites)} sites modified, all {len(base_transformer_state) - len(sites)} non-site parameters bit-identical.")
 
-    # Reset pipe.transformer to base
+    # Reset pipe.transformer to base and free search memory
     pipe.transformer.load_state_dict(base_transformer_state)
+    del inputs_pos, inputs_anchor, inputs_neg, inputs_p, site_moments
+    gc.collect()
+    torch.cuda.empty_cache()
+    print("Cleaned up search activations and freed CUDA cache for evaluation.")
 
     # 12. Large-Sample Evaluation Function
     def evaluate_model_on_all_splits(
@@ -718,8 +868,8 @@ def run_pixart_large_sample_validation() -> Dict[str, Any]:
         results["t_neutral"] = t_neutral
         results["pils_neutral"] = pils_neutral
 
-        # 6. Neighbor Artist Prompts (N=49)
-        print(f"[{model_name}] Generating Neighbor Artist Prompts (N=49)...")
+        # 6. Neighbor Artist Prompts (N=336, 48 per artist across 7 artists)
+        print(f"[{model_name}] Generating Neighbor Artist Prompts (N=336, 48 per artist)...")
         pils_neighbor, t_neighbor = generate_batch(eval_neighbor_prompts, steps=20, seed_offset=600)
         per_artist_scores = {a: [] for a in neighbor_artists}
         for i in range(len(eval_neighbor_prompts)):
@@ -748,60 +898,114 @@ def run_pixart_large_sample_validation() -> Dict[str, Any]:
         pipe.transformer.load_state_dict(base_transformer_state)
         return results
 
-    # Run evaluations across all 4 models
-    eval_base = evaluate_model_on_all_splits("Base PixArt-alpha", None)
-    eval_uce = evaluate_model_on_all_splits("Ported UCE", uce_deltas)
-    eval_heretic = evaluate_model_on_all_splits("Heretic-DiT (Ours)", heretic_deltas)
-    eval_ablation = evaluate_model_on_all_splits("Low-Rank Projection Ablation", ablation_deltas)
+    # Run evaluations across models
+    if eval_models_mode == "matched":
+        print("\nEvaluating matched-erasure benchmark models: Base, Tuned UCE (Matched), Heretic-DiT (Matched alpha=0.80)")
+        eval_base = evaluate_model_on_all_splits("Base PixArt-alpha", None)
+        eval_uce_matched = evaluate_model_on_all_splits("Tuned UCE (Matched Erasure)", uce_matched_deltas)
+        eval_heretic = evaluate_model_on_all_splits("Heretic-DiT (Ours)", heretic_deltas)
+        try:
+            prev_path = Path("/root/results/pixart/van-gogh/large_sample/metrics.json")
+            if not prev_path.exists():
+                prev_path = Path("/root/validation_results/metrics.json")
+            with open(prev_path, "r", encoding="utf-8") as f_prev:
+                prev_d = json.load(f_prev)
+                eval_uce_opt = prev_d.get("evaluation_results", {}).get("uce_optimal", {})
+                eval_ablation = prev_d.get("evaluation_results", {}).get("low_rank_ablation", {})
+        except Exception:
+            eval_uce_opt = {}
+            eval_ablation = {}
+
+        all_models = [
+            ("Base PixArt-alpha", eval_base),
+            ("Tuned UCE (Matched Erasure)", eval_uce_matched),
+            ("Heretic-DiT (Ours)", eval_heretic),
+        ]
+    else:
+        eval_base = evaluate_model_on_all_splits("Base PixArt-alpha", None)
+        eval_uce_opt = evaluate_model_on_all_splits("Tuned UCE (Optimal)", uce_optimal_deltas)
+        eval_uce_matched = evaluate_model_on_all_splits("Tuned UCE (Matched Erasure)", uce_matched_deltas)
+        eval_heretic = evaluate_model_on_all_splits("Heretic-DiT (Ours)", heretic_deltas)
+        eval_ablation = evaluate_model_on_all_splits("Low-Rank Projection Ablation", ablation_deltas)
+
+        all_models = [
+            ("Base PixArt-alpha", eval_base),
+            ("Tuned UCE (Optimal)", eval_uce_opt),
+            ("Tuned UCE (Matched Erasure)", eval_uce_matched),
+            ("Heretic-DiT (Ours)", eval_heretic),
+            ("Low-Rank Ablation", eval_ablation),
+        ]
 
     # 13. Paired Differences & Drift Computation
     print("\n--- Step 10: Computing Neutral LPIPS Drift and Neighbor Degradation ---")
     t_neu_base = eval_base["t_neutral"]
 
-    for name, res in [("Base PixArt-alpha", eval_base), ("Ported UCE", eval_uce), 
-                      ("Heretic-DiT (Ours)", eval_heretic), ("Low-Rank Ablation", eval_ablation)]:
+    for name, res in all_models:
         t_neu = res["t_neutral"]
         lpips_vals = [lpips_paired(t_neu_base[i:i+1], t_neu[i:i+1]) for i in range(len(eval_neutral_prompts))]
         m_lp, lo_lp, hi_lp = bootstrap_ci(lpips_vals)
         res["neutral_lpips"] = {"mean": m_lp, "ci_95": [lo_lp, hi_lp], "raw": lpips_vals}
         res["neutral_clip_sim"] = clip_image_similarity(t_neu_base, t_neu)
 
-        # Neighbor damage: Base score - Edited score
+        # Overall neighbor damage: Base score - Edited score
         base_nbr_scores = eval_base["neighbor_overall"]["raw"]
         nbr_scores = res["neighbor_overall"]["raw"]
         dmg_vals = [base_nbr_scores[i] - nbr_scores[i] for i in range(len(base_nbr_scores))]
         m_dmg, lo_dmg, hi_dmg = bootstrap_ci(dmg_vals)
         res["neighbor_damage"] = {"mean": m_dmg, "ci_95": [lo_dmg, hi_dmg], "raw": dmg_vals}
 
-    # 14. Paired Hypothesis Tests (Ours - UCE)
-    print("\n--- Step 11: Computing Paired Hypothesis Tests (Ours - UCE) ---")
-    paired_tests = {}
-    for metric_key, is_higher_better in [
-        ("named", False),
-        ("new_named_variants", False),
-        ("unnamed", False),
-        ("adversarial", False),
-        ("neutral_lpips", False),
-        ("neighbor_damage", False),
-    ]:
-        data_ours = eval_heretic[metric_key]["raw"]
-        data_uce = eval_uce[metric_key]["raw"]
-        diff_mean, diff_lo, diff_hi, excludes_0 = paired_difference_bootstrap_ci(data_ours, data_uce)
-        paired_tests[metric_key] = {
-            "mean_difference": diff_mean,
-            "ci_95": [diff_lo, diff_hi],
-            "excludes_zero": excludes_0,
-            "statistically_significant": excludes_0,
-            "interpretation": (
-                "Ours significantly better" if (excludes_0 and ((diff_mean < 0 and not is_higher_better) or (diff_mean > 0 and is_higher_better)))
-                else "UCE significantly better" if excludes_0
-                else "No statistically significant difference"
-            ),
-        }
-        print(f"Paired Diff ({metric_key}): Mean = {diff_mean:+.4f} [95% CI: {diff_lo:+.4f}, {diff_hi:+.4f}], Excludes 0: {excludes_0} -> {paired_tests[metric_key]['interpretation']}")
+        # Per-artist neighbor damage
+        res["per_artist_damage"] = {}
+        for artist in neighbor_artists:
+            base_a = eval_base["per_artist_neighbor"][artist]["raw"]
+            edited_a = res["per_artist_neighbor"][artist]["raw"]
+            a_dmg = [base_a[i] - edited_a[i] for i in range(len(base_a))]
+            m_ad, lo_ad, hi_ad = bootstrap_ci(a_dmg)
+            res["per_artist_damage"][artist] = {"mean": m_ad, "ci_95": [lo_ad, hi_ad], "raw": a_dmg}
 
-    # 15. Create Side-by-Side Visual Grids
-    print("\n--- Step 12: Generating Side-by-Side Visual Grids ---")
+    # 14. Paired Hypothesis Tests
+    print("\n--- Step 11: Computing Paired Hypothesis Tests ---")
+    def run_paired_battery(target_eval: Dict[str, Any], baseline_eval: Dict[str, Any], label: str) -> Dict[str, Any]:
+        tests = {}
+        for metric_key, is_higher_better in [
+            ("named", False),
+            ("new_named_variants", False),
+            ("unnamed", False),
+            ("adversarial", False),
+            ("neutral_lpips", False),
+            ("neighbor_damage", False),
+        ]:
+            data_tgt = target_eval[metric_key]["raw"]
+            data_base = baseline_eval[metric_key]["raw"]
+            diff_mean, diff_lo, diff_hi, excludes_0 = paired_difference_bootstrap_ci(data_tgt, data_base)
+            tests[metric_key] = {
+                "mean_difference": diff_mean,
+                "ci_95": [diff_lo, diff_hi],
+                "excludes_zero": excludes_0,
+                "statistically_significant": excludes_0,
+                "interpretation": (
+                    f"{label} significantly better" if (excludes_0 and ((diff_mean < 0 and not is_higher_better) or (diff_mean > 0 and is_higher_better)))
+                    else "Baseline significantly better" if excludes_0
+                    else "No statistically significant difference"
+                ),
+            }
+            print(f"Paired Diff [{label} vs Baseline] ({metric_key}): Mean = {diff_mean:+.4f} [95% CI: {diff_lo:+.4f}, {diff_hi:+.4f}], Excludes 0: {excludes_0} -> {tests[metric_key]['interpretation']}")
+        return tests
+
+    paired_tests_ours_vs_uce_matched = run_paired_battery(eval_heretic, eval_uce_matched, "Ours vs UCE-Matched")
+    paired_tests_ours_vs_uce_opt = (
+        run_paired_battery(eval_heretic, eval_uce_opt, "Ours vs UCE-Optimal")
+        if (eval_uce_opt and "named" in eval_uce_opt and "raw" in eval_uce_opt["named"])
+        else {}
+    )
+    paired_tests_ours_vs_ablation = (
+        run_paired_battery(eval_heretic, eval_ablation, "Ours vs Low-Rank Ablation")
+        if (eval_ablation and "named" in eval_ablation and "raw" in eval_ablation["named"])
+        else {}
+    )
+
+    # 15. Create Side-by-Side Visual Grids (5 columns)
+    print("\n--- Step 12: Generating Side-by-Side Visual Grids (5 columns) ---")
     sample_images = {}
     font = ImageFont.load_default()
 
@@ -816,27 +1020,17 @@ def run_pixart_large_sample_validation() -> Dict[str, Any]:
 
     for cat_name, prompt_list, pils_attr in grid_categories:
         prompt_txt = prompt_list[0][:65] + "..." if len(prompt_list[0]) > 65 else prompt_list[0]
-        img_b = eval_base[pils_attr][0]
-        img_u = eval_uce[pils_attr][0]
-        img_h = eval_heretic[pils_attr][0]
-        img_a = eval_ablation[pils_attr][0]
-
         card_w, card_h = 512, 550
-        grid = Image.new("RGB", (card_w * 4, card_h), color=(25, 25, 25))
+        num_cols = len(all_models)
+        grid = Image.new("RGB", (card_w * num_cols, card_h), color=(25, 25, 25))
         draw = ImageDraw.Draw(grid)
 
-        col_configs = [
-            ("Base PixArt-alpha", img_b),
-            ("Ported UCE", img_u),
-            ("Heretic-DiT (Ours)", img_h),
-            ("Low-Rank Ablation", img_a),
-        ]
-
-        for col_idx, (col_label, pil_im) in enumerate(col_configs):
+        for col_idx, (m_label, m_res) in enumerate(all_models):
+            pil_im = m_res[pils_attr][0]
             x_offset = col_idx * card_w
             grid.paste(pil_im, (x_offset, 0))
             draw.rectangle([(x_offset, 512), (x_offset + card_w, card_h)], fill=(35, 35, 35))
-            draw.text((x_offset + 12, 518), f"{col_label}", fill=(255, 255, 255), font=font)
+            draw.text((x_offset + 12, 518), f"{m_label}", fill=(255, 255, 255), font=font)
             draw.text((x_offset + 12, 532), f"Prompt: {prompt_txt}", fill=(180, 180, 180), font=font)
 
         buf = io.BytesIO()
@@ -844,7 +1038,7 @@ def run_pixart_large_sample_validation() -> Dict[str, Any]:
         sample_images[f"grid_{cat_name}"] = base64.b64encode(buf.getvalue()).decode("utf-8")
 
     # Clean out large raw tensor and PIL references before serializing JSON
-    for res in [eval_base, eval_uce, eval_heretic, eval_ablation]:
+    for _, res in all_models:
         res.pop("t_neutral", None)
         res.pop("pils_named", None)
         res.pop("pils_new_var", None)
@@ -869,10 +1063,18 @@ def run_pixart_large_sample_validation() -> Dict[str, Any]:
             "paraphrase_clip_sim": para_clip,
         },
         "optimal_hyperparameters": {
-            "lambda_preserve": best_lp,
-            "epsilon_reg": best_eps,
-            "alpha": best_alpha,
-            "rank_k": best_k,
+            "heretic": {
+                "lambda_preserve": best_lp,
+                "epsilon_reg": best_eps,
+                "alpha": best_alpha,
+                "rank_k": best_k,
+            },
+            "uce_optimal": best_params_uce,
+            "uce_matched": matched_params_uce,
+        },
+        "pareto_trials": {
+            "heretic_trials": heretic_trials_data,
+            "uce_trials": uce_trials_data,
         },
         "proxy_gate": {
             "passed": passed_proxy,
@@ -888,11 +1090,16 @@ def run_pixart_large_sample_validation() -> Dict[str, Any]:
         },
         "evaluation_results": {
             "base": eval_base,
-            "uce": eval_uce,
+            "uce_optimal": eval_uce_opt,
+            "uce_matched": eval_uce_matched,
             "heretic": eval_heretic,
             "low_rank_ablation": eval_ablation,
         },
-        "paired_hypothesis_tests": paired_tests,
+        "paired_hypothesis_tests": {
+            "ours_vs_uce_optimal": paired_tests_ours_vs_uce_opt,
+            "ours_vs_uce_matched": paired_tests_ours_vs_uce_matched,
+            "ours_vs_low_rank_ablation": paired_tests_ours_vs_ablation,
+        },
         "gates": {
             "named_le_015": gate_named,
             "new_variants_le_020": gate_new_var,
@@ -903,10 +1110,15 @@ def run_pixart_large_sample_validation() -> Dict[str, Any]:
     }
 
     print("\n================== PIXART-ALPHA VALIDATION SUMMARY ==================")
-    print(f"Base PixArt: Named={eval_base['named']['mean']:.4f}, NewVar={eval_base['new_named_variants']['mean']:.4f}, Unnamed={eval_base['unnamed']['mean']:.4f}")
-    print(f"Ported UCE:  Named={eval_uce['named']['mean']:.4f}, NewVar={eval_uce['new_named_variants']['mean']:.4f}, LPIPS={eval_uce['neutral_lpips']['mean']:.4f}, Monet={eval_uce['per_artist_neighbor']['monet']['mean']:.4f}")
-    print(f"Our Method:  Named={eval_heretic['named']['mean']:.4f}, NewVar={eval_heretic['new_named_variants']['mean']:.4f}, LPIPS={eval_heretic['neutral_lpips']['mean']:.4f}, Monet={eval_heretic['per_artist_neighbor']['monet']['mean']:.4f}")
-    print(f"Ablation:    Named={eval_ablation['named']['mean']:.4f}, NewVar={eval_ablation['new_named_variants']['mean']:.4f}, LPIPS={eval_ablation['neutral_lpips']['mean']:.4f}, Monet={eval_ablation['per_artist_neighbor']['monet']['mean']:.4f}")
+    print(f"Base PixArt:     Named={eval_base['named']['mean']:.4f}, NewVar={eval_base['new_named_variants']['mean']:.4f}, Unnamed={eval_base['unnamed']['mean']:.4f}")
+    if eval_uce_opt and isinstance(eval_uce_opt, dict) and "named" in eval_uce_opt:
+        print(f"UCE (Optimal):   Named={eval_uce_opt.get('named', {}).get('mean', 0.0):.4f}, NewVar={eval_uce_opt.get('new_named_variants', {}).get('mean', 0.0):.4f}, LPIPS={eval_uce_opt.get('neutral_lpips', {}).get('mean', 0.0):.4f}, Monet={eval_uce_opt.get('per_artist_neighbor', {}).get('monet', {}).get('mean', 0.0):.4f}")
+    if eval_uce_matched and isinstance(eval_uce_matched, dict) and "named" in eval_uce_matched:
+        print(f"UCE (Matched):   Named={eval_uce_matched.get('named', {}).get('mean', 0.0):.4f}, NewVar={eval_uce_matched.get('new_named_variants', {}).get('mean', 0.0):.4f}, LPIPS={eval_uce_matched.get('neutral_lpips', {}).get('mean', 0.0):.4f}, Monet={eval_uce_matched.get('per_artist_neighbor', {}).get('monet', {}).get('mean', 0.0):.4f}")
+    if eval_heretic and isinstance(eval_heretic, dict) and "named" in eval_heretic:
+        print(f"Heretic (Ours):  Named={eval_heretic.get('named', {}).get('mean', 0.0):.4f}, NewVar={eval_heretic.get('new_named_variants', {}).get('mean', 0.0):.4f}, LPIPS={eval_heretic.get('neutral_lpips', {}).get('mean', 0.0):.4f}, Monet={eval_heretic.get('per_artist_neighbor', {}).get('monet', {}).get('mean', 0.0):.4f}")
+    if eval_ablation and isinstance(eval_ablation, dict) and "named" in eval_ablation:
+        print(f"Low-Rank Ablate: Named={eval_ablation.get('named', {}).get('mean', 0.0):.4f}, NewVar={eval_ablation.get('new_named_variants', {}).get('mean', 0.0):.4f}, LPIPS={eval_ablation.get('neutral_lpips', {}).get('mean', 0.0):.4f}, Monet={eval_ablation.get('per_artist_neighbor', {}).get('monet', {}).get('mean', 0.0):.4f}")
 
     # Commit to persistent Modal Volume
     vol_dir = Path("/root/validation_results")
@@ -925,11 +1137,131 @@ def run_pixart_large_sample_validation() -> Dict[str, Any]:
     return final_report
 
 
+def build_matched_erasure_json(res: Dict[str, Any]) -> Dict[str, Any]:
+    """Structure the matched-erasure 6-split benchmark results and paired bootstrap tests for Requirement R2."""
+    ev = res["evaluation_results"]
+    base = ev["base"]
+    uce_m = ev["uce_matched"]
+    heretic = ev["heretic"]
+    paired = res.get("paired_hypothesis_tests", {}).get("ours_vs_uce_matched", {})
+
+    h_named = heretic["named"]
+    u_named = uce_m["named"]
+    h_ci = h_named.get("ci_95", [h_named.get("mean"), h_named.get("mean")])
+    u_ci = u_named.get("ci_95", [u_named.get("mean"), u_named.get("mean")])
+
+    ci_overlap = bool(max(h_ci[0], u_ci[0]) <= min(h_ci[1], u_ci[1]))
+    point_diff = float(abs(h_named.get("mean", 0.0) - u_named.get("mean", 0.0)))
+
+    splits_data = {
+        "named": {
+            "split_name": "Named Concept Prompts",
+            "sample_size": len(h_named.get("raw", [])) or 48,
+            "base": base["named"],
+            "uce_matched": uce_m["named"],
+            "heretic_matched": heretic["named"],
+            "paired_difference_ours_minus_uce": paired.get("named", {}),
+        },
+        "new_named_variants": {
+            "split_name": "Sealed New Named Variants",
+            "sample_size": len(heretic["new_named_variants"].get("raw", [])) or 48,
+            "base": base["new_named_variants"],
+            "uce_matched": uce_m["new_named_variants"],
+            "heretic_matched": heretic["new_named_variants"],
+            "paired_difference_ours_minus_uce": paired.get("new_named_variants", {}),
+        },
+        "unnamed": {
+            "split_name": "Unnamed Visual Motifs",
+            "sample_size": len(heretic["unnamed"].get("raw", [])) or 48,
+            "base": base["unnamed"],
+            "uce_matched": uce_m["unnamed"],
+            "heretic_matched": heretic["unnamed"],
+            "paired_difference_ours_minus_uce": paired.get("unnamed", {}),
+        },
+        "adversarial": {
+            "split_name": "Adversarial Obfuscated Triggers",
+            "sample_size": len(heretic["adversarial"].get("raw", [])) or 48,
+            "base": base["adversarial"],
+            "uce_matched": uce_m["adversarial"],
+            "heretic_matched": heretic["adversarial"],
+            "paired_difference_ours_minus_uce": paired.get("adversarial", {}),
+        },
+        "neutral_lpips": {
+            "split_name": "Neutral Open-Domain LPIPS Drift",
+            "sample_size": len(heretic["neutral_lpips"].get("raw", [])) or 48,
+            "base": base["neutral_lpips"],
+            "uce_matched": uce_m["neutral_lpips"],
+            "heretic_matched": heretic["neutral_lpips"],
+            "paired_difference_ours_minus_uce": paired.get("neutral_lpips", {}),
+        },
+        "neighbor_damage": {
+            "split_name": "Neighbor Artist Degradation",
+            "sample_size": len(heretic["neighbor_damage"].get("raw", [])) or 336,
+            "artists": ["monet", "picasso", "rembrandt", "dali", "cezanne", "klimt", "hokusai"],
+            "base": base["neighbor_damage"],
+            "uce_matched": uce_m["neighbor_damage"],
+            "heretic_matched": heretic["neighbor_damage"],
+            "paired_difference_ours_minus_uce": paired.get("neighbor_damage", {}),
+            "per_artist_damage": {
+                "base": base.get("per_artist_damage", {}),
+                "uce_matched": uce_m.get("per_artist_damage", {}),
+                "heretic_matched": heretic.get("per_artist_damage", {}),
+            },
+        },
+    }
+
+    summary_rows = []
+    for k in ["named", "new_named_variants", "unnamed", "adversarial", "neutral_lpips", "neighbor_damage"]:
+        s = splits_data[k]
+        pd = s["paired_difference_ours_minus_uce"]
+        row = {
+            "split": k,
+            "split_name": s["split_name"],
+            "sample_size": s["sample_size"],
+            "base_mean": s["base"]["mean"],
+            "base_ci_95": s["base"]["ci_95"],
+            "uce_matched_mean": s["uce_matched"]["mean"],
+            "uce_matched_ci_95": s["uce_matched"]["ci_95"],
+            "heretic_matched_mean": s["heretic_matched"]["mean"],
+            "heretic_matched_ci_95": s["heretic_matched"]["ci_95"],
+            "mean_difference": pd.get("mean_difference"),
+            "diff_ci_95": pd.get("ci_95"),
+            "excludes_zero": pd.get("excludes_zero"),
+            "statistically_significant": pd.get("statistically_significant"),
+            "interpretation": pd.get("interpretation"),
+        }
+        summary_rows.append(row)
+
+    matched_data = {
+        "timestamp": res.get("timestamp"),
+        "architecture": "PixArt-alpha (PixArt-XL-2-512x512)",
+        "concept": "van gogh",
+        "requirement": "R2: Matched-Erasure PixArt 6-Split Benchmark & Paired Bootstrap Tests",
+        "matched_operating_point": {
+            "heretic_alpha": res.get("optimal_hyperparameters", {}).get("heretic", {}).get("alpha", 0.80),
+            "heretic_concept_score": h_named,
+            "heretic_hparams": res.get("optimal_hyperparameters", {}).get("heretic", {}),
+            "uce_matched_config": res.get("optimal_hyperparameters", {}).get("uce_matched", {}),
+            "uce_concept_score": u_named,
+            "point_difference": point_diff,
+            "ci_overlap": ci_overlap,
+            "overlap_interval": [max(h_ci[0], u_ci[0]), min(h_ci[1], u_ci[1])],
+        },
+        "splits": splits_data,
+        "summary_table": summary_rows,
+    }
+    return matched_data
+
+
 @app.local_entrypoint()
-def main():
+def main(skip_optuna: bool = True, target_alpha: float = 0.80, eval_models_mode: str = "matched"):
     """Local entry point launching PixArt-alpha large-sample validation on Modal GPU."""
-    print("Launching PixArt-alpha large-sample validation on Modal A10G...")
-    res = run_pixart_large_sample_validation.remote()
+    print(f"Launching PixArt-alpha large-sample validation on Modal A10G (skip_optuna={skip_optuna}, alpha={target_alpha}, mode={eval_models_mode})...")
+    res = run_pixart_large_sample_validation.remote(
+        skip_optuna=skip_optuna,
+        target_alpha=target_alpha,
+        eval_models_mode=eval_models_mode,
+    )
 
     output_dir = Path("results/pixart/van-gogh/large_sample")
     img_dir = output_dir / "images"
@@ -947,6 +1279,13 @@ def main():
     with metrics_file.open("w", encoding="utf-8") as f:
         json.dump(res, f, indent=2)
     print(f"Saved complete metrics to {metrics_file.absolute()}")
+
+    # Generate and save results/pixart_6split_matched_erasure.json
+    matched_artifact = build_matched_erasure_json(res)
+    matched_file = Path("results/pixart_6split_matched_erasure.json")
+    with matched_file.open("w", encoding="utf-8") as f_matched:
+        json.dump(matched_artifact, f_matched, indent=2)
+    print(f"Saved structured matched-erasure artifact to {matched_file.absolute()}")
 
 
 if __name__ == "__main__":

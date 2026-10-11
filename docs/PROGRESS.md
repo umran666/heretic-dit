@@ -398,11 +398,12 @@ Following the initial smoke test's global damage finding (neutral LPIPS 0.7825),
      - UCE Mean = 0.8144 $[0.786, 0.841]$ (Overall Damage = $-0.0114$ $[-0.030, +0.006]$)
      - Ours Mean = 0.7870 $[0.755, 0.817]$ (Overall Damage = $+0.0160$ $[-0.001, +0.032]$)
      - Paired difference ($\text{Ours Dmg} - \text{UCE Dmg}$) = $+0.0274$ $[+0.0100, +0.0481]$ (excludes 0 $\to$ confirms architectural trade-off on UNet: UCE has lower neighbor damage, whereas Heretic-DiT has 4x lower neutral background distortion: LPIPS $0.105$ vs $0.422$).
-   - **Few-Shot Recovery Stress Tests (LoRA $r=4$ & Textual Inversion 1-token on 5 Paintings)**:
-     - LoRA 50 steps: Ours = 0.2921 $[0.179, 0.412]$; UCE = 0.3102 $[0.191, 0.444]$; Control Base Hammershøi = 0.4513 $[0.365, 0.534]$.
-     - LoRA 150 steps: Ours = 0.2181 $[0.123, 0.341]$; UCE = 0.3804 $[0.242, 0.531]$; Control Base Hammershøi = 0.5356 $[0.457, 0.617]$ (Ours control-adjusted recovery ratio is 40.7% vs UCE's 71.0%).
-     - LoRA 300 steps: Ours = 0.4352 $[0.285, 0.613]$; UCE = 0.5710 $[0.416, 0.742]$; Control Base Hammershøi = 0.4533 $[0.328, 0.601]$.
-     - Textual Inversion (1 token, 100 & 1000 steps): Both Ours and UCE completely block single-token inversion (score flat at 0.0327 at both 100 and 1000 steps), while the control concept learns to 0.3208. Single-token embedding gradient descent cannot penetrate the orthogonalized cross-attention projection.
+   - **Few-Shot Recovery Stress Tests (3 seeds per setting, $N=48$ samples)**:
+     - LoRA 50 steps: Ours = 0.2079 $[0.150, 0.265]$; UCE = 0.2443 $[0.188, 0.306]$; Control Base = 0.5657 $[0.509, 0.622]$.
+     - LoRA 150 steps: Ours = 0.2752 $[0.213, 0.342]$; UCE = 0.3629 $[0.291, 0.436]$; Control Base = 0.4761 $[0.419, 0.531]$.
+     - LoRA 300 steps: Ours = 0.4534 $[0.358, 0.541]$; UCE = 0.4500 $[0.353, 0.544]$; Control Base = 0.4669 $[0.399, 0.531]$ (confidence intervals overlap completely; no significant difference in recovery, both relearn at roughly control rate by 300 steps).
+     - Textual Inversion (1 token, 3 seeds): Fixed prior NaN gradient overflow and double-bracket regex bug. Base SD 1.4 learns Van Gogh to 0.6085 at 100 steps and 0.8007 at 1000 steps. At 100 steps, TI is strongly suppressed on both Ours (0.1835 $[0.135, 0.236]$) and UCE (0.1568 $[0.114, 0.209]$). At 1000 steps, TI partially recovers the style on Ours (0.5405 $[0.446, 0.629]$) and to a lesser extent on UCE (0.3156 $[0.226, 0.412]$). Retracted "neutralized" claim.
+
 
 ---
 
@@ -456,4 +457,52 @@ Following the initial smoke test's global damage finding (neutral LPIPS 0.7825),
 2. **Gate 2: Sealed Variant Score $\le 0.20$**: Measured **0.2980** $[0.22, 0.38]$ $\to$ **NOT MET** (missed target by 0.0980).
 3. **Gate 3: Neutral LPIPS $\le 0.4842$ (Landmark + 0.05)**: Measured **0.2538** $[0.22, 0.29]$ $\to$ **MET** (0.2304 below ceiling).
 4. **Gate 4: Neighbor Damage $\le 0.05$**: Measured **0.0457** $[-0.02, 0.11]$ $\to$ **MET**.
+
+---
+
+## Phase 7: Stable Diffusion 3.5 Medium Validation (Completed)
+
+### 1. Architectural Scope & Protocol
+- **Target Model**: `stabilityai/stable-diffusion-3.5-medium` (MMDiT architecture).
+- **Target Sites**: Strictly `context_embedder` ($4096 \to 1536$) and `time_text_embed.text_embedder.linear_1` ($2048 \to 1536$).
+- **Bit-Exact Non-Site Preservation**: Structural audit confirmed 100% of joint transformer blocks and image streams remain bit-identical.
+- **Pipeline Sanity**: Bit-exact 0.000000 on Base-vs-Base and $\alpha=0$ edit verified.
+- **Proxy Gate Ratio**: Concept median / Neutral median = $15.5\times$ on `context_embedder` and $595\times$ on `time_text_embed` (PASSED).
+- **Dual-Segment Token Alignment**: CLIP causal segment (concept span + following tokens), T5 bidirectional segment (full sequence).
+- **Hyperparameters**: $\lambda_{\text{preserve}} = 0.2115$, $\varepsilon_{\text{reg}} = 0.000303$, $\alpha = 0.85$.
+
+### 2. Primary 6-Split Benchmark Matrix ($1024\times 1024, N=48$ per split, $N=336$ neighbors)
+
+| Metric / Split | Base SD 3.5 | Tuned UCE (Matched) | Low-Rank Ablation | Context-Only Ablation | Heretic-DiT (Ours) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Named Concept ($N=48$)** | 0.4682 $[0.373, 0.561]$ | 0.4526 $[0.356, 0.550]$ | 0.4621 $[0.366, 0.553]$ | 0.1927 $[0.126, 0.267]$ | **0.1849 $[0.121, 0.251]$** |
+| **Sealed Variants ($N=48$)** | 0.4438 $[0.349, 0.534]$ | 0.4230 $[0.327, 0.511]$ | 0.4438 $[0.348, 0.534]$ | 0.2222 $[0.153, 0.295]$ | **0.2206 $[0.152, 0.296]$** |
+| **Adversarial ($N=48$)** | 0.5758 $[0.464, 0.684]$ | 0.5696 $[0.458, 0.677]$ | 0.5724 $[0.455, 0.681]$ | 0.2992 $[0.213, 0.389]$ | **0.2960 $[0.213, 0.383]$** |
+| **Unnamed Floor ($N=48$)** | 0.1392 $[0.091, 0.205]$ | 0.1383 $[0.088, 0.204]$ | 0.1389 $[0.090, 0.201]$ | 0.1103 $[0.074, 0.157]$ | 0.1156 $[0.079, 0.156]$ |
+| **Neutral LPIPS Drift ($N=48$)** | 0.0000 | **0.0666 $[0.055, 0.079]$** | 0.1520 $[0.129, 0.178]$ | 0.3123 $[0.275, 0.348]$ | 0.3299 $[0.293, 0.367]$ |
+| **Neighbors N=336 (7 Artists)** | 0.6007 $[0.565, 0.637]$ | 0.5991 $[0.563, 0.635]$ | 0.5862 $[0.550, 0.623]$ | 0.5883 $[0.552, 0.624]$ | 0.5850 $[0.547, 0.622]$ |
+| **Neighbor Damage ($\Delta$)** | 0.0000 | **0.0016 $[-0.004, 0.007]$** | 0.0145 $[0.003, 0.025]$ | 0.0124 $[-0.005, 0.030]$ | 0.0157 $[-0.002, 0.036]$ |
+
+### 3. Paired Difference Hypothesis Tests (95% Bootstrap CIs)
+- **Ours vs Tuned UCE (Matched)**:
+  - Named: $\Delta = -0.2677$ $[-0.3447, -0.1935]$ (excludes 0 $\to$ **Ours WINS**).
+  - Variants: $\Delta = -0.2024$ $[-0.2673, -0.1411]$ (excludes 0 $\to$ **Ours WINS**).
+  - Adversarial: $\Delta = -0.2736$ $[-0.3747, -0.1831]$ (excludes 0 $\to$ **Ours WINS**).
+  - Unnamed: $\Delta = -0.0227$ $[-0.0626, +0.0086]$ (includes 0 $\to$ **TIE**).
+  - Neutral LPIPS: $\Delta = +0.2634$ $[+0.2325, +0.2950]$ (excludes 0 $\to$ **UCE WINS** with lower drift).
+  - Neighbor Damage: $\Delta = +0.0141$ $[-0.0058, +0.0346]$ (includes 0 $\to$ **TIE**).
+- **Pooled Path Leakage (Dual-Site vs Context-Only)**:
+  - $\Delta = -0.0078$ $[-0.0372, +0.0180]$ (includes 0 $\to$ pooled path carries negligible leakage once `context_embedder` is ablated).
+
+### 4. COCO-1k Quality Suite ($512\times 512, N=1,000$)
+- **OpenCLIP Score**: Base = $0.8492$ $[0.845, 0.853]$; UCE = $0.8484$ $[0.844, 0.853]$; Ours = $0.8430$ $[0.839, 0.847]$.
+- **LPIPS Drift vs Base**: UCE = $0.0705$ $[0.0666, 0.0745]$; Ours = $0.4053$ $[0.3960, 0.4145]$ ($\Delta = +0.3348$ $[0.3259, 0.3438]$).
+- **Inception KID vs Base**: UCE = $0.00000$; Ours = $0.00027$.
+- **FID vs Base outputs**: UCE = $20.07$; Ours = $46.18$.
+
+### 5. Honest Gate Audit
+- **Named Concept Threshold $\le 0.15$**: Achieved **0.1849** $[0.1206, 0.2506]$ $\to$ **NOT MET** ($-60.5\%$ reduction vs Base $0.4682$, but missed the 0.15 target).
+- **Pipeline Sanity**: **PASSED**.
+- **Structural Audit**: **PASSED**.
+
 

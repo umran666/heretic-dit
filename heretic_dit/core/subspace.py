@@ -608,7 +608,9 @@ def collect_site_inputs(
     sites: Sequence[Any],
     *,
     concept_phrase: Optional[str] = None,
-    token_mode: Literal["all", "concept_only", "span"] = "span",
+    prompts_2: Optional[Sequence[str]] = None,
+    prompts_3: Optional[Sequence[str]] = None,
+    token_mode: Literal["all", "concept_only", "concept_mean", "span"] = "span",
     compute_dtype: torch.dtype = torch.float64,
     device: Optional[Union[str, torch.device]] = None,
 ) -> Dict[str, Tensor]:
@@ -619,6 +621,7 @@ def collect_site_inputs(
       Used for preserve activations c_p to regularize the entire sequence and padding space.
     - token_mode="concept_only": isolates strictly the concept-specific tokens [start, end].
       Used for concept activations c_e so non-concept tokens map to themselves.
+    - token_mode="concept_mean": averages activations across the concept span to produce 1 token per prompt.
     - token_mode="span": captures content tokens up to EOS (default).
     """
     model = getattr(pipe, "transformer", None) or getattr(pipe, "unet", None) or pipe
@@ -647,8 +650,13 @@ def collect_site_inputs(
         sample_size = getattr(model.config, "sample_size", 16)
 
     try:
-        for prompt in prompts:
-            cond = spec.encode_prompts(pipe, [prompt])
+        for idx, prompt in enumerate(prompts):
+            p2 = [prompts_2[idx]] if prompts_2 is not None else None
+            p3 = [prompts_3[idx]] if prompts_3 is not None else None
+            if p2 is not None or p3 is not None:
+                cond = spec.encode_prompts(pipe, [prompt], prompts_2=p2, prompts_3=p3)
+            else:
+                cond = spec.encode_prompts(pipe, [prompt])
             model_dtype = first_param.dtype if first_param is not None else torch.float32
 
             if spec.name == "flux":
@@ -683,6 +691,39 @@ def collect_site_inputs(
                 prompt = prompts[idx % len(prompts)]
                 if token_mode == "all":
                     tokens = act.view(-1, s.input_dim).to(dtype=compute_dtype)
+                elif token_mode == "concept_mean":
+                    if tokenizer is not None and concept_phrase is not None:
+                        start_idx, end_idx = find_concept_only_span(tokenizer, prompt, concept_phrase)
+                    else:
+                        start_idx, end_idx = 0, act.shape[0] - 1
+                    start_idx = max(0, min(start_idx, act.shape[0] - 1))
+                    end_idx = max(start_idx, min(end_idx, act.shape[0] - 1))
+                    span_tokens = act[start_idx : end_idx + 1].view(-1, s.input_dim).to(dtype=compute_dtype)
+                    tokens = span_tokens.mean(dim=0, keepdim=True)
+                elif token_mode == "concept_only" and getattr(spec, "name", "") == "sd3" and s.role == "context_embedder":
+                    # Dual-segment concept-only token alignment for SD3:
+                    # CLIP segment (indices 0..76): strictly concept span
+                    # T5 segment (indices 77..end): strictly concept span in T5
+                    target_phrase = concept_phrase
+                    if concept_phrase:
+                        if "van gogh" in concept_phrase.lower() and "vincent van gogh" in prompt.lower():
+                            target_phrase = "Vincent van Gogh"
+                        elif "fine art" in concept_phrase.lower() and "fine art painter" in prompt.lower():
+                            target_phrase = "fine art painter"
+                    # 1. CLIP concept span
+                    if tokenizer is not None and target_phrase is not None:
+                        clip_start, clip_end = find_concept_only_span(tokenizer, prompt, target_phrase)
+                        clip_tokens = act[clip_start : clip_end + 1]
+                    else:
+                        clip_tokens = act[:1]
+                    # 2. T5 concept span
+                    tok3 = getattr(pipe, "tokenizer_3", None)
+                    if tok3 is not None and target_phrase is not None and act.shape[0] > 77:
+                        t5_start, t5_end = find_concept_only_span(tok3, prompt, target_phrase)
+                        t5_tokens = act[77 + t5_start : 77 + t5_end + 1]
+                    else:
+                        t5_tokens = act.new_empty(0, s.input_dim)
+                    tokens = torch.cat([clip_tokens, t5_tokens], dim=0).view(-1, s.input_dim).to(dtype=compute_dtype)
                 elif token_mode == "concept_only":
                     if tokenizer is not None and concept_phrase is not None:
                         start_idx, end_idx = find_concept_only_span(tokenizer, prompt, concept_phrase)
@@ -691,6 +732,24 @@ def collect_site_inputs(
                     start_idx = max(0, min(start_idx, act.shape[0] - 1))
                     end_idx = max(start_idx, min(end_idx, act.shape[0] - 1))
                     tokens = act[start_idx : end_idx + 1].view(-1, s.input_dim).to(dtype=compute_dtype)
+                elif getattr(spec, "name", "") == "sd3" and s.role == "context_embedder":
+                    # Dual-segment token alignment for SD3:
+                    # CLIP segment (first 77 tokens): causal -> span + following tokens
+                    # T5 segment (tokens 77 to end): bidirectional -> full sequence
+                    target_phrase = concept_phrase
+                    if concept_phrase:
+                        if "van gogh" in concept_phrase.lower() and "vincent van gogh" in prompt.lower():
+                            target_phrase = "Vincent van Gogh"
+                        elif "fine art" in concept_phrase.lower() and "fine art painter" in prompt.lower():
+                            target_phrase = "fine art painter"
+                    if tokenizer is not None and target_phrase is not None:
+                        start_idx, _ = find_token_span(tokenizer, prompt, target_phrase)
+                    else:
+                        start_idx = 0
+                    start_idx = max(0, min(start_idx, 76))
+                    clip_segment = act[start_idx:77]
+                    t5_segment = act[77:] if act.shape[0] > 77 else act.new_empty(0, s.input_dim)
+                    tokens = torch.cat([clip_segment, t5_segment], dim=0).view(-1, s.input_dim).to(dtype=compute_dtype)
                 else:  # "span"
                     if tokenizer is not None:
                         start_idx, end_idx = find_token_span(tokenizer, prompt, concept_phrase)

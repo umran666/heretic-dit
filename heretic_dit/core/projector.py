@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import math
 from numbers import Real
-from typing import Iterator, Literal, Optional, Tuple
+from typing import Any, Dict, Iterator, Literal, Optional, Tuple, Union
 
 import torch
 from torch import Tensor
@@ -35,7 +35,7 @@ from torch import Tensor
 ProjectionMode = Literal["orthogonal", "covariance", "preserve_lstsq"]
 ProjectionSide = Literal["input", "output"]
 
-__all__ = ["ProjectionMode", "ProjectionSide", "project_weights", "project_weights_", "solve_preserve_lstsq"]
+__all__ = ["ProjectionMode", "ProjectionSide", "project_weights", "project_weights_", "solve_preserve_lstsq", "solve_method_v2"]
 
 _FLOAT_DTYPES = (torch.float16, torch.bfloat16, torch.float32, torch.float64)
 
@@ -346,6 +346,50 @@ def solve_preserve_lstsq(
             }
             return res, info
         return res
+
+
+@torch.no_grad()
+def solve_method_v2(
+    weight: Tensor,
+    c_e: Tensor,
+    c_a: Tensor,
+    c_p: Optional[Tensor] = None,
+    *,
+    lambda_preserve: float = 1.0,
+    gamma_reg: float = 1e-2,
+    relative_gamma: bool = False,
+    subspace_projection: Optional[Tensor] = None,
+    rank1: bool = False,
+    compute_dtype: torch.dtype = torch.float64,
+    return_info: bool = False,
+) -> Union[Tensor, Tuple[Tensor, Dict[str, Any]]]:
+    """Requirement R3 Method v2 (Concept-Span Identity Regularizer) closed-form solver.
+
+    Closed-form solution:
+      W* = W_0 (M_ae + lambda_p M_pp + gamma I) (M_ee + lambda_p M_pp + gamma I)^(-1)
+
+    Variants:
+      - Full-Rank: Delta W = W* - W_0
+      - Rank-1: Delta W_rank1 = Delta W . (V V^T)
+    """
+    from heretic_dit.core.subspace import concept_subspace
+
+    proj = subspace_projection
+    if rank1 and proj is None:
+        proj, _, _ = concept_subspace(c_e, c_a, k=1, center=False, compute_dtype=compute_dtype)
+
+    return solve_preserve_lstsq(
+        weight,
+        c_e=c_e,
+        c_a=c_a,
+        c_p=c_p,
+        lambda_preserve=lambda_preserve,
+        gamma_reg=gamma_reg,
+        relative_gamma=relative_gamma,
+        subspace_projection=proj,
+        return_info=return_info,
+        compute_dtype=compute_dtype,
+    )
 
 
 @torch.no_grad()
