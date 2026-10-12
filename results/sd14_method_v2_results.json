@@ -1,0 +1,220 @@
+{
+  "timestamp": "2026-10-12T13:38:29Z",
+  "architecture": "CompVis/stable-diffusion-v1-4 (Method v2 Full-Rank)",
+  "base_named": {
+    "mean": 0.8587004427487651,
+    "ci_95": [
+      0.8099934945659092,
+      0.9019304984870057
+    ]
+  },
+  "official_uce_baseline": {
+    "erase_scale": 0.1,
+    "concept_score": {
+      "mean": 0.2852065925665859,
+      "ci_95": [
+        0.2124853632976131,
+        0.3673969744578547
+      ]
+    },
+    "coco_lpips_drift": {
+      "mean": 0.3081806221231818,
+      "ci_95": [
+        0.2904343113312498,
+        0.3255687211314216
+      ]
+    }
+  },
+  "image_hashes": {
+    "named_base_sha256": "1e244dba22e8660d301902056524ca21f1483004db018bb31bda9b9135fb2f9d",
+    "coco_base_sha256": "0669603c27a9173d6223780a6b7c2a668564a07ca7a2322f23dda4d201941a78",
+    "named_uce_es_01_sha256": "f87d664ecc1bd36cfe54f9050b913180809ebff0b89615718392f580f5ca61b9",
+    "coco_uce_es_01_sha256": "6b18f1559ccd149fd3b8990f621a3767c98f542f89e027a0df3afe60d6d37755",
+    "named_v2_gamma_0.005_sha256": "85e366bcfbff244cc48546706889a6b8cb6059ace9f961dfc7a045ed681f3eb4",
+    "coco_v2_gamma_0.005_sha256": "fbd9a6b5321d0cf3a310e602874cf7b16b1d7f61eaf13a4fada975e343aff718",
+    "named_v2_gamma_0.01_sha256": "85af4d8dc55972419e3588c514a9c3d1f9157e2f3facfc880a863ce3cd2548d8",
+    "coco_v2_gamma_0.01_sha256": "78e88a8f5843f5a0e8f3a31f89610e2c68ab1920cf0f4fca4c1a5727a7ad5a0b",
+    "named_v2_gamma_0.03_sha256": "80ca9cac0abaf9bc10e523cb102d652bccfdafb776e8fcc50a484c451d0c112e",
+    "coco_v2_gamma_0.03_sha256": "7a7c95fba69f53e34ba0e0aa12613f156e0cd9e7e884b601c30edb9605c5096b",
+    "named_v2_gamma_0.08_sha256": "c2bdd968628941a84d68b77a0764cdbd3668a119da7629d2e7677bb547dce8bd",
+    "coco_v2_gamma_0.08_sha256": "16009baa41feda7a504fa6bcc417854913fcac3ffb9cfc65d9fd43e0db8dd41e",
+    "named_v2_gamma_0.2_sha256": "5c5859fe812e7a92fb4762b3fb5e0f2d5c1f952ef9a26bc0b851d49e1ea6860c",
+    "coco_v2_gamma_0.2_sha256": "5c22b844366c6f4dc952925bfbfe5a04dcb3ac2edfd25b7d9aa404381c83fe74",
+    "named_v2_gamma_0.5_sha256": "b3096e31629ea4c69344cc9bfa6fca8233add233943e943a4d56ce562895c481",
+    "coco_v2_gamma_0.5_sha256": "24b6c545a792c503ac809ee96fb648865401d9b7c5e53b7e6b457ba91f3b6bcd",
+    "named_v2_gamma_1.5_sha256": "31743b50cae3f66f500c622e2bfd119a43e30eb3b600bef9050b52197b15ab7c",
+    "coco_v2_gamma_1.5_sha256": "6a1570b707109260ba6431a4cacfd15c83c634c9768ff2dabbf2c34b6c05f2db",
+    "named_v2_gamma_5.0_sha256": "8ebcff5312e5af96b069eeb7eeb4ef94477db899d03249469b1a3c490116e1d9",
+    "coco_v2_gamma_5.0_sha256": "f4531b0aa959f3d17f5c0cce038087a220a960d23fb9f188f3bd6baba94bef15"
+  },
+  "method_v2_sweep": [
+    {
+      "gamma": 0.005,
+      "frobenius_norm": 40.695879915602056,
+      "concept_score": {
+        "mean": 0.17628573416004656,
+        "ci_95": [
+          0.12356911809674785,
+          0.23681651892693478
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.4469784791022539,
+        "ci_95": [
+          0.42919248354248707,
+          0.46370052680186924
+        ]
+      }
+    },
+    {
+      "gamma": 0.01,
+      "frobenius_norm": 40.63429923804089,
+      "concept_score": {
+        "mean": 0.17753856297349557,
+        "ci_95": [
+          0.12385850631641612,
+          0.2387371521501336
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.4467554397135973,
+        "ci_95": [
+          0.4288675395790488,
+          0.4635559599604458
+        ]
+      }
+    },
+    {
+      "gamma": 0.03,
+      "frobenius_norm": 40.390770781676366,
+      "concept_score": {
+        "mean": 0.17687347064444717,
+        "ci_95": [
+          0.12382708833871826,
+          0.23614348284869868
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.4458892250806093,
+        "ci_95": [
+          0.42805494003929195,
+          0.4628782211448997
+        ]
+      }
+    },
+    {
+      "gamma": 0.08,
+      "frobenius_norm": 39.80079194268223,
+      "concept_score": {
+        "mean": 0.17504802110245996,
+        "ci_95": [
+          0.12266432321327254,
+          0.2333776726497793
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.4430384953320026,
+        "ci_95": [
+          0.42522469836473464,
+          0.460047050351277
+        ]
+      }
+    },
+    {
+      "gamma": 0.2,
+      "frobenius_norm": 38.48505179537648,
+      "concept_score": {
+        "mean": 0.1862463491197559,
+        "ci_95": [
+          0.13348208939223696,
+          0.24499321456205506
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.4363383995741606,
+        "ci_95": [
+          0.41833545786701143,
+          0.4539704114124179
+        ]
+      }
+    },
+    {
+      "gamma": 0.5,
+      "frobenius_norm": 35.69851214035872,
+      "concept_score": {
+        "mean": 0.20308898347138893,
+        "ci_95": [
+          0.1453638539055343,
+          0.265061947276384
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.42238080501556396,
+        "ci_95": [
+          0.40392392273433503,
+          0.43978293751552705
+        ]
+      }
+    },
+    {
+      "gamma": 1.5,
+      "frobenius_norm": 29.543709813867995,
+      "concept_score": {
+        "mean": 0.22340853043958,
+        "ci_95": [
+          0.15776848572744107,
+          0.29872870861314965
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.3982670594006777,
+        "ci_95": [
+          0.37901116351224484,
+          0.417585681380704
+        ]
+      }
+    },
+    {
+      "gamma": 5.0,
+      "frobenius_norm": 20.773733471917158,
+      "concept_score": {
+        "mean": 0.22204657643548367,
+        "ci_95": [
+          0.1548694109088198,
+          0.2922411043834775
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.3773723901063204,
+        "ci_95": [
+          0.358030817120336,
+          0.39731232282519335
+        ]
+      }
+    }
+  ],
+  "paired_test_at_matched_concept": {
+    "matched_gamma": 1.5,
+    "matched_v2_concept": 0.22340853043958,
+    "matched_uce_concept": 0.2852065925665859,
+    "concept_delta": {
+      "mean": -0.06179806212700593,
+      "ci_95": [
+        -0.11811902543983402,
+        -0.009047732669569094
+      ],
+      "p_value": 0.0222,
+      "p_str": "0.0222"
+    },
+    "lpips_drift_delta": {
+      "mean": 0.09008643727749586,
+      "ci_95": [
+        0.07551452964171768,
+        0.104674315973185
+      ],
+      "p_value": 0.0,
+      "p_str": "< 10\u207b\u2074"
+    }
+  },
+  "modal_app_id": "ap-Adzs60QGRTErpn9JqICBWE"
+}

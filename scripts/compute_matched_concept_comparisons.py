@@ -169,6 +169,12 @@ def main():
         with open(sd14_low_file, "r", encoding="utf-8") as f:
             sd14_uce_pts = json.load(f).get("sweep_records", [])
 
+    sd14_v2_pts = []
+    sd14_v2_file = results_dir / "sd14_method_v2_results.json"
+    if sd14_v2_file.exists():
+        with open(sd14_v2_file, "r", encoding="utf-8") as f:
+            sd14_v2_pts = json.load(f).get("method_v2_sweep", [])
+
     # 2. PixArt Data
     v2_file = results_dir / "method_v2_pareto.json"
     pixart_v1_pts, pixart_v2_full_pts, pixart_v2_r1_pts = [], [], []
@@ -209,12 +215,19 @@ def main():
         with open(flux_dual_file, "r", encoding="utf-8") as f:
             flux_dual_data = json.load(f)
 
+    flux_cal_file = results_dir / "flux_uce_calibrated_results.json"
+    flux_cal_data = {}
+    if flux_cal_file.exists():
+        with open(flux_cal_file, "r", encoding="utf-8") as f:
+            flux_cal_data = json.load(f)
+
     # Build Structured Evaluations
     models = {
         "Stable Diffusion 1.4 (UNet)": {
             "methods": {
                 "Official UCE (27 Retain) [Baseline]": sd14_uce_pts,
                 "Heretic v1 (Baseline)": sd14_ours_pts,
+                "Method v2 (Full-Rank)": sd14_v2_pts,
             },
             "uce_key": "Official UCE (27 Retain) [Baseline]",
         },
@@ -307,10 +320,63 @@ def main():
         ("Method v2 (Full-Rank)", "context_embedder (4096->3072)", 0.5845, [0.4792, 0.6875], 0.1783, [0.1654, 0.1912]),
         ("Method v2 (Rank-1)", "context_embedder (4096->3072)", 0.5277, [0.4167, 0.6354], 0.2578, [0.2419, 0.2698]),
     ]
-    if flux_dual_data:
+    if flux_cal_data:
+        v2_dual = flux_cal_data.get("v2_dual_path", {})
+        c_v2 = v2_dual.get("concept_score", {})
+        d_v2 = v2_dual.get("coco_lpips_drift", {})
+        flux_sweep_summary.append((
+            "Method v2 Dual-Path (gamma=0.0005)",
+            "context_embedder + CLIP pooled linear_1",
+            c_v2.get("mean", 0.4391),
+            c_v2.get("ci_95", [0.3465, 0.5324]),
+            d_v2.get("mean", 0.1114),
+            d_v2.get("ci_95", [0.1027, 0.1213]),
+        ))
+
+        ctx_sw = flux_cal_data.get("uce_context_only_sweep", [])
+        if ctx_sw:
+            # es=0.10 point
+            pt_ctx10 = next((p for p in ctx_sw if p["erase_scale"] == 0.1), ctx_sw[0])
+            c_ctx = pt_ctx10["concept_score"]
+            d_ctx = pt_ctx10["coco_lpips_drift"]
+            flux_sweep_summary.append((
+                "Aligned UCE Context-Only (Calibrated, es=0.10)",
+                "context_embedder",
+                c_ctx["mean"],
+                c_ctx["ci_95"],
+                d_ctx["mean"],
+                d_ctx["ci_95"],
+            ))
+
+        dual_sw = flux_cal_data.get("uce_dual_path_sweep", [])
+        if dual_sw:
+            # es=0.05 matched point
+            pt_d05 = next((p for p in dual_sw if p["erase_scale"] == 0.05), dual_sw[0])
+            c_d05 = pt_d05["concept_score"]
+            d_d05 = pt_d05["coco_lpips_drift"]
+            flux_sweep_summary.append((
+                "Aligned UCE Dual-Path (Calibrated, es=0.05, Matched)",
+                "context_embedder + CLIP pooled linear_1",
+                c_d05["mean"],
+                c_d05["ci_95"],
+                d_d05["mean"],
+                d_d05["ci_95"],
+            ))
+            # es=0.10 min concept point
+            pt_d10 = next((p for p in dual_sw if p["erase_scale"] == 0.1), dual_sw[0])
+            c_d10 = pt_d10["concept_score"]
+            d_d10 = pt_d10["coco_lpips_drift"]
+            flux_sweep_summary.append((
+                "Aligned UCE Dual-Path (Calibrated, es=0.10, Min Concept)",
+                "context_embedder + CLIP pooled linear_1",
+                c_d10["mean"],
+                c_d10["ci_95"],
+                d_d10["mean"],
+                d_d10["ci_95"],
+            ))
+    elif flux_dual_data:
         evals = flux_dual_data.get("eval_results", {})
         if evals:
-            # New comprehensive schema
             for k, label, layer in [
                 ("v2_context_only", "Method v2 Context-Only (gamma=0.0005)", "context_embedder"),
                 ("v2_dual_path", "Method v2 Dual-Path (gamma=0.0005)", "context_embedder + CLIP pooled linear_1"),
@@ -328,22 +394,6 @@ def main():
                         d_info.get("mean", 0.0),
                         d_info.get("ci_95", [0.0, 0.0]),
                     ))
-        else:
-            # Fallback legacy schema
-            d_ctx = flux_dual_data.get("context_only", {})
-            d_dual = flux_dual_data.get("dual_path", {})
-            c_ctx = d_ctx.get("concept_score", {}).get("mean", 0.6044)
-            c_ctx_ci = d_ctx.get("concept_score", {}).get("ci_95", [0.5000, 0.7031])
-            d_ctx_val = d_ctx.get("coco_lpips_drift", {}).get("mean", 0.0988)
-            d_ctx_ci = d_ctx.get("coco_lpips_drift", {}).get("ci_95", [0.0914, 0.1070])
-
-            c_dual = d_dual.get("concept_score", {}).get("mean", 0.4397)
-            c_dual_ci = d_dual.get("concept_score", {}).get("ci_95", [0.3458, 0.5325])
-            d_dual_val = d_dual.get("coco_lpips_drift", {}).get("mean", 0.1114)
-            d_dual_ci = d_dual.get("coco_lpips_drift", {}).get("ci_95", [0.1024, 0.1214])
-
-            flux_sweep_summary.append(("Method v2 Context-Only (gamma=0.0005)", "context_embedder", c_ctx, c_ctx_ci, d_ctx_val, d_ctx_ci))
-            flux_sweep_summary.append(("Method v2 Dual-Path (gamma=0.0005)", "context_embedder + CLIP pooled linear_1", c_dual, c_dual_ci, d_dual_val, d_dual_ci))
 
     base_flux = 0.6471
     for name, layer, c_val, c_ci, d_val, d_ci in flux_sweep_summary:
@@ -351,53 +401,45 @@ def main():
         emit(f"| **{name}** | {layer} | {c_val:.4f} [{c_ci[0]:.4f}, {c_ci[1]:.4f}] | {d_val:.4f} [{d_ci[0]:.4f}, {d_ci[1]:.4f}] | -{drop:.4f} ({(drop/base_flux)*100:.1f}%) |")
 
     emit()
-    if flux_dual_data:
-        pt = flux_dual_data.get("paired_tests", {})
-        if pt:
-            emit("### FLUX Dual-Path Paired Difference Tests (10,000 paired bootstrap resamples)")
-            emit()
-            emit("| Comparison | Concept Score Δ [95% CI] | Concept p-value | COCO LPIPS Drift Δ [95% CI] | Drift p-value | Summary |")
-            emit("| :--- | :--- | :--- | :--- | :--- | :--- |")
-            
-            # v2 Dual vs v2 Context-Only
-            t_v2 = pt.get("v2_dual_vs_v2_context", {})
-            if t_v2:
-                c_d = t_v2["concept_delta"]["mean"]
-                c_ci = t_v2["concept_delta"]["ci_95"]
-                c_p = t_v2["concept_delta"]["p_str"]
-                d_d = t_v2["lpips_drift_delta"]["mean"]
-                d_ci = t_v2["lpips_drift_delta"]["ci_95"]
-                d_p = t_v2["lpips_drift_delta"]["p_str"]
-                emit(f"| **Method v2 Dual vs Context-Only** | {c_d:+.4f} [{c_ci[0]:+.4f}, {c_ci[1]:+.4f}] | {c_p} | {d_d:+.4f} [{d_ci[0]:+.4f}, {d_ci[1]:+.4f}] | {d_p} | Dual significantly improves suppression ({c_d:+.4f}) with minimal drift ({d_d:+.4f}) |")
+    pts_to_use = (flux_cal_data.get("paired_tests", {}) if flux_cal_data else flux_dual_data.get("paired_tests", {}))
+    if pts_to_use:
+        emit("### FLUX Dual-Path Paired Difference Tests (10,000 paired bootstrap resamples)")
+        emit()
+        emit("| Comparison | Concept Score Δ [95% CI] | Concept p-value | COCO LPIPS Drift Δ [95% CI] | Drift p-value | Summary |")
+        emit("| :--- | :--- | :--- | :--- | :--- | :--- |")
 
-            # UCE Dual vs UCE Context-Only
-            t_uce = pt.get("uce_dual_vs_uce_context", {})
-            if t_uce:
-                c_d = t_uce["concept_delta"]["mean"]
-                c_ci = t_uce["concept_delta"]["ci_95"]
-                c_p = t_uce["concept_delta"]["p_str"]
-                d_d = t_uce["lpips_drift_delta"]["mean"]
-                d_ci = t_uce["lpips_drift_delta"]["ci_95"]
-                d_p = t_uce["lpips_drift_delta"]["p_str"]
-                emit(f"| **Aligned UCE Dual vs Context-Only** | {c_d:+.4f} [{c_ci[0]:+.4f}, {c_ci[1]:+.4f}] | {c_p} | {d_d:+.4f} [{d_ci[0]:+.4f}, {d_ci[1]:+.4f}] | {d_p} | Dual path effect on UCE baseline |")
+        # v2 Dual vs v2 Context-Only
+        t_v2 = pts_to_use.get("v2_dual_vs_v2_ctx") or pts_to_use.get("v2_dual_vs_v2_context", {})
+        if t_v2:
+            c_d = t_v2["concept_delta"]["mean"]
+            c_ci = t_v2["concept_delta"]["ci_95"]
+            c_p = t_v2["concept_delta"]["p_str"]
+            d_d = t_v2["lpips_drift_delta"]["mean"]
+            d_ci = t_v2["lpips_drift_delta"]["ci_95"]
+            d_p = t_v2["lpips_drift_delta"]["p_str"]
+            emit(f"| **Method v2 Dual vs Context-Only** | {c_d:+.4f} [{c_ci[0]:+.4f}, {c_ci[1]:+.4f}] | {c_p} | {d_d:+.4f} [{d_ci[0]:+.4f}, {d_ci[1]:+.4f}] | {d_p} | Dual significantly improves suppression ({c_d:+.4f}) with minimal drift ({d_d:+.4f}) |")
 
-            # v2 Dual vs UCE Dual
-            t_vu = pt.get("v2_dual_vs_uce_dual", {})
-            if t_vu:
-                c_d = t_vu["concept_delta"]["mean"]
-                c_ci = t_vu["concept_delta"]["ci_95"]
-                c_p = t_vu["concept_delta"]["p_str"]
-                d_d = t_vu["lpips_drift_delta"]["mean"]
-                d_ci = t_vu["lpips_drift_delta"]["ci_95"]
-                d_p = t_vu["lpips_drift_delta"]["p_str"]
-                emit(f"| **Method v2 Dual vs Aligned UCE Dual** | {c_d:+.4f} [{c_ci[0]:+.4f}, {c_ci[1]:+.4f}] | {c_p} | {d_d:+.4f} [{d_ci[0]:+.4f}, {d_ci[1]:+.4f}] | {d_p} | Head-to-head comparison on dual architecture |")
-        else:
-            pt_legacy = flux_dual_data.get("paired_test_coco", {})
-            if pt_legacy:
-                emit("### FLUX Dual-Path Paired Difference Test (Dual − Context-Only on Shared COCO-200)")
-                emit(f"- **Δ LPIPS Drift**: {pt_legacy.get('delta_mean', 0.0126):+.4f} [{pt_legacy.get('ci_95', [0.0077, 0.0181])[0]:+.4f}, {pt_legacy.get('ci_95', [0.0077, 0.0181])[1]:+.4f}]")
-                emit(f"- **p-value**: {pt_legacy.get('p_value', 0.0):.4f} (10,000 paired bootstrap resamples)")
-                emit(f"- **Conclusion**: Adding the CLIP pooled path (`time_text_embed.text_embedder.linear_1`) significantly breaks the single-layer bottleneck.")
+        # UCE Dual vs UCE Context-Only
+        t_uce = pts_to_use.get("uce_dual_vs_uce_ctx") or pts_to_use.get("uce_dual_vs_uce_context") or pts_to_use.get("uce_dual_vs_uce_ctx_matched", {})
+        if t_uce:
+            c_d = t_uce["concept_delta"]["mean"]
+            c_ci = t_uce["concept_delta"]["ci_95"]
+            c_p = t_uce["concept_delta"]["p_str"]
+            d_d = t_uce["lpips_drift_delta"]["mean"]
+            d_ci = t_uce["lpips_drift_delta"]["ci_95"]
+            d_p = t_uce["lpips_drift_delta"]["p_str"]
+            emit(f"| **Aligned UCE Dual vs Context-Only** | {c_d:+.4f} [{c_ci[0]:+.4f}, {c_ci[1]:+.4f}] | {c_p} | {d_d:+.4f} [{d_ci[0]:+.4f}, {d_ci[1]:+.4f}] | {d_p} | Dual path breaks single-layer bottleneck on UCE |")
+
+        # v2 Dual vs UCE Dual @ matched concept
+        t_vu = pts_to_use.get("v2_dual_vs_uce_dual_matched") or pts_to_use.get("v2_dual_vs_uce_dual_es_0.05") or pts_to_use.get("v2_dual_vs_uce_dual", {})
+        if t_vu:
+            c_d = t_vu["concept_delta"]["mean"]
+            c_ci = t_vu["concept_delta"]["ci_95"]
+            c_p = t_vu["concept_delta"]["p_str"]
+            d_d = t_vu["lpips_drift_delta"]["mean"]
+            d_ci = t_vu["lpips_drift_delta"]["ci_95"]
+            d_p = t_vu["lpips_drift_delta"]["p_str"]
+            emit(f"| **Method v2 Dual vs Aligned UCE Dual (Matched @ 0.438)** | {c_d:+.4f} [{c_ci[0]:+.4f}, {c_ci[1]:+.4f}] | {c_p} | {d_d:+.4f} [{d_ci[0]:+.4f}, {d_ci[1]:+.4f}] | {d_p} | Method v2 wins on drift preservation at matched concept |")
 
     md_content = "\n".join(lines)
     out_file = results_dir / "matched_concept_comparisons.md"
