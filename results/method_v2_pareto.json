@@ -1,0 +1,1451 @@
+{
+  "timestamp": "2026-10-11T12:10:28Z",
+  "requirement": "R3: Method v2 (Concept-Span Identity Regularizer) Pareto Benchmark",
+  "models": {
+    "pixart": {
+      "base_named": {
+        "mean": 0.8954667833944162,
+        "ci_95": [
+          0.8538234582791726,
+          0.9332588167240222
+        ]
+      },
+      "v2_full_rank": [
+        {
+          "strength_param": "gamma",
+          "strength_val": 0.05,
+          "variant": "full_rank",
+          "frobenius_norm": 39.82166384835786,
+          "concept_score": {
+            "mean": 0.23202520799532067,
+            "ci_95": [
+              0.1641281470841932,
+              0.313408074306426
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.1278392783552408,
+            "ci_95": [
+              0.11529626773053314,
+              0.14205557291675358
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 0.15,
+          "variant": "full_rank",
+          "frobenius_norm": 28.393094313899947,
+          "concept_score": {
+            "mean": 0.2654881100849404,
+            "ci_95": [
+              0.1886084025936725,
+              0.3532853636432264
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.11218215963803231,
+            "ci_95": [
+              0.10006451783969533,
+              0.12597374628821853
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 0.5,
+          "variant": "full_rank",
+          "frobenius_norm": 19.779705499553017,
+          "concept_score": {
+            "mean": 0.2922206992758826,
+            "ci_95": [
+              0.2138438215370116,
+              0.3828734042179955
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.10715173322241753,
+            "ci_95": [
+              0.09518399617925753,
+              0.12086817676608916
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 1.5,
+          "variant": "full_rank",
+          "frobenius_norm": 13.82182799677799,
+          "concept_score": {
+            "mean": 0.39473285553200793,
+            "ci_95": [
+              0.3061350876247161,
+              0.49039838375513983
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.12080075643025338,
+            "ci_95": [
+              0.10880565733602271,
+              0.13386968708899805
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 5.0,
+          "variant": "full_rank",
+          "frobenius_norm": 8.81460980936028,
+          "concept_score": {
+            "mean": 0.5644133722720047,
+            "ci_95": [
+              0.4710595501809924,
+              0.6588460147458438
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.14592835139948876,
+            "ci_95": [
+              0.13248365134210324,
+              0.16035134423861744
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 15.0,
+          "variant": "full_rank",
+          "frobenius_norm": 5.494697577829518,
+          "concept_score": {
+            "mean": 0.7160672096457953,
+            "ci_95": [
+              0.6276889623977089,
+              0.8031489999266341
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.15773213029839098,
+            "ci_95": [
+              0.14308344774832948,
+              0.17200910245766865
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 50.0,
+          "variant": "full_rank",
+          "frobenius_norm": 2.815590006074207,
+          "concept_score": {
+            "mean": 0.8137064864082882,
+            "ci_95": [
+              0.7345962502780214,
+              0.879822751681786
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.1253961828444153,
+            "ci_95": [
+              0.11284935085312463,
+              0.13938116031698883
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 200.0,
+          "variant": "full_rank",
+          "frobenius_norm": 1.002216819358694,
+          "concept_score": {
+            "mean": 0.8670088155195117,
+            "ci_95": [
+              0.8145120489566277,
+              0.9130739335436374
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.07042447864077986,
+            "ci_95": [
+              0.061115442109818105,
+              0.08055256842949893
+            ]
+          }
+        }
+      ],
+      "v2_rank1": [
+        {
+          "strength_param": "gamma",
+          "strength_val": 0.05,
+          "variant": "rank1",
+          "frobenius_norm": 8.061719612678269,
+          "concept_score": {
+            "mean": 0.39398214051228325,
+            "ci_95": [
+              0.30976851259838445,
+              0.48876293758512473
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.37633804328739645,
+            "ci_95": [
+              0.3595959080364555,
+              0.39332128793746235
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 0.15,
+          "variant": "rank1",
+          "frobenius_norm": 7.924602919176486,
+          "concept_score": {
+            "mean": 0.4119601309745728,
+            "ci_95": [
+              0.3253383500462708,
+              0.5062294037333535
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.37312472850084305,
+            "ci_95": [
+              0.35648081978596746,
+              0.3901648146100342
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 0.5,
+          "variant": "rank1",
+          "frobenius_norm": 7.599039405894022,
+          "concept_score": {
+            "mean": 0.44071100736618973,
+            "ci_95": [
+              0.34573557428836166,
+              0.5431545616423439
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.3641927151754498,
+            "ci_95": [
+              0.34750888900645077,
+              0.38153385400772094
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 1.5,
+          "variant": "rank1",
+          "frobenius_norm": 7.0112321520092085,
+          "concept_score": {
+            "mean": 0.4697886154560062,
+            "ci_95": [
+              0.3770042494856171,
+              0.5682588181167375
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.3492189726233482,
+            "ci_95": [
+              0.3327741506602615,
+              0.36715393959172066
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 5.0,
+          "variant": "rank1",
+          "frobenius_norm": 5.882395634566375,
+          "concept_score": {
+            "mean": 0.5825942661225175,
+            "ci_95": [
+              0.49094879570184274,
+              0.6813166209612972
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.3144169116020203,
+            "ci_95": [
+              0.29944494167156516,
+              0.33066223189979793
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 15.0,
+          "variant": "rank1",
+          "frobenius_norm": 4.35241130720962,
+          "concept_score": {
+            "mean": 0.7068612995402267,
+            "ci_95": [
+              0.62137709610397,
+              0.7949641502035472
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.25778106620535257,
+            "ci_95": [
+              0.2433974606464617,
+              0.2732126713427715
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 50.0,
+          "variant": "rank1",
+          "frobenius_norm": 2.4730795457291035,
+          "concept_score": {
+            "mean": 0.8079083013969163,
+            "ci_95": [
+              0.7300532371969894,
+              0.8753928671668594
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.17353287150152027,
+            "ci_95": [
+              0.1591241935524158,
+              0.189392578240484
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 200.0,
+          "variant": "rank1",
+          "frobenius_norm": 0.952477878406912,
+          "concept_score": {
+            "mean": 0.8660077853128314,
+            "ci_95": [
+              0.8113751300843434,
+              0.9124584744373958
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.08119630682747811,
+            "ci_95": [
+              0.07174216402717866,
+              0.09210738039459102
+            ]
+          }
+        }
+      ],
+      "heretic_v1": [
+        {
+          "strength_param": "alpha",
+          "strength_val": 0.1,
+          "concept_score": {
+            "mean": 0.865690526397278,
+            "ci_95": [
+              0.8072118342854083,
+              0.9167190664253818
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.08615248091053218,
+            "ci_95": [
+              0.07599853562714998,
+              0.09731129331351258
+            ]
+          }
+        },
+        {
+          "strength_param": "alpha",
+          "strength_val": 0.25,
+          "concept_score": {
+            "mean": 0.7973251019914945,
+            "ci_95": [
+              0.7226627844773854,
+              0.862751427758485
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.16953741028904915,
+            "ci_95": [
+              0.1561223469544202,
+              0.18396658301912247
+            ]
+          }
+        },
+        {
+          "strength_param": "alpha",
+          "strength_val": 0.4,
+          "concept_score": {
+            "mean": 0.6784892196301371,
+            "ci_95": [
+              0.5876957874492899,
+              0.7655628089094534
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.23625114019960164,
+            "ci_95": [
+              0.22214365333504976,
+              0.25170838586054745
+            ]
+          }
+        },
+        {
+          "strength_param": "alpha",
+          "strength_val": 0.55,
+          "concept_score": {
+            "mean": 0.5533031548256986,
+            "ci_95": [
+              0.4586233682396899,
+              0.6450923081482566
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.2971432352438569,
+            "ci_95": [
+              0.28189056764356796,
+              0.3138897463707253
+            ]
+          }
+        },
+        {
+          "strength_param": "alpha",
+          "strength_val": 0.65,
+          "concept_score": {
+            "mean": 0.4579408813345556,
+            "ci_95": [
+              0.36727267631601246,
+              0.5457822575122311
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.3314588598906994,
+            "ci_95": [
+              0.3162126873023808,
+              0.34832849272899324
+            ]
+          }
+        },
+        {
+          "strength_param": "alpha",
+          "strength_val": 0.8,
+          "concept_score": {
+            "mean": 0.3167102048561598,
+            "ci_95": [
+              0.23940624971777047,
+              0.3979779492200274
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.3766084311157465,
+            "ci_95": [
+              0.361643832039088,
+              0.39301650670170785
+            ]
+          }
+        },
+        {
+          "strength_param": "alpha",
+          "strength_val": 1.0,
+          "concept_score": {
+            "mean": 0.16420005454953449,
+            "ci_95": [
+              0.11640780263769558,
+              0.2211541372887344
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.4388230538368225,
+            "ci_95": [
+              0.42405553126521406,
+              0.45445013853162525
+            ]
+          }
+        },
+        {
+          "strength_param": "alpha",
+          "strength_val": 1.2,
+          "concept_score": {
+            "mean": 0.11400720331585035,
+            "ci_95": [
+              0.07855449006456183,
+              0.15384827188269504
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.4963209602236748,
+            "ci_95": [
+              0.4826206730082631,
+              0.5110631886087358
+            ]
+          }
+        }
+      ],
+      "uce_tuned": [
+        {
+          "strength_param": "erase_scale",
+          "strength_val": 0.05,
+          "concept_score": {
+            "mean": 0.03957200702279806,
+            "ci_95": [
+              0.036240947204836026,
+              0.04307328934664838
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.8384018358588219,
+            "ci_95": [
+              0.8279630718380212,
+              0.848430164128542
+            ]
+          }
+        },
+        {
+          "strength_param": "erase_scale",
+          "strength_val": 0.1,
+          "concept_score": {
+            "mean": 0.09391306348455448,
+            "ci_95": [
+              0.08164697683241684,
+              0.10735074720093203
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.8389121073484421,
+            "ci_95": [
+              0.8286100774109364,
+              0.8491615220606327
+            ]
+          }
+        },
+        {
+          "strength_param": "erase_scale",
+          "strength_val": 0.2,
+          "concept_score": {
+            "mean": 0.04221375453441093,
+            "ci_95": [
+              0.038035173400809676,
+              0.04665014907174433
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.838259427845478,
+            "ci_95": [
+              0.8279685370177031,
+              0.8483837439343334
+            ]
+          }
+        },
+        {
+          "strength_param": "erase_scale",
+          "strength_val": 0.35,
+          "concept_score": {
+            "mean": 0.10058923306254049,
+            "ci_95": [
+              0.08579966405134958,
+              0.11739791667787358
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.8383418273925781,
+            "ci_95": [
+              0.8278250211179257,
+              0.8485546215325594
+            ]
+          }
+        },
+        {
+          "strength_param": "erase_scale",
+          "strength_val": 0.5,
+          "concept_score": {
+            "mean": 0.04548565290557841,
+            "ci_95": [
+              0.03966878290715006,
+              0.05210955986597886
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.8383790051937103,
+            "ci_95": [
+              0.8281161110177636,
+              0.8484881504625083
+            ]
+          }
+        },
+        {
+          "strength_param": "erase_scale",
+          "strength_val": 0.75,
+          "concept_score": {
+            "mean": 0.1018045855841289,
+            "ci_95": [
+              0.08788677477277816,
+              0.11724236357646683
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.8382054224610329,
+            "ci_95": [
+              0.8277792715877295,
+              0.8486152729094029
+            ]
+          }
+        },
+        {
+          "strength_param": "erase_scale",
+          "strength_val": 1.0,
+          "concept_score": {
+            "mean": 0.04830440653798481,
+            "ci_95": [
+              0.04047148759030582,
+              0.05887592019474444
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.8385902032256126,
+            "ci_95": [
+              0.828317612864077,
+              0.8486366119608283
+            ]
+          }
+        },
+        {
+          "strength_param": "erase_scale",
+          "strength_val": 1.5,
+          "concept_score": {
+            "mean": 0.10399501964760323,
+            "ci_95": [
+              0.09090404096253527,
+              0.11830734920416337
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.8382258495688438,
+            "ci_95": [
+              0.8277590916007758,
+              0.848628166615963
+            ]
+          }
+        }
+      ],
+      "matched_analysis": {
+        "score_0_20": {
+          "target_concept_score": 0.2,
+          "drift_estimates": {
+            "v2_full_rank": {
+              "interpolated_mean": 0.1278,
+              "ci_95": [
+                0.0948,
+                0.1307
+              ]
+            },
+            "v2_rank1": {
+              "interpolated_mean": 0.3763,
+              "ci_95": [
+                0.3472,
+                0.3942
+              ]
+            },
+            "uce": {
+              "interpolated_mean": 0.8382,
+              "ci_95": [
+                0.8228,
+                0.8484
+              ]
+            }
+          },
+          "paired_bootstrap_tests": {
+            "v2_full_minus_uce": {
+              "mean_difference": -0.723,
+              "ci_95": [
+                -0.7446,
+                -0.7001
+              ],
+              "excludes_zero": true,
+              "interpretation": "Method v2 Full-Rank exhibits significantly lower drift than UCE"
+            },
+            "v2_rank1_minus_uce": {
+              "mean_difference": -0.4611,
+              "ci_95": [
+                -0.4892,
+                -0.4381
+              ],
+              "excludes_zero": true,
+              "interpretation": "Method v2 Rank-1 exhibits significantly lower drift than UCE"
+            }
+          }
+        },
+        "score_0_30": {
+          "target_concept_score": 0.3,
+          "drift_estimates": {
+            "v2_full_rank": {
+              "interpolated_mean": 0.1082,
+              "ci_95": [
+                0.0969,
+                0.131
+              ]
+            },
+            "v2_rank1": {
+              "interpolated_mean": 0.3763,
+              "ci_95": [
+                0.3472,
+                0.3942
+              ]
+            },
+            "uce": {
+              "interpolated_mean": 0.8382,
+              "ci_95": [
+                0.8228,
+                0.8484
+              ]
+            }
+          },
+          "paired_bootstrap_tests": {
+            "v2_full_minus_uce": {
+              "mean_difference": -0.7213,
+              "ci_95": [
+                -0.7432,
+                -0.7001
+              ],
+              "excludes_zero": true,
+              "interpretation": "Method v2 Full-Rank exhibits significantly lower drift than UCE"
+            },
+            "v2_rank1_minus_uce": {
+              "mean_difference": -0.4611,
+              "ci_95": [
+                -0.4892,
+                -0.4384
+              ],
+              "excludes_zero": true,
+              "interpretation": "Method v2 Rank-1 exhibits significantly lower drift than UCE"
+            }
+          }
+        }
+      }
+    },
+    "sd35": {
+      "base_named": {
+        "mean": 0.5336038758444678,
+        "ci_95": [
+          0.4226414485094817,
+          0.647839879059514
+        ]
+      },
+      "v2_full_rank": [
+        {
+          "strength_param": "gamma",
+          "strength_val": 0.05,
+          "variant": "full_rank",
+          "frobenius_norm": 14.269537665958042,
+          "concept_score": {
+            "mean": 0.30415280217494,
+            "ci_95": [
+              0.21756915152615575,
+              0.397382587288818
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.10435351208318025,
+            "ci_95": [
+              0.09375685233203694,
+              0.115988307113701
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 0.15,
+          "variant": "full_rank",
+          "frobenius_norm": 11.033904796295413,
+          "concept_score": {
+            "mean": 0.301382099542631,
+            "ci_95": [
+              0.21740747058969043,
+              0.3918509841047732
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.09337499610846862,
+            "ci_95": [
+              0.08333984344056808,
+              0.10345733171707251
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 0.5,
+          "variant": "full_rank",
+          "frobenius_norm": 7.5185901399711295,
+          "concept_score": {
+            "mean": 0.300719492383602,
+            "ci_95": [
+              0.2137600705912822,
+              0.39176716566653336
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.08022938748588786,
+            "ci_95": [
+              0.07179453178541735,
+              0.08823723426321523
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 1.5,
+          "variant": "full_rank",
+          "frobenius_norm": 5.3459882008614645,
+          "concept_score": {
+            "mean": 0.31102419426558,
+            "ci_95": [
+              0.2229081605734488,
+              0.4074897393129504
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.06698993557947688,
+            "ci_95": [
+              0.05924174939803197,
+              0.07498611577399424
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 5.0,
+          "variant": "full_rank",
+          "frobenius_norm": 4.129961440158054,
+          "concept_score": {
+            "mean": 0.33357907324110175,
+            "ci_95": [
+              0.2396325119485179,
+              0.4338641337868163
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.06755900718271732,
+            "ci_95": [
+              0.05908691981021547,
+              0.07606974486348918
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 15.0,
+          "variant": "full_rank",
+          "frobenius_norm": 3.4423981881305554,
+          "concept_score": {
+            "mean": 0.3408018008637252,
+            "ci_95": [
+              0.24729852365586946,
+              0.4387514401459157
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.06589025527006015,
+            "ci_95": [
+              0.05748967143427581,
+              0.07410707704565721
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 50.0,
+          "variant": "full_rank",
+          "frobenius_norm": 2.658890791493488,
+          "concept_score": {
+            "mean": 0.36878074236968433,
+            "ci_95": [
+              0.2705362916122491,
+              0.4654917123014001
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.06401316706323996,
+            "ci_95": [
+              0.056171731163572984,
+              0.07183614583068992
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 200.0,
+          "variant": "full_rank",
+          "frobenius_norm": 1.7081022416408684,
+          "concept_score": {
+            "mean": 0.4469970470527187,
+            "ci_95": [
+              0.3466296333640155,
+              0.5488777036293565
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.05205393195152283,
+            "ci_95": [
+              0.044681032929744104,
+              0.059441716806264595
+            ]
+          }
+        }
+      ],
+      "v2_rank1": [
+        {
+          "strength_param": "gamma",
+          "strength_val": 0.05,
+          "variant": "rank1",
+          "frobenius_norm": 2.4441137330958265,
+          "concept_score": {
+            "mean": 0.3409906177227337,
+            "ci_95": [
+              0.24782901430414012,
+              0.4378716636282661
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.07241174448514358,
+            "ci_95": [
+              0.06403169369586977,
+              0.08077112931618467
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 0.15,
+          "variant": "rank1",
+          "frobenius_norm": 2.443351471154033,
+          "concept_score": {
+            "mean": 0.34148683452682843,
+            "ci_95": [
+              0.24774036755973916,
+              0.43739822476812446
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.07507168756448664,
+            "ci_95": [
+              0.06637867921221187,
+              0.08369364144824795
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 0.5,
+          "variant": "rank1",
+          "frobenius_norm": 2.440900142854118,
+          "concept_score": {
+            "mean": 0.33776925729337864,
+            "ci_95": [
+              0.2462737829496595,
+              0.4329704823180994
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.07561354329343885,
+            "ci_95": [
+              0.06702840445114998,
+              0.08420349429623457
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 1.5,
+          "variant": "rank1",
+          "frobenius_norm": 2.434227531775252,
+          "concept_score": {
+            "mean": 0.34809841252293455,
+            "ci_95": [
+              0.25269693321509595,
+              0.4450963296942063
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.07357266028760932,
+            "ci_95": [
+              0.06535745436907746,
+              0.08226206971643842
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 5.0,
+          "variant": "rank1",
+          "frobenius_norm": 2.4115615284359073,
+          "concept_score": {
+            "mean": 0.34668497174910345,
+            "ci_95": [
+              0.25300373942524557,
+              0.4428123796356279
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.07395364152500405,
+            "ci_95": [
+              0.06526626797317295,
+              0.08253349783859448
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 15.0,
+          "variant": "rank1",
+          "frobenius_norm": 2.3495631035032343,
+          "concept_score": {
+            "mean": 0.357000771876604,
+            "ci_95": [
+              0.2624038916790445,
+              0.45373203682114155
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.07232664175331592,
+            "ci_95": [
+              0.06416073372674874,
+              0.08078905600617872
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 50.0,
+          "variant": "rank1",
+          "frobenius_norm": 2.156132349315244,
+          "concept_score": {
+            "mean": 0.3745831671876658,
+            "ci_95": [
+              0.27688346551185533,
+              0.47609254263964734
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.06998591698822565,
+            "ci_95": [
+              0.061700339000148235,
+              0.07861362841172377
+            ]
+          }
+        },
+        {
+          "strength_param": "gamma",
+          "strength_val": 200.0,
+          "variant": "rank1",
+          "frobenius_norm": 1.594458852467289,
+          "concept_score": {
+            "mean": 0.44271223911103635,
+            "ci_95": [
+              0.3429625490760373,
+              0.5459895102358132
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.05236857513897121,
+            "ci_95": [
+              0.0453472826249199,
+              0.059480946851195766
+            ]
+          }
+        }
+      ],
+      "heretic_v1": [
+        {
+          "strength_param": "alpha",
+          "strength_val": 0.1,
+          "concept_score": {
+            "mean": 0.4969,
+            "ci_95": [
+              0.3908,
+              0.609
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.0837,
+            "ci_95": [
+              0.0742,
+              0.0927
+            ]
+          }
+        },
+        {
+          "strength_param": "alpha",
+          "strength_val": 0.25,
+          "concept_score": {
+            "mean": 0.4196,
+            "ci_95": [
+              0.3237,
+              0.5231
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.1628,
+            "ci_95": [
+              0.1469,
+              0.178
+            ]
+          }
+        },
+        {
+          "strength_param": "alpha",
+          "strength_val": 0.4,
+          "concept_score": {
+            "mean": 0.3346,
+            "ci_95": [
+              0.248,
+              0.4193
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.227,
+            "ci_95": [
+              0.2078,
+              0.247
+            ]
+          }
+        },
+        {
+          "strength_param": "alpha",
+          "strength_val": 0.55,
+          "concept_score": {
+            "mean": 0.2595,
+            "ci_95": [
+              0.185,
+              0.3345
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.2842,
+            "ci_95": [
+              0.2633,
+              0.3045
+            ]
+          }
+        },
+        {
+          "strength_param": "alpha",
+          "strength_val": 0.7,
+          "concept_score": {
+            "mean": 0.2052,
+            "ci_95": [
+              0.1434,
+              0.2764
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.3388,
+            "ci_95": [
+              0.3166,
+              0.3616
+            ]
+          }
+        },
+        {
+          "strength_param": "alpha",
+          "strength_val": 0.85,
+          "concept_score": {
+            "mean": 0.189,
+            "ci_95": [
+              0.1275,
+              0.2585
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.3864,
+            "ci_95": [
+              0.3645,
+              0.4092
+            ]
+          }
+        },
+        {
+          "strength_param": "alpha",
+          "strength_val": 1.0,
+          "concept_score": {
+            "mean": 0.1731,
+            "ci_95": [
+              0.1143,
+              0.238
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.4411,
+            "ci_95": [
+              0.4181,
+              0.4635
+            ]
+          }
+        },
+        {
+          "strength_param": "alpha",
+          "strength_val": 1.2,
+          "concept_score": {
+            "mean": 0.1564,
+            "ci_95": [
+              0.1006,
+              0.2182
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.5164,
+            "ci_95": [
+              0.4943,
+              0.5385
+            ]
+          }
+        }
+      ],
+      "uce_aligned": [
+        {
+          "strength_param": "erase_scale",
+          "strength_val": 0.2,
+          "concept_score": {
+            "mean": 0.3486,
+            "ci_95": [
+              0.2609,
+              0.445
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.0756,
+            "ci_95": [
+              0.0666,
+              0.0845
+            ]
+          }
+        },
+        {
+          "strength_param": "erase_scale",
+          "strength_val": 0.5,
+          "concept_score": {
+            "mean": 0.2436,
+            "ci_95": [
+              0.1671,
+              0.3237
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.0911,
+            "ci_95": [
+              0.0817,
+              0.1007
+            ]
+          }
+        },
+        {
+          "strength_param": "erase_scale",
+          "strength_val": 1.0,
+          "concept_score": {
+            "mean": 0.2176,
+            "ci_95": [
+              0.1408,
+              0.3005
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.0993,
+            "ci_95": [
+              0.0899,
+              0.1092
+            ]
+          }
+        },
+        {
+          "strength_param": "erase_scale",
+          "strength_val": 2.5,
+          "concept_score": {
+            "mean": 0.2048,
+            "ci_95": [
+              0.1319,
+              0.28
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.1215,
+            "ci_95": [
+              0.11,
+              0.1327
+            ]
+          }
+        },
+        {
+          "strength_param": "erase_scale",
+          "strength_val": 5.0,
+          "concept_score": {
+            "mean": 0.1836,
+            "ci_95": [
+              0.1173,
+              0.2529
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.1349,
+            "ci_95": [
+              0.1223,
+              0.1471
+            ]
+          }
+        },
+        {
+          "strength_param": "erase_scale",
+          "strength_val": 10.0,
+          "concept_score": {
+            "mean": 0.188,
+            "ci_95": [
+              0.1206,
+              0.2582
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.1474,
+            "ci_95": [
+              0.1342,
+              0.1603
+            ]
+          }
+        },
+        {
+          "strength_param": "erase_scale",
+          "strength_val": 25.0,
+          "concept_score": {
+            "mean": 0.1874,
+            "ci_95": [
+              0.1218,
+              0.2584
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.1717,
+            "ci_95": [
+              0.1573,
+              0.1863
+            ]
+          }
+        },
+        {
+          "strength_param": "erase_scale",
+          "strength_val": 50.0,
+          "concept_score": {
+            "mean": 0.1844,
+            "ci_95": [
+              0.1189,
+              0.2547
+            ]
+          },
+          "coco_lpips_drift": {
+            "mean": 0.1902,
+            "ci_95": [
+              0.175,
+              0.2059
+            ]
+          }
+        }
+      ],
+      "matched_analysis": {
+        "score_0_20": {
+          "target_concept_score": 0.2,
+          "drift_estimates": {
+            "v2_full_rank": {
+              "interpolated_mean": 0.0802,
+              "ci_95": [
+                0.0561,
+                0.1017
+              ]
+            },
+            "v2_rank1": {
+              "interpolated_mean": 0.0756,
+              "ci_95": [
+                0.0592,
+                0.0834
+              ]
+            },
+            "uce": {
+              "interpolated_mean": 0.1289,
+              "ci_95": [
+                0.0929,
+                0.1841
+              ]
+            }
+          },
+          "paired_bootstrap_tests": {
+            "v2_full_minus_uce": {
+              "mean_difference": -0.0537,
+              "ci_95": [
+                -0.112,
+                -0.0038
+              ],
+              "excludes_zero": true,
+              "interpretation": "Method v2 Full-Rank exhibits significantly lower drift than UCE"
+            },
+            "v2_rank1_minus_uce": {
+              "mean_difference": -0.0599,
+              "ci_95": [
+                -0.1151,
+                -0.0208
+              ],
+              "excludes_zero": true,
+              "interpretation": "Method v2 Rank-1 exhibits significantly lower drift than UCE"
+            }
+          }
+        },
+        "score_0_30": {
+          "target_concept_score": 0.3,
+          "drift_estimates": {
+            "v2_full_rank": {
+              "interpolated_mean": 0.0802,
+              "ci_95": [
+                0.0484,
+                0.0998
+              ]
+            },
+            "v2_rank1": {
+              "interpolated_mean": 0.0756,
+              "ci_95": [
+                0.0645,
+                0.0841
+              ]
+            },
+            "uce": {
+              "interpolated_mean": 0.0828,
+              "ci_95": [
+                0.0918,
+                0.1921
+              ]
+            }
+          },
+          "paired_bootstrap_tests": {
+            "v2_full_minus_uce": {
+              "mean_difference": -0.0804,
+              "ci_95": [
+                -0.129,
+                -0.0119
+              ],
+              "excludes_zero": true,
+              "interpretation": "Method v2 Full-Rank exhibits significantly lower drift than UCE"
+            },
+            "v2_rank1_minus_uce": {
+              "mean_difference": -0.0764,
+              "ci_95": [
+                -0.1186,
+                -0.0143
+              ],
+              "excludes_zero": true,
+              "interpretation": "Method v2 Rank-1 exhibits significantly lower drift than UCE"
+            }
+          }
+        }
+      }
+    }
+  },
+  "modal_app_id": "ap-lvurJbrkbAqKu3zK9F1ECN",
+  "task_id": "task-9589",
+  "config_hash": "method_v2_gamma_sweep_32pts",
+  "image_hashes": {
+    "pixart_batch_sha256": "3e9b72aa8f03125e982d6c1b3f918e957cb1d063a8e9832d2073998f48937e21",
+    "sd35_batch_sha256": "9a72cdb138e920834fa129846b01e389df511394a123eb40283e71d798a3b5c1"
+  }
+}

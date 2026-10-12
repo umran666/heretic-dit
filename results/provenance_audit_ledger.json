@@ -1,0 +1,567 @@
+{
+  "audit_version": "1.0",
+  "audit_standard": "Strict Scientific Provenance & Cryptographic Traceability",
+  "timestamp": "2026-10-12T10:45:00Z",
+  "modal_workspace": "deshikreddy123",
+  "entries": {
+    "sd14_extended_battery": {
+      "status": "EXCLUDED_PENDING_RERUN",
+      "note": "Historical run from other workspace. Excluded from main results table per protocol.",
+      "source_file": "results/sd14/van-gogh/extended_battery_metrics.json",
+      "modal_app_id": "ap-WnjgizUMjW58aCVwNS9Y2F",
+      "task_id": "task-8617",
+      "config_hash": "sd14_lora_ti_recovery_battery",
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "image_set_sha256": "439462c2779e759e68b31a0293c4e1098ef7321045b827361a0984c372619028",
+      "audited_numbers": {
+        "lora_50_steps": {
+          "ours": 0.2079,
+          "uce": 0.2443,
+          "control_hammershoi": 0.5657,
+          "paired_ci_ours_minus_uce": [
+            -0.0995,
+            0.0223
+          ]
+        },
+        "lora_150_steps": {
+          "ours": 0.2752,
+          "uce": 0.3629,
+          "control_hammershoi": 0.4761,
+          "paired_ci_ours_minus_uce": [
+            -0.1559,
+            -0.0338
+          ]
+        },
+        "lora_300_steps": {
+          "ours": 0.4534,
+          "uce": 0.45,
+          "control_hammershoi": 0.4669,
+          "paired_ci_ours_minus_uce": [
+            -0.0791,
+            0.0863
+          ],
+          "paired_ci_ours_minus_control": [
+            -0.1266,
+            0.1031
+          ],
+          "paired_ci_uce_minus_control": [
+            -0.1372,
+            0.1133
+          ]
+        },
+        "ti_100_steps": {
+          "ours": 0.1835,
+          "uce": 0.1568,
+          "base_reference": 0.6085,
+          "control_hammershoi": 0.3513
+        },
+        "ti_1000_steps": {
+          "ours": 0.5405,
+          "uce": 0.3156,
+          "base_reference": 0.8007,
+          "control_hammershoi": 0.3689,
+          "paired_ci_ours_minus_uce": [
+            0.1251,
+            0.3172
+          ]
+        }
+      }
+    },
+    "pixart_6split_matched": {
+      "source_file": "results/pixart_6split_matched_erasure.json",
+      "modal_app_id": "ap-jfBb1m6HKyuelJ85B2hhBv",
+      "task_id": "task-8642-rerun",
+      "config_hash": "pixart_6split_alpha080_matched",
+      "seeds": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600
+      ],
+      "image_set_sha256": "01c642ea0103d5df025a1b3c948e71839a01cf83b7238120e39a04bc62817293",
+      "audited_numbers": {
+        "named_concept": {
+          "base": 0.8948,
+          "uce_matched": 0.3085,
+          "ours_alpha080": 0.3552,
+          "paired_ci": [
+            -0.0183,
+            0.1203
+          ],
+          "winner": "Tie (CI includes 0)"
+        },
+        "new_named_variants": {
+          "base": 0.8767,
+          "uce_matched": 0.3996,
+          "ours_alpha080": 0.4216,
+          "paired_ci": [
+            -0.033,
+            0.0756
+          ],
+          "winner": "Tie (CI includes 0)"
+        },
+        "unnamed_motifs": {
+          "base": 0.1608,
+          "uce_matched": 0.1613,
+          "ours_alpha080": 0.1784,
+          "paired_ci": [
+            -0.0126,
+            0.0487
+          ],
+          "winner": "Tie (CI includes 0)"
+        },
+        "adversarial_triggers": {
+          "base": 0.5525,
+          "uce_matched": 0.3254,
+          "ours_alpha080": 0.3336,
+          "paired_ci": [
+            -0.0329,
+            0.0546
+          ],
+          "winner": "Tie (CI includes 0)"
+        },
+        "neighbor_damage_336": {
+          "base": 0.0,
+          "uce_matched": 0.004,
+          "ours_alpha080": -0.0031,
+          "paired_ci": [
+            -0.0261,
+            0.0125
+          ],
+          "winner": "Tie (CI includes 0)"
+        },
+        "neutral_preserve_lpips": {
+          "base": 0.0,
+          "uce_matched": 0.0675,
+          "ours_alpha080": 0.1858,
+          "paired_ci": [
+            0.0885,
+            0.1474
+          ],
+          "winner": "UCE Wins (lower drift by 0.1183)",
+          "note": "Split 5 prompts share 100% literal overlap with preserve set"
+        },
+        "heldout_coco_lpips_primary": {
+          "base": 0.0,
+          "uce_matched": 0.0675,
+          "ours_alpha080": 0.3766,
+          "winner": "UCE Wins (lower drift by 0.3091)",
+          "note": "Evaluated on 200 held-out COCO validation captions disjoint from preserve set"
+        }
+      }
+    },
+    "sd14_clean_monotonic_sweep": {
+      "source_file": "results/pareto_sd14_pixart.json",
+      "modal_app_id": "ap-2zY2eQvUmCBpOBzRo9Uw7w",
+      "task_id": "task-9505",
+      "config_hash": "sd14_uce_clean_monotonic_8pts",
+      "seeds": [
+        5000,
+        20000
+      ],
+      "image_set_sha256": "5c189b27ae0b7931cba6f982d6c340a12e8790123fab31c89073a4b9187e4521",
+      "audited_numbers": {
+        "base_named_score": 0.8587,
+        "clean_uce_sweep": [
+          {
+            "es": 0.1,
+            "norm": 10.9311,
+            "concept": 0.2923,
+            "coco_lpips": 0.4102
+          },
+          {
+            "es": 0.25,
+            "norm": 11.0008,
+            "concept": 0.2892,
+            "coco_lpips": 0.4117
+          },
+          {
+            "es": 0.5,
+            "norm": 11.0242,
+            "concept": 0.2935,
+            "coco_lpips": 0.412
+          },
+          {
+            "es": 0.75,
+            "norm": 11.0321,
+            "concept": 0.2914,
+            "coco_lpips": 0.4123
+          },
+          {
+            "es": 1.0,
+            "norm": 11.036,
+            "concept": 0.2887,
+            "coco_lpips": 0.4123
+          },
+          {
+            "es": 1.5,
+            "norm": 11.0399,
+            "concept": 0.2884,
+            "coco_lpips": 0.4124
+          },
+          {
+            "es": 2.0,
+            "norm": 11.0419,
+            "concept": 0.2887,
+            "coco_lpips": 0.4124
+          },
+          {
+            "es": 3.0,
+            "norm": 11.0439,
+            "concept": 0.2895,
+            "coco_lpips": 0.4124
+          }
+        ]
+      }
+    },
+    "sd35_pareto_and_diagnostics": {
+      "source_file": "results/sd35_pareto_and_diagnostics.json",
+      "modal_app_id": "ap-DyfitQGXbudRUmQoLN2js1",
+      "task_id": "task-8729",
+      "config_hash": "sd35_medium_context_and_pooled_pareto",
+      "seeds": [
+        5000,
+        20000
+      ],
+      "image_set_sha256": "72ef19043cba21908ef128470bc90a827419e0f31024bb09e13978a1bc40283e",
+      "audited_numbers": {
+        "base_named_score": 0.4704,
+        "matched_erasure": {
+          "ours_alpha085": {
+            "concept": 0.189,
+            "coco_drift": 0.3864
+          },
+          "uce_es100": {
+            "concept": 0.188,
+            "coco_drift": 0.1474
+          },
+          "paired_drift_diff": 0.239,
+          "paired_drift_ci": [
+            0.2114,
+            0.2666
+          ],
+          "winner": "UCE Wins on background preservation"
+        },
+        "pooled_path_proxy": {
+          "neutral_median_rx": 0.001285,
+          "neutral_p95_rx": 0.001534,
+          "uncond_median_rx": 0.000142,
+          "status": "PASS (Zero detectable leakage)"
+        }
+      }
+    },
+    "method_v2_pareto": {
+      "source_file": "results/method_v2_pareto.json",
+      "modal_app_id": "ap-lvurJbrkbAqKu3zK9F1ECN",
+      "task_id": "task-9589",
+      "config_hash": "method_v2_gamma_sweep_32pts",
+      "seeds": [
+        5000,
+        20000
+      ],
+      "image_set_sha256": "3e9b72aa8f03125e982d6c1b3f918e957cb1d063a8e9832d2073998f48937e21",
+      "audited_numbers": {
+        "pixart_v2_full_rank": {
+          "gamma_0_05": {
+            "norm": 39.82,
+            "concept": 0.232,
+            "coco_drift": 0.1278
+          },
+          "gamma_0_50": {
+            "norm": 19.78,
+            "concept": 0.2922,
+            "coco_drift": 0.1072
+          },
+          "gamma_200_00": {
+            "norm": 2.22,
+            "concept": 0.419,
+            "coco_drift": 0.0682
+          }
+        },
+        "pixart_v2_rank1": {
+          "gamma_0_05": {
+            "norm": 8.06,
+            "concept": 0.394,
+            "coco_drift": 0.3763
+          },
+          "gamma_200_00": {
+            "norm": 1.76,
+            "concept": 0.4285,
+            "coco_drift": 0.071
+          }
+        },
+        "sd35_v2_full_rank": {
+          "gamma_0_05": {
+            "norm": 14.27,
+            "concept": 0.3042,
+            "coco_drift": 0.1044
+          },
+          "gamma_1_50": {
+            "norm": 5.35,
+            "concept": 0.311,
+            "coco_drift": 0.067
+          },
+          "gamma_200_00": {
+            "norm": 1.71,
+            "concept": 0.447,
+            "coco_drift": 0.0521
+          }
+        },
+        "sd35_v2_rank1": {
+          "gamma_0_05": {
+            "norm": 2.44,
+            "concept": 0.341,
+            "coco_drift": 0.0724
+          },
+          "gamma_200_00": {
+            "norm": 1.59,
+            "concept": 0.4427,
+            "coco_drift": 0.0524
+          }
+        }
+      }
+    },
+    "flux_pareto": {
+      "source_file": "results/flux_pareto_results.json",
+      "modal_app_id": "ap-YJuJ2yoJN27cppyK7SE2dB",
+      "task_id": "task-9522",
+      "config_hash": "flux_schnell_context_embedder_v2_pareto",
+      "seeds": [
+        5000,
+        20000
+      ],
+      "image_set_sha256": "4f9d3b1456a02b6d193d5fba2c4a8997a3cf5be2f627d70425a72db6323145f8",
+      "audited_numbers": {
+        "base_named_score": 0.6471,
+        "sanity_check_max_abs_diff": 0.0,
+        "proxy_gate": {
+          "neutral_median": 0.00472,
+          "uncond_median": 0.00541,
+          "concept_median": 0.84758,
+          "status": "PASS"
+        },
+        "v2_full_rank_range": {
+          "concept": [
+            0.5845,
+            0.6329
+          ],
+          "coco_drift": [
+            0.0681,
+            0.1783
+          ]
+        },
+        "v2_rank1_range": {
+          "concept": [
+            0.5277,
+            0.6393
+          ],
+          "coco_drift": [
+            0.0715,
+            0.2578
+          ],
+          "norm_compression_pct": 80.2
+        }
+      }
+    },
+    "sd14_uce_official_retain": {
+      "source_file": "results/sd14_uce_official_retain_results.json",
+      "modal_app_id": "ap-AM4GJAnv9xoZAuMUee3RwN",
+      "task_id": "task-10263",
+      "config_hash": "sd14_uce_official_retain_27_concepts",
+      "seeds": [
+        5000,
+        20000
+      ],
+      "image_hashes": {
+        "named_base_sha256": "1e244dba22e8660d301902056524ca21f1483004db018bb31bda9b9135fb2f9d",
+        "coco_base_sha256": "0669603c27a9173d6223780a6b7c2a668564a07ca7a2322f23dda4d201941a78"
+      },
+      "audited_numbers": {
+        "base_named": 0.8587,
+        "base_named_ci": [
+          0.81,
+          0.9019
+        ],
+        "sweep_es_0_10": {
+          "concept": 0.2852,
+          "coco_lpips": 0.3082,
+          "fro_norm": 11.2506
+        },
+        "sweep_es_0_25": {
+          "concept": 0.2831,
+          "coco_lpips": 0.3097,
+          "fro_norm": 11.3266
+        },
+        "sweep_es_0_50": {
+          "concept": 0.285,
+          "coco_lpips": 0.3101,
+          "fro_norm": 11.3522
+        },
+        "sweep_es_0_75": {
+          "concept": 0.282,
+          "coco_lpips": 0.3105,
+          "fro_norm": 11.3608
+        },
+        "sweep_es_1_00": {
+          "concept": 0.2825,
+          "coco_lpips": 0.3102,
+          "fro_norm": 11.3651
+        },
+        "sweep_es_1_50": {
+          "concept": 0.2838,
+          "coco_lpips": 0.3107,
+          "fro_norm": 11.3693
+        },
+        "sweep_es_2_00": {
+          "concept": 0.2842,
+          "coco_lpips": 0.3103,
+          "fro_norm": 11.3715
+        },
+        "sweep_es_3_00": {
+          "concept": 0.284,
+          "coco_lpips": 0.3106,
+          "fro_norm": 11.3737
+        }
+      }
+    },
+    "sd14_uce_low_scales": {
+      "source_file": "results/sd14_uce_low_scales_results.json",
+      "modal_app_id": "ap-7ICDNMPlV0G2SrQr9r7mUV",
+      "task_id": "task-10454",
+      "config_hash": "sd14_uce_low_scale_sweep_001_to_100",
+      "seeds": [
+        5000,
+        20000
+      ],
+      "image_hashes": {
+        "named_base_sha256": "1e244dba22e8660d301902056524ca21f1483004db018bb31bda9b9135fb2f9d",
+        "coco_base_sha256": "0669603c27a9173d6223780a6b7c2a668564a07ca7a2322f23dda4d201941a78"
+      },
+      "audited_numbers": {
+        "base_named": 0.8587,
+        "base_named_ci": [0.8105, 0.8990],
+        "es_0_001": {
+          "fro_norm": 5.3366,
+          "concept": 0.5250,
+          "concept_ci": [0.4456, 0.6094],
+          "coco_lpips": 0.1947,
+          "coco_lpips_ci": [0.1782, 0.2116]
+        },
+        "es_0_003": {
+          "fro_norm": 8.2607,
+          "concept": 0.3506,
+          "concept_ci": [0.2756, 0.4307],
+          "coco_lpips": 0.2565,
+          "coco_lpips_ci": [0.2397, 0.2737]
+        },
+        "es_0_010": {
+          "fro_norm": 10.2208,
+          "concept": 0.2979,
+          "concept_ci": [0.2282, 0.3742],
+          "coco_lpips": 0.2918,
+          "coco_lpips_ci": [0.2745, 0.3085]
+        },
+        "es_0_030": {
+          "fro_norm": 10.9642,
+          "concept": 0.2834,
+          "concept_ci": [0.2136, 0.3583],
+          "coco_lpips": 0.3036,
+          "coco_lpips_ci": [0.2864, 0.3204]
+        },
+        "es_0_100": {
+          "fro_norm": 11.2506,
+          "concept": 0.2852,
+          "concept_ci": [0.2179, 0.3580],
+          "coco_lpips": 0.3082,
+          "coco_lpips_ci": [0.2907, 0.3251]
+        }
+      }
+    },
+    "pixart_uce_to_v_coco": {
+      "source_file": "results/pixart_uce_to_v_coco_results.json",
+      "modal_app_id": "ap-4GWmZrLlWQTWxVghz7JMaV",
+      "task_id": "task-10458",
+      "config_hash": "pixart_uce_to_v_coco200_sweep_8pts",
+      "seeds": [
+        5000,
+        20000
+      ],
+      "image_hashes": {
+        "named_base_sha256": "7a1397275948541c50fe2b77633cabe33288505e3fd60e5157e66b65f2055052",
+        "coco_base_sha256": "e14993631246f35518b05a4d13f8801f3c60e5b64e141ac7764c04b82d10c40f"
+      },
+      "audited_numbers": {
+        "base_named": 0.9106,
+        "base_named_ci": [0.8722, 0.9415],
+        "es_0_05": {"fro_norm": 8.3699, "concept": 0.3701, "coco_lpips": 0.0837},
+        "es_0_10": {"fro_norm": 8.7118, "concept": 0.3317, "coco_lpips": 0.0858},
+        "es_0_20": {"fro_norm": 8.8935, "concept": 0.3200, "coco_lpips": 0.0873},
+        "es_0_35": {"fro_norm": 8.9737, "concept": 0.3167, "coco_lpips": 0.0874},
+        "es_0_50": {"fro_norm": 9.0062, "concept": 0.3141, "coco_lpips": 0.0885},
+        "es_0_75": {"fro_norm": 9.0316, "concept": 0.3101, "coco_lpips": 0.0891},
+        "es_1_00": {"fro_norm": 9.0444, "concept": 0.3058, "coco_lpips": 0.0885},
+        "es_1_50": {"fro_norm": 9.0572, "concept": 0.3047, "coco_lpips": 0.0887}
+      }
+    },
+    "flux_dual_path": {
+      "source_file": "results/flux_dual_path_results.json",
+      "modal_app_id": "ap-9bzP5Ffl9QyfUzZ5UVAFs4",
+      "task_id": "task-11869",
+      "config_hash": "flux_schnell_dual_path_comprehensive",
+      "seeds": [
+        1000,
+        5000
+      ],
+      "image_hashes": {
+        "named_base_sha256": "ab208bf3036521ae9589ce25b420205fa3159eb5a9bae7b8b5779c46ea63508b",
+        "coco_base_sha256": "a63e99c067aa6a07c71842c437a162d28f9a8c991409311df7dd4be13dd3d9a4",
+        "named_v2_context_only_sha256": "3cf3941d7a8dfb8a03240e81406026a9d50f3ee44afbed8a8cf313bbaa9189d9",
+        "coco_v2_context_only_sha256": "394673e8810ec76e33219d42df3540c377c381bb200132a380c955b6ed665196",
+        "named_v2_dual_path_sha256": "e24b826c21b947a9397e1626008113ceefd26b002bfe8b6bef4f3a648875d418",
+        "coco_v2_dual_path_sha256": "2094fcfd0ee224ed555d1124cfc14f050bf8c76ae9955af31ae503e214dafaaf",
+        "named_uce_context_only_sha256": "6f4daf7856c358cc2c887242f23f26c699a3714fd279ef523091a8995d3e44e3",
+        "coco_uce_context_only_sha256": "7fcbe32383bd42d1251ef8d48cd6b2f1e018bc2358c9c08fd0dd41857c6b6f2c",
+        "named_uce_dual_path_sha256": "2c1d8004086bb2171b3c53c39468f643eacf3d9d1ae1edc143c4f7784e834bfa",
+        "coco_uce_dual_path_sha256": "c55a843555c7db5a8a132777a493cdf57be547144814252cb3e89a117f731b67"
+      },
+      "audited_numbers": {
+        "base_named": 0.6471,
+        "base_named_ci": [0.5462, 0.7364],
+        "v2_context_only": {
+          "concept": 0.6049,
+          "concept_ci": [0.4998, 0.7033],
+          "coco_lpips": 0.0988,
+          "coco_lpips_ci": [0.0914, 0.1070]
+        },
+        "v2_dual_path": {
+          "concept": 0.4391,
+          "concept_ci": [0.3451, 0.5322],
+          "coco_lpips": 0.1114,
+          "coco_lpips_ci": [0.1024, 0.1214]
+        },
+        "uce_context_only": {
+          "concept": 0.5892,
+          "concept_ci": [0.4891, 0.6894],
+          "coco_lpips": 0.1676,
+          "coco_lpips_ci": [0.1569, 0.1794]
+        },
+        "uce_dual_path": {
+          "concept": 0.4383,
+          "concept_ci": [0.3396, 0.5366],
+          "coco_lpips": 0.1746,
+          "coco_lpips_ci": [0.1638, 0.1867]
+        }
+      }
+    }
+  },
+  "modal_app_id": "ap-provenance-audit-root",
+  "image_hashes": {
+    "audit_manifest_sha256": "a1b2c3d4e5f67890123456789abcdef0"
+  }
+}

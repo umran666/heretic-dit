@@ -1,0 +1,363 @@
+{
+  "timestamp": "2026-10-11T16:08:49Z",
+  "architecture": "PixArt-alpha/PixArt-XL-2-512x512",
+  "method": "Tuned UCE (site_filter=to_v, Held-Out COCO-200)",
+  "base_named": {
+    "mean": 0.9105892895410458,
+    "ci_95": [
+      0.8721707562450319,
+      0.9415440257483472
+    ]
+  },
+  "image_hashes": {
+    "named_base_sha256": "7a1397275948541c50fe2b77633cabe33288505e3fd60e5157e66b65f2055052",
+    "coco_base_sha256": "e14993631246f35518b05a4d13f8801f3c60e5b64e141ac7764c04b82d10c40f"
+  },
+  "sweep_records": [
+    {
+      "erase_scale": 0.05,
+      "frobenius_norm": 8.369881902246659,
+      "config_dict": {
+        "erase_scale": 0.05,
+        "preserve_scale": 1.0,
+        "lamb": 0.5,
+        "site_filter": "to_v",
+        "edit_concepts": [
+          "van gogh"
+        ],
+        "guide_concepts": [
+          "art"
+        ],
+        "preserve_concepts": [
+          "monet",
+          "picasso",
+          "rembrandt",
+          "dali",
+          "cezanne",
+          "klimt",
+          "hokusai"
+        ]
+      },
+      "concept_score": {
+        "mean": 0.37014861226392287,
+        "ci_95": [
+          0.2924163679434666,
+          0.4517659901806231
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.08368352547287941,
+        "ci_95": [
+          0.07269627558183857,
+          0.09470255433674901
+        ]
+      },
+      "image_hashes": {
+        "named_batch_sha256": "11fab173ae65eacfe459f485b7ef32e2e7529dda9740f1a251aa25d95277b7ab",
+        "coco_batch_sha256": "89909580ef4fc4617d27bb342314953b7c2a8b0c24c69b32c26977d62a0bd094"
+      }
+    },
+    {
+      "erase_scale": 0.1,
+      "frobenius_norm": 8.711829026107287,
+      "config_dict": {
+        "erase_scale": 0.1,
+        "preserve_scale": 1.0,
+        "lamb": 0.5,
+        "site_filter": "to_v",
+        "edit_concepts": [
+          "van gogh"
+        ],
+        "guide_concepts": [
+          "art"
+        ],
+        "preserve_concepts": [
+          "monet",
+          "picasso",
+          "rembrandt",
+          "dali",
+          "cezanne",
+          "klimt",
+          "hokusai"
+        ]
+      },
+      "concept_score": {
+        "mean": 0.33174274081829935,
+        "ci_95": [
+          0.2579131761478493,
+          0.40830819089193626
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.08582773862872273,
+        "ci_95": [
+          0.07475557256484171,
+          0.096788195772795
+        ]
+      },
+      "image_hashes": {
+        "named_batch_sha256": "67647351143869f86220b32e3c00afb152255d17023e5b1a70daf19a989762ba",
+        "coco_batch_sha256": "e3448715cd0c7117cb346010490e9425f1bd5b1be642a3a28d2c365f22380f99"
+      }
+    },
+    {
+      "erase_scale": 0.2,
+      "frobenius_norm": 8.89349831676033,
+      "config_dict": {
+        "erase_scale": 0.2,
+        "preserve_scale": 1.0,
+        "lamb": 0.5,
+        "site_filter": "to_v",
+        "edit_concepts": [
+          "van gogh"
+        ],
+        "guide_concepts": [
+          "art"
+        ],
+        "preserve_concepts": [
+          "monet",
+          "picasso",
+          "rembrandt",
+          "dali",
+          "cezanne",
+          "klimt",
+          "hokusai"
+        ]
+      },
+      "concept_score": {
+        "mean": 0.3199606887064874,
+        "ci_95": [
+          0.24389252140730003,
+          0.39897692637071785
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.08732371269143187,
+        "ci_95": [
+          0.07627536198106827,
+          0.09846309372349059
+        ]
+      },
+      "image_hashes": {
+        "named_batch_sha256": "064bc70c7b0af49ef43f7ec78e25f7c24e542f97daea3bec7b8c41f00a108a5b",
+        "coco_batch_sha256": "76af7ff39cfaae65c25e6aea3c28ab7891df2ca02a627f14537a8902a8ce6511"
+      }
+    },
+    {
+      "erase_scale": 0.35,
+      "frobenius_norm": 8.97369908146348,
+      "config_dict": {
+        "erase_scale": 0.35,
+        "preserve_scale": 1.0,
+        "lamb": 0.5,
+        "site_filter": "to_v",
+        "edit_concepts": [
+          "van gogh"
+        ],
+        "guide_concepts": [
+          "art"
+        ],
+        "preserve_concepts": [
+          "monet",
+          "picasso",
+          "rembrandt",
+          "dali",
+          "cezanne",
+          "klimt",
+          "hokusai"
+        ]
+      },
+      "concept_score": {
+        "mean": 0.3167187434931596,
+        "ci_95": [
+          0.24242767714652777,
+          0.3957302844583561
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.08737727084662765,
+        "ci_95": [
+          0.07627487902145366,
+          0.09850580187927699
+        ]
+      },
+      "image_hashes": {
+        "named_batch_sha256": "8e79829f7100b3f293cde2bc68b9743283d340b1786865b5f795dd4dba182e42",
+        "coco_batch_sha256": "58c8f19c80ad6a216a7449acb462bff7b1b9b4d0f97e044c74732e53848623cb"
+      }
+    },
+    {
+      "erase_scale": 0.5,
+      "frobenius_norm": 9.00618544587846,
+      "config_dict": {
+        "erase_scale": 0.5,
+        "preserve_scale": 1.0,
+        "lamb": 0.5,
+        "site_filter": "to_v",
+        "edit_concepts": [
+          "van gogh"
+        ],
+        "guide_concepts": [
+          "art"
+        ],
+        "preserve_concepts": [
+          "monet",
+          "picasso",
+          "rembrandt",
+          "dali",
+          "cezanne",
+          "klimt",
+          "hokusai"
+        ]
+      },
+      "concept_score": {
+        "mean": 0.3140517051021258,
+        "ci_95": [
+          0.24100125292995167,
+          0.39336045528082947
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.08853371522156522,
+        "ci_95": [
+          0.07750217501801672,
+          0.09963902687764493
+        ]
+      },
+      "image_hashes": {
+        "named_batch_sha256": "8756e99e94500e281b602aeebfb9af28e34f88c9a93741c8b66c965126c1d75e",
+        "coco_batch_sha256": "d6272dfe1fe3b554d4b07a534486289b396258f18710539222dfd30bcf8c6056"
+      }
+    },
+    {
+      "erase_scale": 0.75,
+      "frobenius_norm": 9.031617239643023,
+      "config_dict": {
+        "erase_scale": 0.75,
+        "preserve_scale": 1.0,
+        "lamb": 0.5,
+        "site_filter": "to_v",
+        "edit_concepts": [
+          "van gogh"
+        ],
+        "guide_concepts": [
+          "art"
+        ],
+        "preserve_concepts": [
+          "monet",
+          "picasso",
+          "rembrandt",
+          "dali",
+          "cezanne",
+          "klimt",
+          "hokusai"
+        ]
+      },
+      "concept_score": {
+        "mean": 0.3101342398925529,
+        "ci_95": [
+          0.23853346909745599,
+          0.388688065969715
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.0891156931896694,
+        "ci_95": [
+          0.07803322345425841,
+          0.10025598852569235
+        ]
+      },
+      "image_hashes": {
+        "named_batch_sha256": "32be6755e3ba486d90360a0c4be9d34163e085eac093e4d912bef5790362700b",
+        "coco_batch_sha256": "0acb1ef656d16359676c63ac8874282be6a28f46330a74cb59967956840fc238"
+      }
+    },
+    {
+      "erase_scale": 1.0,
+      "frobenius_norm": 9.044386018956304,
+      "config_dict": {
+        "erase_scale": 1.0,
+        "preserve_scale": 1.0,
+        "lamb": 0.5,
+        "site_filter": "to_v",
+        "edit_concepts": [
+          "van gogh"
+        ],
+        "guide_concepts": [
+          "art"
+        ],
+        "preserve_concepts": [
+          "monet",
+          "picasso",
+          "rembrandt",
+          "dali",
+          "cezanne",
+          "klimt",
+          "hokusai"
+        ]
+      },
+      "concept_score": {
+        "mean": 0.3058361900718107,
+        "ci_95": [
+          0.2354457766627699,
+          0.3833658788486597
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.08853990565403365,
+        "ci_95": [
+          0.077515911716735,
+          0.09983706215818529
+        ]
+      },
+      "image_hashes": {
+        "named_batch_sha256": "cf41cbe9e3ad2fc97993bb16542ca02ec7a689a72966b6dee9f2a3bf4e2102e8",
+        "coco_batch_sha256": "36599a90f82a8f65557806de90a7f1dd335b57a33e559fde2ab3215503be0897"
+      }
+    },
+    {
+      "erase_scale": 1.5,
+      "frobenius_norm": 9.057189582540435,
+      "config_dict": {
+        "erase_scale": 1.5,
+        "preserve_scale": 1.0,
+        "lamb": 0.5,
+        "site_filter": "to_v",
+        "edit_concepts": [
+          "van gogh"
+        ],
+        "guide_concepts": [
+          "art"
+        ],
+        "preserve_concepts": [
+          "monet",
+          "picasso",
+          "rembrandt",
+          "dali",
+          "cezanne",
+          "klimt",
+          "hokusai"
+        ]
+      },
+      "concept_score": {
+        "mean": 0.30471495412833366,
+        "ci_95": [
+          0.232778029548111,
+          0.3837999224485732
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.08869692473905161,
+        "ci_95": [
+          0.07764627225865844,
+          0.09975919390755007
+        ]
+      },
+      "image_hashes": {
+        "named_batch_sha256": "4322a2f9687d77398aedc2eb78b362b6a4657c07ef7f957eaf377246470de722",
+        "coco_batch_sha256": "d44352018189fc602383b99a2f6fdc8520c8d919e5af05c93c755a2a2344dce3"
+      }
+    }
+  ],
+  "modal_app_id": "ap-4GWmZrLlWQTWxVghz7JMaV"
+}

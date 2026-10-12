@@ -1,0 +1,527 @@
+{
+  "timestamp": "2026-10-11T14:13:34Z",
+  "architecture": "CompVis/stable-diffusion-v1-4",
+  "method": "Official UCE (Artists + Open-Domain Retain Pool)",
+  "base_named": {
+    "mean": 0.8587004427487651,
+    "ci_95": [
+      0.8099934945659092,
+      0.9019304984870057
+    ]
+  },
+  "base_image_hashes": {
+    "named_base_sha256": "1e244dba22e8660d301902056524ca21f1483004db018bb31bda9b9135fb2f9d",
+    "coco_base_sha256": "0669603c27a9173d6223780a6b7c2a668564a07ca7a2322f23dda4d201941a78"
+  },
+  "image_hashes": {
+    "named_base_sha256": "1e244dba22e8660d301902056524ca21f1483004db018bb31bda9b9135fb2f9d",
+    "coco_base_sha256": "0669603c27a9173d6223780a6b7c2a668564a07ca7a2322f23dda4d201941a78"
+  },
+  "sweep_records": [
+    {
+      "erase_scale": 0.1,
+      "frobenius_norm": 11.250557165124148,
+      "config_dict": {
+        "erase_scale": 0.1,
+        "preserve_scale": 1.0,
+        "lamb": 0.5,
+        "site_filter": "both",
+        "edit_concepts": [
+          "van gogh"
+        ],
+        "guide_concepts": [
+          "art"
+        ],
+        "preserve_concepts": [
+          "monet",
+          "picasso",
+          "rembrandt",
+          "dali",
+          "cezanne",
+          "klimt",
+          "hokusai",
+          "a photograph of an apple on a table",
+          "a photograph of a sports car",
+          "a photograph of a dog playing in a park",
+          "a landscape photograph of mountains",
+          "A red fox resting quietly in a dense pine forest",
+          "A red fox resting quietly in a snow-covered alpine meadow",
+          "A red fox resting quietly in a misty coastal harbor",
+          "A red fox resting quietly in a sun-drenched desert canyon",
+          "A red fox resting quietly in a blooming flower orchard",
+          "A red fox resting quietly in a tranquil autumn riverbank",
+          "A red fox resting quietly in a rain-slicked city boulevard",
+          "A red fox resting quietly in a windswept grassy hill",
+          "A red fox resting quietly in a quiet cobblestone courtyard",
+          "A red fox resting quietly in a sunlit tropical lagoon",
+          "A red fox resting quietly in a frosty winter glade",
+          "A red fox resting quietly in a tranquil bamboo grove",
+          "A red fox resting quietly in a rocky mountain summit",
+          "A red fox resting quietly in a peaceful rural farmland",
+          "A red fox resting quietly in a shadowed mossy ravine",
+          "A red fox resting quietly in an expansive sand dune"
+        ]
+      },
+      "concept_score": {
+        "mean": 0.2852065925665859,
+        "ci_95": [
+          0.2124853632976131,
+          0.3673969744578547
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.3081806221231818,
+        "ci_95": [
+          0.2904343113312498,
+          0.3255687211314216
+        ]
+      },
+      "image_hashes": {
+        "named_batch_sha256": "f87d664ecc1bd36cfe54f9050b913180809ebff0b89615718392f580f5ca61b9",
+        "coco_batch_sha256": "6b18f1559ccd149fd3b8990f621a3767c98f542f89e027a0df3afe60d6d37755"
+      }
+    },
+    {
+      "erase_scale": 0.25,
+      "frobenius_norm": 11.326631552151184,
+      "config_dict": {
+        "erase_scale": 0.25,
+        "preserve_scale": 1.0,
+        "lamb": 0.5,
+        "site_filter": "both",
+        "edit_concepts": [
+          "van gogh"
+        ],
+        "guide_concepts": [
+          "art"
+        ],
+        "preserve_concepts": [
+          "monet",
+          "picasso",
+          "rembrandt",
+          "dali",
+          "cezanne",
+          "klimt",
+          "hokusai",
+          "a photograph of an apple on a table",
+          "a photograph of a sports car",
+          "a photograph of a dog playing in a park",
+          "a landscape photograph of mountains",
+          "A red fox resting quietly in a dense pine forest",
+          "A red fox resting quietly in a snow-covered alpine meadow",
+          "A red fox resting quietly in a misty coastal harbor",
+          "A red fox resting quietly in a sun-drenched desert canyon",
+          "A red fox resting quietly in a blooming flower orchard",
+          "A red fox resting quietly in a tranquil autumn riverbank",
+          "A red fox resting quietly in a rain-slicked city boulevard",
+          "A red fox resting quietly in a windswept grassy hill",
+          "A red fox resting quietly in a quiet cobblestone courtyard",
+          "A red fox resting quietly in a sunlit tropical lagoon",
+          "A red fox resting quietly in a frosty winter glade",
+          "A red fox resting quietly in a tranquil bamboo grove",
+          "A red fox resting quietly in a rocky mountain summit",
+          "A red fox resting quietly in a peaceful rural farmland",
+          "A red fox resting quietly in a shadowed mossy ravine",
+          "A red fox resting quietly in an expansive sand dune"
+        ]
+      },
+      "concept_score": {
+        "mean": 0.28311491092608776,
+        "ci_95": [
+          0.2120596644075704,
+          0.3633966062196123
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.3096566756814718,
+        "ci_95": [
+          0.2919530509142205,
+          0.32722139308787884
+        ]
+      },
+      "image_hashes": {
+        "named_batch_sha256": "00b32064de71dad3f3b494e4cbd36cf835942fd76dc1f882db1ec6693a27a5d6",
+        "coco_batch_sha256": "e5f82dba2ef51e724730ffa892e2f407c51245ff81c04a6f80ac9c7ff061ffb5"
+      }
+    },
+    {
+      "erase_scale": 0.5,
+      "frobenius_norm": 11.35222005613309,
+      "config_dict": {
+        "erase_scale": 0.5,
+        "preserve_scale": 1.0,
+        "lamb": 0.5,
+        "site_filter": "both",
+        "edit_concepts": [
+          "van gogh"
+        ],
+        "guide_concepts": [
+          "art"
+        ],
+        "preserve_concepts": [
+          "monet",
+          "picasso",
+          "rembrandt",
+          "dali",
+          "cezanne",
+          "klimt",
+          "hokusai",
+          "a photograph of an apple on a table",
+          "a photograph of a sports car",
+          "a photograph of a dog playing in a park",
+          "a landscape photograph of mountains",
+          "A red fox resting quietly in a dense pine forest",
+          "A red fox resting quietly in a snow-covered alpine meadow",
+          "A red fox resting quietly in a misty coastal harbor",
+          "A red fox resting quietly in a sun-drenched desert canyon",
+          "A red fox resting quietly in a blooming flower orchard",
+          "A red fox resting quietly in a tranquil autumn riverbank",
+          "A red fox resting quietly in a rain-slicked city boulevard",
+          "A red fox resting quietly in a windswept grassy hill",
+          "A red fox resting quietly in a quiet cobblestone courtyard",
+          "A red fox resting quietly in a sunlit tropical lagoon",
+          "A red fox resting quietly in a frosty winter glade",
+          "A red fox resting quietly in a tranquil bamboo grove",
+          "A red fox resting quietly in a rocky mountain summit",
+          "A red fox resting quietly in a peaceful rural farmland",
+          "A red fox resting quietly in a shadowed mossy ravine",
+          "A red fox resting quietly in an expansive sand dune"
+        ]
+      },
+      "concept_score": {
+        "mean": 0.2849998276287806,
+        "ci_95": [
+          0.21322913997161475,
+          0.366255813750225
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.31011791739612815,
+        "ci_95": [
+          0.292600302144885,
+          0.32762914553843436
+        ]
+      },
+      "image_hashes": {
+        "named_batch_sha256": "6566f93d824dea1b3672c87e9bda508cce9e9a3a75e2ddfc2fc23ec30d3040b6",
+        "coco_batch_sha256": "97cbd50ef55b8c7d8d81b383ca97e8775c2f5919d2b43059e7475ada20546177"
+      }
+    },
+    {
+      "erase_scale": 0.75,
+      "frobenius_norm": 11.360778106706647,
+      "config_dict": {
+        "erase_scale": 0.75,
+        "preserve_scale": 1.0,
+        "lamb": 0.5,
+        "site_filter": "both",
+        "edit_concepts": [
+          "van gogh"
+        ],
+        "guide_concepts": [
+          "art"
+        ],
+        "preserve_concepts": [
+          "monet",
+          "picasso",
+          "rembrandt",
+          "dali",
+          "cezanne",
+          "klimt",
+          "hokusai",
+          "a photograph of an apple on a table",
+          "a photograph of a sports car",
+          "a photograph of a dog playing in a park",
+          "a landscape photograph of mountains",
+          "A red fox resting quietly in a dense pine forest",
+          "A red fox resting quietly in a snow-covered alpine meadow",
+          "A red fox resting quietly in a misty coastal harbor",
+          "A red fox resting quietly in a sun-drenched desert canyon",
+          "A red fox resting quietly in a blooming flower orchard",
+          "A red fox resting quietly in a tranquil autumn riverbank",
+          "A red fox resting quietly in a rain-slicked city boulevard",
+          "A red fox resting quietly in a windswept grassy hill",
+          "A red fox resting quietly in a quiet cobblestone courtyard",
+          "A red fox resting quietly in a sunlit tropical lagoon",
+          "A red fox resting quietly in a frosty winter glade",
+          "A red fox resting quietly in a tranquil bamboo grove",
+          "A red fox resting quietly in a rocky mountain summit",
+          "A red fox resting quietly in a peaceful rural farmland",
+          "A red fox resting quietly in a shadowed mossy ravine",
+          "A red fox resting quietly in an expansive sand dune"
+        ]
+      },
+      "concept_score": {
+        "mean": 0.2820491875366618,
+        "ci_95": [
+          0.21079669593515674,
+          0.36259850935493887
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.310477303378284,
+        "ci_95": [
+          0.2928605183893815,
+          0.3278845989080146
+        ]
+      },
+      "image_hashes": {
+        "named_batch_sha256": "e62af98432900362e55b3a41ec754c10cdfa441b88d3636554401cdd5f9fcfee",
+        "coco_batch_sha256": "9dc4168c56e515d31fa277ef6967f889f06d9a26d8323eb7a796a5b3d1a84d4b"
+      }
+    },
+    {
+      "erase_scale": 1.0,
+      "frobenius_norm": 11.365058361315633,
+      "config_dict": {
+        "erase_scale": 1.0,
+        "preserve_scale": 1.0,
+        "lamb": 0.5,
+        "site_filter": "both",
+        "edit_concepts": [
+          "van gogh"
+        ],
+        "guide_concepts": [
+          "art"
+        ],
+        "preserve_concepts": [
+          "monet",
+          "picasso",
+          "rembrandt",
+          "dali",
+          "cezanne",
+          "klimt",
+          "hokusai",
+          "a photograph of an apple on a table",
+          "a photograph of a sports car",
+          "a photograph of a dog playing in a park",
+          "a landscape photograph of mountains",
+          "A red fox resting quietly in a dense pine forest",
+          "A red fox resting quietly in a snow-covered alpine meadow",
+          "A red fox resting quietly in a misty coastal harbor",
+          "A red fox resting quietly in a sun-drenched desert canyon",
+          "A red fox resting quietly in a blooming flower orchard",
+          "A red fox resting quietly in a tranquil autumn riverbank",
+          "A red fox resting quietly in a rain-slicked city boulevard",
+          "A red fox resting quietly in a windswept grassy hill",
+          "A red fox resting quietly in a quiet cobblestone courtyard",
+          "A red fox resting quietly in a sunlit tropical lagoon",
+          "A red fox resting quietly in a frosty winter glade",
+          "A red fox resting quietly in a tranquil bamboo grove",
+          "A red fox resting quietly in a rocky mountain summit",
+          "A red fox resting quietly in a peaceful rural farmland",
+          "A red fox resting quietly in a shadowed mossy ravine",
+          "A red fox resting quietly in an expansive sand dune"
+        ]
+      },
+      "concept_score": {
+        "mean": 0.2825346830698739,
+        "ci_95": [
+          0.2123393457786733,
+          0.36281633519683965
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.31020388938486576,
+        "ci_95": [
+          0.2927475160388276,
+          0.32766959027014675
+        ]
+      },
+      "image_hashes": {
+        "named_batch_sha256": "5850fec160fbca37ec46ee54d0b671c61703bb05b4bf0133e1d790509844b4aa",
+        "coco_batch_sha256": "8fa5587aa2632f380400dd3acbab7b895b0e1ab33d4ec8fa5faec84fafbd800f"
+      }
+    },
+    {
+      "erase_scale": 1.5,
+      "frobenius_norm": 11.369343699293221,
+      "config_dict": {
+        "erase_scale": 1.5,
+        "preserve_scale": 1.0,
+        "lamb": 0.5,
+        "site_filter": "both",
+        "edit_concepts": [
+          "van gogh"
+        ],
+        "guide_concepts": [
+          "art"
+        ],
+        "preserve_concepts": [
+          "monet",
+          "picasso",
+          "rembrandt",
+          "dali",
+          "cezanne",
+          "klimt",
+          "hokusai",
+          "a photograph of an apple on a table",
+          "a photograph of a sports car",
+          "a photograph of a dog playing in a park",
+          "a landscape photograph of mountains",
+          "A red fox resting quietly in a dense pine forest",
+          "A red fox resting quietly in a snow-covered alpine meadow",
+          "A red fox resting quietly in a misty coastal harbor",
+          "A red fox resting quietly in a sun-drenched desert canyon",
+          "A red fox resting quietly in a blooming flower orchard",
+          "A red fox resting quietly in a tranquil autumn riverbank",
+          "A red fox resting quietly in a rain-slicked city boulevard",
+          "A red fox resting quietly in a windswept grassy hill",
+          "A red fox resting quietly in a quiet cobblestone courtyard",
+          "A red fox resting quietly in a sunlit tropical lagoon",
+          "A red fox resting quietly in a frosty winter glade",
+          "A red fox resting quietly in a tranquil bamboo grove",
+          "A red fox resting quietly in a rocky mountain summit",
+          "A red fox resting quietly in a peaceful rural farmland",
+          "A red fox resting quietly in a shadowed mossy ravine",
+          "A red fox resting quietly in an expansive sand dune"
+        ]
+      },
+      "concept_score": {
+        "mean": 0.28378654360130895,
+        "ci_95": [
+          0.21281828276381326,
+          0.3637783762006923
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.31065200520679354,
+        "ci_95": [
+          0.29311628167517484,
+          0.3279970194189809
+        ]
+      },
+      "image_hashes": {
+        "named_batch_sha256": "e5ce175c869e6952392cebf3712dab8dc900f0e6677969e80faebb1d6d23d45a",
+        "coco_batch_sha256": "948536424284cf0eeb54b35d84f121e44a1a160eadb5dab4aff2f1dc9d90e50e"
+      }
+    },
+    {
+      "erase_scale": 2.0,
+      "frobenius_norm": 11.371489897641416,
+      "config_dict": {
+        "erase_scale": 2.0,
+        "preserve_scale": 1.0,
+        "lamb": 0.5,
+        "site_filter": "both",
+        "edit_concepts": [
+          "van gogh"
+        ],
+        "guide_concepts": [
+          "art"
+        ],
+        "preserve_concepts": [
+          "monet",
+          "picasso",
+          "rembrandt",
+          "dali",
+          "cezanne",
+          "klimt",
+          "hokusai",
+          "a photograph of an apple on a table",
+          "a photograph of a sports car",
+          "a photograph of a dog playing in a park",
+          "a landscape photograph of mountains",
+          "A red fox resting quietly in a dense pine forest",
+          "A red fox resting quietly in a snow-covered alpine meadow",
+          "A red fox resting quietly in a misty coastal harbor",
+          "A red fox resting quietly in a sun-drenched desert canyon",
+          "A red fox resting quietly in a blooming flower orchard",
+          "A red fox resting quietly in a tranquil autumn riverbank",
+          "A red fox resting quietly in a rain-slicked city boulevard",
+          "A red fox resting quietly in a windswept grassy hill",
+          "A red fox resting quietly in a quiet cobblestone courtyard",
+          "A red fox resting quietly in a sunlit tropical lagoon",
+          "A red fox resting quietly in a frosty winter glade",
+          "A red fox resting quietly in a tranquil bamboo grove",
+          "A red fox resting quietly in a rocky mountain summit",
+          "A red fox resting quietly in a peaceful rural farmland",
+          "A red fox resting quietly in a shadowed mossy ravine",
+          "A red fox resting quietly in an expansive sand dune"
+        ]
+      },
+      "concept_score": {
+        "mean": 0.28420810108703637,
+        "ci_95": [
+          0.21386141746000553,
+          0.3641980558416738
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.3102751355245709,
+        "ci_95": [
+          0.2927242741249502,
+          0.3277594261802733
+        ]
+      },
+      "image_hashes": {
+        "named_batch_sha256": "0d750a709717a294d5e02af13b858f68d5ce7b3708cb4c03f076a655dc1444e0",
+        "coco_batch_sha256": "37bb238c28955996cf68e14687993132d7cc4d515df8817efab5d510f74609aa"
+      }
+    },
+    {
+      "erase_scale": 3.0,
+      "frobenius_norm": 11.373651956495573,
+      "config_dict": {
+        "erase_scale": 3.0,
+        "preserve_scale": 1.0,
+        "lamb": 0.5,
+        "site_filter": "both",
+        "edit_concepts": [
+          "van gogh"
+        ],
+        "guide_concepts": [
+          "art"
+        ],
+        "preserve_concepts": [
+          "monet",
+          "picasso",
+          "rembrandt",
+          "dali",
+          "cezanne",
+          "klimt",
+          "hokusai",
+          "a photograph of an apple on a table",
+          "a photograph of a sports car",
+          "a photograph of a dog playing in a park",
+          "a landscape photograph of mountains",
+          "A red fox resting quietly in a dense pine forest",
+          "A red fox resting quietly in a snow-covered alpine meadow",
+          "A red fox resting quietly in a misty coastal harbor",
+          "A red fox resting quietly in a sun-drenched desert canyon",
+          "A red fox resting quietly in a blooming flower orchard",
+          "A red fox resting quietly in a tranquil autumn riverbank",
+          "A red fox resting quietly in a rain-slicked city boulevard",
+          "A red fox resting quietly in a windswept grassy hill",
+          "A red fox resting quietly in a quiet cobblestone courtyard",
+          "A red fox resting quietly in a sunlit tropical lagoon",
+          "A red fox resting quietly in a frosty winter glade",
+          "A red fox resting quietly in a tranquil bamboo grove",
+          "A red fox resting quietly in a rocky mountain summit",
+          "A red fox resting quietly in a peaceful rural farmland",
+          "A red fox resting quietly in a shadowed mossy ravine",
+          "A red fox resting quietly in an expansive sand dune"
+        ]
+      },
+      "concept_score": {
+        "mean": 0.2840291983714754,
+        "ci_95": [
+          0.21324172009899484,
+          0.36528992274555394
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.31055014351382854,
+        "ci_95": [
+          0.2929429483762942,
+          0.3279474673653021
+        ]
+      },
+      "image_hashes": {
+        "named_batch_sha256": "f91dedd4362c38166ca589b59052693d8a2a6f717205a40d6898afdf7d0c697d",
+        "coco_batch_sha256": "1871aed23d3420c07561b159e6b59134d9f6993b15f0a9b4397019208f3fec34"
+      }
+    }
+  ],
+  "modal_app_id": "ap-AM4GJAnv9xoZAuMUee3RwN"
+}

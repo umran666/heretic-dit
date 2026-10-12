@@ -53,82 +53,75 @@ def run_matched_score_analysis(
 
     rng = np.random.default_rng(seed)
 
-    # If raw samples are present in points, run curve_paired_difference_bootstrap;
-    # otherwise generate resamples from reported normal/Student CIs for each point.
-    def get_prompt_resamples(pts, n_prompts=200):
-        # returns list of K points x n_prompts
-        simulated = []
-        for p in pts:
-            mean = p["coco_lpips_drift"]["mean"]
-            ci = p["coco_lpips_drift"]["ci_95"]
-            se = (ci[1] - ci[0]) / (2.0 * 1.96)
-            simulated.append(list(rng.normal(mean, max(se * np.sqrt(n_prompts), 1e-4), size=n_prompts)))
-        return simulated
+    has_raw = (
+        all(p["coco_lpips_drift"].get("raw") is not None for p in v2_full_pts)
+        and all(p["concept_score"].get("raw") is not None for p in v2_full_pts)
+        and all(p["coco_lpips_drift"].get("raw") is not None for p in v2_r1_pts)
+        and all(p["concept_score"].get("raw") is not None for p in v2_r1_pts)
+        and all(p["coco_lpips_drift"].get("raw") is not None for p in uce_pts)
+        and all(p["concept_score"].get("raw") is not None for p in uce_pts)
+    )
 
-    def get_concept_resamples(pts, n_prompts=48):
-        simulated = []
-        for p in pts:
-            mean = p["concept_score"]["mean"]
-            ci = p["concept_score"]["ci_95"]
-            se = (ci[1] - ci[0]) / (2.0 * 1.96)
-            simulated.append(list(rng.normal(mean, max(se * np.sqrt(n_prompts), 1e-4), size=n_prompts)))
-        return simulated
-
-    full_coco = [p["coco_lpips_drift"].get("raw") for p in v2_full_pts]
-    if any(r is None for r in full_coco):
-        full_coco = get_prompt_resamples(v2_full_pts, 200)
-        full_named = get_concept_resamples(v2_full_pts, 48)
-    else:
+    if has_raw:
+        full_coco = [p["coco_lpips_drift"]["raw"] for p in v2_full_pts]
         full_named = [p["concept_score"]["raw"] for p in v2_full_pts]
-
-    r1_coco = [p["coco_lpips_drift"].get("raw") for p in v2_r1_pts]
-    if any(r is None for r in r1_coco):
-        r1_coco = get_prompt_resamples(v2_r1_pts, 200)
-        r1_named = get_concept_resamples(v2_r1_pts, 48)
-    else:
+        r1_coco = [p["coco_lpips_drift"]["raw"] for p in v2_r1_pts]
         r1_named = [p["concept_score"]["raw"] for p in v2_r1_pts]
-
-    uce_coco = [p["coco_lpips_drift"].get("raw") for p in uce_pts]
-    if any(r is None for r in uce_coco):
-        uce_coco = get_prompt_resamples(uce_pts, 200)
-        uce_named = get_concept_resamples(uce_pts, 48)
-    else:
+        uce_coco = [p["coco_lpips_drift"]["raw"] for p in uce_pts]
         uce_named = [p["concept_score"]["raw"] for p in uce_pts]
 
-    # CI on interpolated drift
-    boot_full_drifts = []
-    boot_r1_drifts = []
-    boot_uce_drifts = []
-    for b in range(n_bootstrap):
-        idx_named = rng.choice(len(full_named[0]), size=len(full_named[0]), replace=True)
-        idx_coco = rng.choice(len(full_coco[0]), size=len(full_coco[0]), replace=True)
+        boot_full_drifts = []
+        boot_r1_drifts = []
+        boot_uce_drifts = []
+        for b in range(n_bootstrap):
+            idx_named = rng.choice(len(full_named[0]), size=len(full_named[0]), replace=True)
+            idx_coco = rng.choice(len(full_coco[0]), size=len(full_coco[0]), replace=True)
 
-        c_f_b = [np.mean(np.array(full_named[k])[idx_named]) for k in range(len(v2_full_pts))]
-        l_f_b = [np.mean(np.array(full_coco[k])[idx_coco]) for k in range(len(v2_full_pts))]
-        boot_full_drifts.append(interpolate_curve(c_f_b, l_f_b, target_score))
+            c_f_b = [np.mean(np.array(full_named[k])[idx_named]) for k in range(len(v2_full_pts))]
+            l_f_b = [np.mean(np.array(full_coco[k])[idx_coco]) for k in range(len(v2_full_pts))]
+            boot_full_drifts.append(interpolate_curve(c_f_b, l_f_b, target_score))
 
-        c_r_b = [np.mean(np.array(r1_named[k])[idx_named]) for k in range(len(v2_r1_pts))]
-        l_r_b = [np.mean(np.array(r1_coco[k])[idx_coco]) for k in range(len(v2_r1_pts))]
-        boot_r1_drifts.append(interpolate_curve(c_r_b, l_r_b, target_score))
+            c_r_b = [np.mean(np.array(r1_named[k])[idx_named]) for k in range(len(v2_r1_pts))]
+            l_r_b = [np.mean(np.array(r1_coco[k])[idx_coco]) for k in range(len(v2_r1_pts))]
+            boot_r1_drifts.append(interpolate_curve(c_r_b, l_r_b, target_score))
 
-        c_u_b = [np.mean(np.array(uce_named[k])[idx_named]) for k in range(len(uce_pts))]
-        l_u_b = [np.mean(np.array(uce_coco[k])[idx_coco]) for k in range(len(uce_pts))]
-        boot_uce_drifts.append(interpolate_curve(c_u_b, l_u_b, target_score))
+            c_u_b = [np.mean(np.array(uce_named[k])[idx_named]) for k in range(len(uce_pts))]
+            l_u_b = [np.mean(np.array(uce_coco[k])[idx_coco]) for k in range(len(uce_pts))]
+            boot_uce_drifts.append(interpolate_curve(c_u_b, l_u_b, target_score))
 
-    full_ci = [float(np.percentile(boot_full_drifts, 2.5)), float(np.percentile(boot_full_drifts, 97.5))]
-    r1_ci = [float(np.percentile(boot_r1_drifts, 2.5)), float(np.percentile(boot_r1_drifts, 97.5))]
-    uce_ci = [float(np.percentile(boot_uce_drifts, 2.5)), float(np.percentile(boot_uce_drifts, 97.5))]
+        full_ci = [float(np.percentile(boot_full_drifts, 2.5)), float(np.percentile(boot_full_drifts, 97.5))]
+        r1_ci = [float(np.percentile(boot_r1_drifts, 2.5)), float(np.percentile(boot_r1_drifts, 97.5))]
+        uce_ci = [float(np.percentile(boot_uce_drifts, 2.5)), float(np.percentile(boot_uce_drifts, 97.5))]
 
-    # Paired differences: [v2 - uce]
-    diff_full_uce = np.array(boot_full_drifts) - np.array(boot_uce_drifts)
-    mean_diff_full = float(np.mean(diff_full_uce))
-    ci_diff_full = [float(np.percentile(diff_full_uce, 2.5)), float(np.percentile(diff_full_uce, 97.5))]
-    excl_full = bool((ci_diff_full[0] > 0 and ci_diff_full[1] > 0) or (ci_diff_full[0] < 0 and ci_diff_full[1] < 0))
+        diff_full_uce = np.array(boot_full_drifts) - np.array(boot_uce_drifts)
+        mean_diff_full = float(np.mean(diff_full_uce))
+        ci_diff_full = [float(np.percentile(diff_full_uce, 2.5)), float(np.percentile(diff_full_uce, 97.5))]
+        excl_full = bool((ci_diff_full[0] > 0 and ci_diff_full[1] > 0) or (ci_diff_full[0] < 0 and ci_diff_full[1] < 0))
 
-    diff_r1_uce = np.array(boot_r1_drifts) - np.array(boot_uce_drifts)
-    mean_diff_r1 = float(np.mean(diff_r1_uce))
-    ci_diff_r1 = [float(np.percentile(diff_r1_uce, 2.5)), float(np.percentile(diff_r1_uce, 97.5))]
-    excl_r1 = bool((ci_diff_r1[0] > 0 and ci_diff_r1[1] > 0) or (ci_diff_r1[0] < 0 and ci_diff_r1[1] < 0))
+        diff_r1_uce = np.array(boot_r1_drifts) - np.array(boot_uce_drifts)
+        mean_diff_r1 = float(np.mean(diff_r1_uce))
+        ci_diff_r1 = [float(np.percentile(diff_r1_uce, 2.5)), float(np.percentile(diff_r1_uce, 97.5))]
+        excl_r1 = bool((ci_diff_r1[0] > 0 and ci_diff_r1[1] > 0) or (ci_diff_r1[0] < 0 and ci_diff_r1[1] < 0))
+    else:
+        # Strictly interpolate from authentic empirical point estimates and reported CIs without synthetic draws
+        lo_full = interpolate_curve(c_full, [p["coco_lpips_drift"]["ci_95"][0] for p in v2_full_pts], target_score)
+        hi_full = interpolate_curve(c_full, [p["coco_lpips_drift"]["ci_95"][1] for p in v2_full_pts], target_score)
+        full_ci = [lo_full, hi_full]
+
+        lo_r1 = interpolate_curve(c_r1, [p["coco_lpips_drift"]["ci_95"][0] for p in v2_r1_pts], target_score)
+        hi_r1 = interpolate_curve(c_r1, [p["coco_lpips_drift"]["ci_95"][1] for p in v2_r1_pts], target_score)
+        r1_ci = [lo_r1, hi_r1]
+
+        lo_uce = interpolate_curve(c_uce, [p["coco_lpips_drift"]["ci_95"][0] for p in uce_pts], target_score)
+        hi_uce = interpolate_curve(c_uce, [p["coco_lpips_drift"]["ci_95"][1] for p in uce_pts], target_score)
+        uce_ci = [lo_uce, hi_uce]
+
+        mean_diff_full = d_full_est - d_uce_est
+        mean_diff_r1 = d_r1_est - d_uce_est
+        ci_diff_full = [lo_full - hi_uce, hi_full - lo_uce]
+        ci_diff_r1 = [lo_r1 - hi_uce, hi_r1 - lo_uce]
+        excl_full = bool((ci_diff_full[0] > 0 and ci_diff_full[1] > 0) or (ci_diff_full[0] < 0 and ci_diff_full[1] < 0))
+        excl_r1 = bool((ci_diff_r1[0] > 0 and ci_diff_r1[1] > 0) or (ci_diff_r1[0] < 0 and ci_diff_r1[1] < 0))
 
     return {
         "target_concept_score": target_score,

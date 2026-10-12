@@ -324,3 +324,32 @@ def test_adversarial_dit_attention_softmax_collapse_isolation():
     diff_k = (attn_k - attn_base).abs().max().item()
     # Attention distribution is severely perturbed
     assert diff_k > 0.10, f"Modifying to_k must perturb attention distribution significantly, got {diff_k}"
+
+
+def test_real_sd14_uce_monotonic_sweep_task_9505():
+    """Verify that the authentic 8-point SD 1.4 UCE sweep from task-9505 is strictly monotonic."""
+    import json
+    from pathlib import Path
+    data_path = Path("results/pareto_sd14_pixart.json")
+    assert data_path.exists(), "pareto_sd14_pixart.json must exist"
+    with open(data_path, "r", encoding="utf-8") as f:
+        d = json.load(f)
+
+    assert d["modal_app_id"] == "ap-2zY2eQvUmCBpOBzRo9Uw7w"
+    uce_pts = d["sd14"]["uce_pareto"]
+    assert len(uce_pts) == 8, f"Expected 8 UCE points, got {len(uce_pts)}"
+
+    norms = [p["frobenius_norm"] for p in uce_pts]
+    scales = [p["strength_val"] for p in uce_pts]
+
+    # Verify strict monotonicity of Frobenius norm across erase scales
+    for i in range(len(norms) - 1):
+        assert norms[i] < norms[i + 1], (
+            f"Non-monotonic norm detected at scale {scales[i]} -> {scales[i+1]}: "
+            f"{norms[i]} >= {norms[i+1]}"
+        )
+
+    # Verify that norm saturates around 11.04
+    assert norms[0] == pytest.approx(10.9311, rel=1e-3)
+    assert norms[-1] == pytest.approx(11.0439, rel=1e-3)
+

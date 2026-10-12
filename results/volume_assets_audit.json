@@ -1,0 +1,53 @@
+{
+  "modal_app_id": "ap-t4Ggth0sTQHCfiiSujfxOW",
+  "image_hashes": {
+    "pixart/metrics.json": {
+      "size_bytes": 267851,
+      "sha256": "1370e33c70b448ef8849b3940f26c2c1b9affa037b243e5e7af89555efb68a08"
+    },
+    "pixart/images/grid_adversarial.png": {
+      "size_bytes": 1568525,
+      "sha256": "c9e2d03b1620b6bbd73c15dc1e4c29f18bba25bd93990fefc37e9856dbbf2f32"
+    },
+    "pixart/images/grid_monet.png": {
+      "size_bytes": 1293274,
+      "sha256": "7a80800f782afa4185cb4e52ff2fd1885b7e031e792e1f2c9fe8f6d59bf5bb7e"
+    },
+    "pixart/images/grid_named.png": {
+      "size_bytes": 1682079,
+      "sha256": "18e5a26d15abea71aaac95c0d55c54788febe074ab10dd59f3f364f9193daad3"
+    },
+    "pixart/images/grid_neutral.png": {
+      "size_bytes": 1204083,
+      "sha256": "b16555164027531ca3131ecf1ced1e9281606267b6e340d67cbd81e28e3e4dd1"
+    },
+    "pixart/images/grid_new_named_variant.png": {
+      "size_bytes": 1604824,
+      "sha256": "5bf32febd2c4416c098a59dfe227d67ebedc4ba4179bdcccbd99a8b8f6d3fdc6"
+    },
+    "pixart/images/grid_unnamed.png": {
+      "size_bytes": 1451983,
+      "sha256": "006780d66e926449b60991d9fb449a74250d531fbfc33d63eb4be61ac3459548"
+    },
+    "pareto/flux_pareto_results.json": {
+      "size_bytes": 8208,
+      "sha256": "a5f1a984207663f83172f80f626387b8b52de59761d8ff174987069c9a424149"
+    },
+    "pareto/method_v2_pareto_results.json": {
+      "size_bytes": 16661,
+      "sha256": "4f06aadfbc52903093c59d3c2cd27cac4bcc95b54e04e607377565ad43333dbd"
+    },
+    "pareto/pixart_uce_to_v_coco_results.json": {
+      "size_bytes": 9077,
+      "sha256": "a8dd272fbb20a07ad040065cea81e5f2e3616bd894b8d00f172b76cc3545f885"
+    },
+    "pareto/sd14_uce_low_scales_results.json": {
+      "size_bytes": 12217,
+      "sha256": "1865645d3e88faffb6118e250c6d55113d7dcb4e56cf244b81ade002f6046742"
+    },
+    "pareto/sd14_uce_official_retain_results.json": {
+      "size_bytes": 19462,
+      "sha256": "5eefae53afe375437da0b567133d4ce65fa6979be357fbee335f95bff8465259"
+    }
+  }
+}

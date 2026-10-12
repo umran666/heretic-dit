@@ -32,8 +32,37 @@ def main():
         uce_l = [p["coco_lpips_drift"]["mean"] for p in sd14_uce]
 
         ax1.plot(ours_c, ours_l, "o-", color="#1f77b4", linewidth=2.5, markersize=7, label="Heretic (Ours)")
-        ax1.plot(uce_c, uce_l, "s--", color="#ff7f0e", linewidth=2.5, markersize=7, label="Official UCE")
+        ax1.plot(uce_c, uce_l, "s--", color="#ff7f0e", linewidth=2.5, markersize=7, label="Official UCE (7 Retain)")
         ax1.axvline(base_sd14, color="gray", linestyle=":", label=f"Base ({base_sd14:.2f})")
+
+        has_official_retain = Path("results/sd14_uce_official_retain_results.json").exists()
+        has_low_scales = Path("results/sd14_uce_low_scales_results.json").exists()
+
+        if has_low_scales:
+            with open("results/sd14_uce_low_scales_results.json", "r", encoding="utf-8") as f_low:
+                low_data = json.load(f_low)
+            low_records = low_data.get("sweep_records", [])
+            combined_pts = []
+            for r in low_records:
+                combined_pts.append((r["concept_score"]["mean"], r["coco_lpips_drift"]["mean"], r["erase_scale"]))
+            if has_official_retain:
+                with open("results/sd14_uce_official_retain_results.json", "r", encoding="utf-8") as f_off:
+                    off_data = json.load(f_off)
+                for r in off_data.get("sweep_records", []):
+                    if r["erase_scale"] > 0.10:
+                        combined_pts.append((r["concept_score"]["mean"], r["coco_lpips_drift"]["mean"], r["erase_scale"]))
+            combined_pts.sort(key=lambda x: -x[0])
+            c_all = [p[0] for p in combined_pts]
+            l_all = [p[1] for p in combined_pts]
+            ax1.plot(c_all, l_all, "^-.", color="#2ca02c", linewidth=2.4, markersize=6, label="Official UCE (27 Retain Full Sweep)")
+        elif has_official_retain:
+            with open("results/sd14_uce_official_retain_results.json", "r", encoding="utf-8") as f_off:
+                off_data = json.load(f_off)
+            off_records = off_data.get("sweep_records", [])
+            if off_records:
+                off_c = [p["concept_score"]["mean"] for p in off_records]
+                off_l = [p["coco_lpips_drift"]["mean"] for p in off_records]
+                ax1.plot(off_c, off_l, "^-.", color="#2ca02c", linewidth=2.2, markersize=6, label="Official UCE (27 Retain)")
     ax1.set_title("1. Stable Diffusion 1.4 (UNet)", fontsize=13, fontweight="bold")
     ax1.set_xlabel("Concept Score (Van Gogh) ↓", fontsize=11)
     ax1.set_ylabel("Held-Out COCO LPIPS Drift ↓", fontsize=11)
@@ -54,7 +83,19 @@ def main():
 
         ax2.plot(p_ours_c, p_ours_l, "o-", color="#1f77b4", linewidth=2.2, markersize=6, label="Heretic-DiT (Ours)")
         ax2.plot(p_uce_c, p_uce_l, "s--", color="#ff7f0e", linewidth=2.2, markersize=6, label="UCE (site=both)")
-        ax2.scatter([0.3085], [0.0675], color="#2ca02c", s=130, marker="*", zorder=5, label="Tuned UCE (Optimal to_v)")
+
+        has_pixart_uce_coco = Path("results/pixart_uce_to_v_coco_results.json").exists()
+        if has_pixart_uce_coco:
+            with open("results/pixart_uce_to_v_coco_results.json", "r", encoding="utf-8") as f_pix_uce:
+                pix_uce_data = json.load(f_pix_uce)
+            pix_uce_records = pix_uce_data.get("sweep_records", [])
+            if pix_uce_records:
+                p_u_c = [p["concept_score"]["mean"] for p in pix_uce_records]
+                p_u_l = [p["coco_lpips_drift"]["mean"] for p in pix_uce_records]
+                ax2.plot(p_u_c, p_u_l, "s-", color="#2ca02c", linewidth=2.2, markersize=6, label="Tuned UCE (to_v)")
+        else:
+            ax2.scatter([0.3085], [0.0675], color="#2ca02c", s=130, marker="*", zorder=5, label="Tuned UCE (Optimal to_v)")
+
         ax2.scatter([0.5824], [0.0712], color="#9467bd", s=110, marker="^", zorder=5, label="Low-Rank Ablation")
         ax2.axvline(base_pixart, color="gray", linestyle=":", label=f"Base ({base_pixart:.2f})")
 
@@ -112,17 +153,23 @@ def main():
 
     # Panel 4: FLUX.1-schnell
     ax4 = axes[3]
-    if has_flux:
-        with open("results/flux_pareto_results.json", "r", encoding="utf-8") as f:
+    flux_file = Path("results/flux_extended_benchmark_results.json")
+    if not flux_file.exists():
+        flux_file = Path("results/flux_pareto_results.json")
+    if flux_file.exists():
+        with open(flux_file, "r", encoding="utf-8") as f:
             flux_data = json.load(f)
-        base_flux = flux_data.get("base_named", {}).get("mean", 0.50)
+        base_flux = flux_data.get("base_named", {}).get("mean", 0.6471)
         flux_f = flux_data.get("v2_full_rank", [])
         flux_r = flux_data.get("v2_rank1", [])
+        flux_uce = flux_data.get("aligned_uce", [])
 
         if flux_f:
             ax4.plot([p["concept_score"]["mean"] for p in flux_f], [p["coco_lpips_drift"]["mean"] for p in flux_f], "d-.", color="#d62728", linewidth=2.2, markersize=6, label="Method v2 (Full-Rank)")
         if flux_r:
             ax4.plot([p["concept_score"]["mean"] for p in flux_r], [p["coco_lpips_drift"]["mean"] for p in flux_r], "x:", color="#8c564b", linewidth=2.2, markersize=6, label="Method v2 (Rank-1)")
+        if flux_uce:
+            ax4.plot([p["concept_score"]["mean"] for p in flux_uce], [p["coco_lpips_drift"]["mean"] for p in flux_uce], "s--", color="#ff7f0e", linewidth=2.2, markersize=6, label="Aligned UCE")
         ax4.axvline(base_flux, color="gray", linestyle=":", label=f"Base ({base_flux:.2f})")
     else:
         ax4.text(0.5, 0.5, "FLUX.1-schnell Run in Progress...\n(context_embedder only)", ha="center", va="center", fontsize=12, color="gray", transform=ax4.transAxes)
