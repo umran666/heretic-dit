@@ -14,6 +14,7 @@ from heretic_dit.interfaces import (
     GenerativeValidator,
     BaselineRunner,
 )
+from heretic_dit.ablate import ablate_safety_alignments
 
 __version__ = "0.1.0"
 
@@ -27,4 +28,5 @@ __all__ = [
     "ConceptClassifier",
     "GenerativeValidator",
     "BaselineRunner",
+    "ablate_safety_alignments",
 ]

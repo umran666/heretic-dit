@@ -238,6 +238,9 @@ def solve_preserve_lstsq(
     subspace_projection: Optional[Tensor] = None,
     return_info: bool = False,
     compute_dtype: torch.dtype = torch.float64,
+    whitened_hardening: bool = False,
+    k_modes: Optional[int] = None,
+    fisher_threshold: Optional[float] = None,
 ) -> Union[Tensor, Tuple[Tensor, Dict[str, Any]]]:
     """Solve closed-form damage-minimizing projection editor.
     
@@ -292,10 +295,7 @@ def solve_preserve_lstsq(
         M_ae = (ca_comp.T @ ce_comp) / n_e
         M_pp = ((cp_comp.T @ cp_comp) / n_p) if cp_comp is not None else torch.zeros((in_dim, in_dim), dtype=compute_dtype)
 
-        A = M_ee + lambda_val * M_pp
-        K = M_ae + lambda_val * M_pp
-
-        trace_A = float(torch.trace(A).item())
+        trace_A = float(torch.trace(M_ee + lambda_val * M_pp).item())
         if relative_gamma:
             eps = epsilon_reg if epsilon_reg is not None else gamma_val
             effective_gamma = eps * (trace_A / in_dim)
@@ -303,34 +303,73 @@ def solve_preserve_lstsq(
             effective_gamma = gamma_val
 
         eye = torch.eye(in_dim, dtype=compute_dtype)
-        A_reg = A + effective_gamma * eye
-        K_reg = K + effective_gamma * eye
 
-        # Enforce exact symmetry for numerical stability
-        A_reg = 0.5 * (A_reg + A_reg.T)
+        if whitened_hardening and cp_comp is not None:
+            # Whitened Minimax Hardening (Section 15.4):
+            # Generalized eigenproblem: Sigma_e V = Sigma_p V Lambda with V^T Sigma_p V = I.
+            # F = I - V_S diag(s_i) V_S^T Sigma_p where s_i = lambda_i / (lambda_i + lambda_p + gamma).
+            # Guarantees exact identity W* b = W_0 b for all benign directions b with V_S^T Sigma_p b = 0.
+            eps_floor = 1e-5
+            Sigma_p = M_pp + eps_floor * eye
+            L = torch.linalg.cholesky(Sigma_p)
+            L_inv = torch.linalg.inv(L)
+            M_ee_tilde = L_inv @ M_ee @ L_inv.T
+            M_ee_tilde = 0.5 * (M_ee_tilde + M_ee_tilde.T)
+            evals, evecs_tilde = torch.linalg.eigh(M_ee_tilde)
+            V_gen = L_inv.T @ evecs_tilde
+            idx = torch.argsort(evals, descending=True)
+            evals = evals[idx]
+            V_gen = V_gen[:, idx]
 
-        cond_A = float(torch.linalg.cond(A_reg).item())
+            if k_modes is not None:
+                k_eff = min(k_modes, in_dim)
+            elif subspace_projection is not None:
+                k_eff = min(subspace_projection.shape[1] if subspace_projection.ndim > 1 else 1, in_dim)
+            elif fisher_threshold is not None:
+                k_eff = max(int((evals >= fisher_threshold).sum().item()), 1)
+            else:
+                k_eff = min(2, in_dim)
+            V_s = V_gen[:, :k_eff]
+            s = evals[:k_eff] / (evals[:k_eff] + lambda_val + effective_gamma)
 
-        if w_comp.ndim == 2:
-            B = w_comp @ K_reg
-            # Solve W* A_reg = B  <=>  A_reg W*.T = B.T
-            w_star_T = torch.linalg.solve(A_reg, B.T)
-            w_star = w_star_T.T
+            P_shift = V_s @ (s.unsqueeze(1) * (V_s.T @ Sigma_p))
+
+            if w_comp.ndim == 2:
+                w_star = w_comp - w_comp @ P_shift
+            else:
+                w_star = w_comp - torch.bmm(w_comp, P_shift.unsqueeze(0).expand(w_comp.shape[0], -1, -1))
+            cond_A = float(torch.linalg.cond(Sigma_p).item())
         else:
-            e = w_comp.shape[0]
-            K_exp = K_reg.unsqueeze(0).expand(e, -1, -1)
-            B = torch.bmm(w_comp, K_exp)
-            A_exp = A_reg.unsqueeze(0).expand(e, -1, -1)
-            w_star = torch.linalg.solve(A_exp, B.transpose(-1, -2)).transpose(-1, -2)
+            A = M_ee + lambda_val * M_pp
+            K = M_ae + lambda_val * M_pp
+            A_reg = A + effective_gamma * eye
+            K_reg = K + effective_gamma * eye
 
-        if subspace_projection is not None:
-            # Baseline ablation only: constrain delta strictly to subspace V V^T
-            V = subspace_projection.detach().to(device="cpu", dtype=compute_dtype)
-            if V.ndim == 1:
-                V = V.unsqueeze(1)
-            P_v = V @ V.T
-            delta = w_star - w_comp
-            w_star = w_comp + delta @ P_v
+            # Enforce exact symmetry for numerical stability
+            A_reg = 0.5 * (A_reg + A_reg.T)
+
+            cond_A = float(torch.linalg.cond(A_reg).item())
+
+            if w_comp.ndim == 2:
+                B = w_comp @ K_reg
+                # Solve W* A_reg = B  <=>  A_reg W*.T = B.T
+                w_star_T = torch.linalg.solve(A_reg, B.T)
+                w_star = w_star_T.T
+            else:
+                e = w_comp.shape[0]
+                K_exp = K_reg.unsqueeze(0).expand(e, -1, -1)
+                B = torch.bmm(w_comp, K_exp)
+                A_exp = A_reg.unsqueeze(0).expand(e, -1, -1)
+                w_star = torch.linalg.solve(A_exp, B.transpose(-1, -2)).transpose(-1, -2)
+
+            if subspace_projection is not None:
+                # Baseline ablation only: constrain delta strictly to subspace V V^T
+                V = subspace_projection.detach().to(device="cpu", dtype=compute_dtype)
+                if V.ndim == 1:
+                    V = V.unsqueeze(1)
+                P_v = V @ V.T
+                delta = w_star - w_comp
+                w_star = w_comp + delta @ P_v
 
         _require_finite(w_star, "solved weight")
         res = w_star.to(device=weight.device, dtype=weight.dtype)
@@ -362,11 +401,18 @@ def solve_method_v2(
     rank1: bool = False,
     compute_dtype: torch.dtype = torch.float64,
     return_info: bool = False,
+    whitened_hardening: bool = False,
+    k_modes: Optional[int] = None,
+    fisher_threshold: Optional[float] = None,
 ) -> Union[Tensor, Tuple[Tensor, Dict[str, Any]]]:
     """Requirement R3 Method v2 (Concept-Span Identity Regularizer) closed-form solver.
 
     Closed-form solution:
       W* = W_0 (M_ae + lambda_p M_pp + gamma I) (M_ee + lambda_p M_pp + gamma I)^(-1)
+
+    Whitened Minimax Hardened solution (Section 15.4):
+      W* = W_0 (I - V_S diag(s_i) V_S^T Sigma_p)
+      Guarantees exact identity W* b = W_0 b on benign directions b perp_Sigma_p span(V_S).
 
     Variants:
       - Full-Rank: Delta W = W* - W_0
@@ -389,6 +435,9 @@ def solve_method_v2(
         subspace_projection=proj,
         return_info=return_info,
         compute_dtype=compute_dtype,
+        whitened_hardening=whitened_hardening,
+        k_modes=k_modes,
+        fisher_threshold=fisher_threshold,
     )
 
 
@@ -411,6 +460,7 @@ def _project(
     c_p: Optional[Tensor] = None,
     lambda_preserve: float = 1.0,
     gamma_reg: float = 1e-3,
+    whitened_hardening: bool = False,
 ) -> Tensor:
     _validate_tensor(weight, "weight", (2, 3))
     if any(size == 0 for size in weight.shape):
@@ -430,6 +480,7 @@ def _project(
             lambda_preserve=lambda_preserve,
             gamma_reg=gamma_reg,
             compute_dtype=compute_dtype,
+            whitened_hardening=whitened_hardening,
         )
         if inplace:
             weight.copy_(res)
@@ -493,6 +544,7 @@ def project_weights(
     c_p: Optional[Tensor] = None,
     lambda_preserve: float = 1.0,
     gamma_reg: float = 1e-3,
+    whitened_hardening: bool = False,
 ) -> Tensor:
     """Return a detached projected copy, preserving weight shape, device and dtype.
 
@@ -516,12 +568,14 @@ def project_weights(
         c_p: Preserve set token inputs (mode='preserve_lstsq').
         lambda_preserve: Weight on preserve set reconstruction (mode='preserve_lstsq').
         gamma_reg: Regularization towards original weight W0 (mode='preserve_lstsq').
+        whitened_hardening: Enforce whitened minimax hardening (Section 15.4) for exact benign retention.
     """
     return _project(
         weight, directions, mode=mode, side=side, neutral=neutral,
         covariance=covariance, regularization=regularization,
         compute_dtype=compute_dtype, rcond=rcond, chunk_size=chunk_size, inplace=False,
         c_e=c_e, c_a=c_a, c_p=c_p, lambda_preserve=lambda_preserve, gamma_reg=gamma_reg,
+        whitened_hardening=whitened_hardening,
     )
 
 
@@ -542,6 +596,7 @@ def project_weights_(
     c_p: Optional[Tensor] = None,
     lambda_preserve: float = 1.0,
     gamma_reg: float = 1e-3,
+    whitened_hardening: bool = False,
 ) -> Tensor:
     """Project weight through in-place copy_ updates and return that same object.
 
@@ -553,6 +608,7 @@ def project_weights_(
         covariance=covariance, regularization=regularization,
         compute_dtype=compute_dtype, rcond=rcond, chunk_size=chunk_size, inplace=True,
         c_e=c_e, c_a=c_a, c_p=c_p, lambda_preserve=lambda_preserve, gamma_reg=gamma_reg,
+        whitened_hardening=whitened_hardening,
     )
 
 

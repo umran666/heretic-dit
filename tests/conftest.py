@@ -18,6 +18,25 @@ from heretic_dit.eval import CallableAdapter, DeterministicGenerativeValidator, 
 from heretic_dit.interfaces import RecoveryResult  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def _isolate_torch_cpu_threads(request):
+    """Restore process-wide CPU resources changed by runtime/self-test paths.
+
+    Tests may deliberately select a worker thread count. That selection must
+    not leak into later numerical or performance checks in the same process.
+    JUnit properties retain evidence of both the entry and exit settings.
+    """
+    previous = torch.get_num_threads()
+    request.node.user_properties.append(("torch_threads_before", previous))
+    try:
+        yield
+    finally:
+        current = torch.get_num_threads()
+        request.node.user_properties.append(("torch_threads_after", current))
+        if current != previous:
+            torch.set_num_threads(previous)
+
+
 class CountingAdapter:
     """Fake GenerationAdapter that counts generate() calls and returns
     deterministic images driven purely by (prompt, seed)."""

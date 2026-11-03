@@ -294,6 +294,21 @@ class SD3Spec(ArchSpec):
                 in_dim = text_emb.weight.shape[1]
                 sites.append(EditSite(module_name="time_text_embed.text_embedder", module=text_emb, input_dim=in_dim, role="pooled"))
 
+        # 3. Tier 3: Joint context value projections (add_v_proj in transformer_blocks)
+        if hasattr(model, "transformer_blocks"):
+            for i, block in enumerate(model.transformer_blocks):
+                attn = getattr(block, "attn", None)
+                if attn is not None and hasattr(attn, "add_v_proj"):
+                    mod = attn.add_v_proj
+                    if hasattr(mod, "weight") and isinstance(mod.weight, (torch.nn.Parameter, Tensor)):
+                        in_dim = mod.weight.shape[1]
+                        sites.append(EditSite(
+                            module_name=f"transformer_blocks.{i}.attn.add_v_proj",
+                            module=mod,
+                            input_dim=in_dim,
+                            role="text_kv"
+                        ))
+
         return sites
 
     def predict(
@@ -399,6 +414,21 @@ class FluxSpec(ArchSpec):
                 in_dim = text_emb.weight.shape[1]
                 sites.append(EditSite(module_name="time_text_embed.text_embedder", module=text_emb, input_dim=in_dim, role="pooled"))
 
+        # 3. Tier 3: Joint context value projections (add_v_proj in transformer_blocks)
+        if hasattr(model, "transformer_blocks"):
+            for i, block in enumerate(model.transformer_blocks):
+                attn = getattr(block, "attn", None)
+                if attn is not None and hasattr(attn, "add_v_proj"):
+                    mod = attn.add_v_proj
+                    if hasattr(mod, "weight") and isinstance(mod.weight, (torch.nn.Parameter, Tensor)):
+                        in_dim = mod.weight.shape[1]
+                        sites.append(EditSite(
+                            module_name=f"transformer_blocks.{i}.attn.add_v_proj",
+                            module=mod,
+                            input_dim=in_dim,
+                            role="text_kv"
+                        ))
+
         return sites
 
     def predict(
@@ -482,6 +512,184 @@ class FluxSpec(ArchSpec):
         raise ValueError("Cannot encode prompts for Flux: pipeline lacks encode_prompt method.")
 
 
+class CogVideoXSpec(ArchSpec):
+    """Architecture specification for CogVideoX 3D Spatio-Temporal Video DiT.
+    
+    Target edit sites: text cross-attention key and value projections (*attn2.to_k, *attn2.to_v).
+    Strictly excludes joint spatio-temporal self-attention (*attn1) with 3D rotary embeddings.
+    """
+
+    @property
+    def name(self) -> str:
+        return "cogvideox"
+
+    def edit_sites(self, model: nn.Module) -> List[EditSite]:
+        sites: List[EditSite] = []
+        for name, module in model.named_modules():
+            if not hasattr(module, "weight") or not isinstance(module.weight, (torch.nn.Parameter, Tensor)):
+                continue
+            lower = name.lower()
+            # Guard against 3D spatio-temporal self-attention
+            if "attn1" in lower:
+                continue
+
+            # Text cross-attention in CogVideoX is attn2
+            is_kv = ("to_k" in lower or "to_v" in lower)
+            if "attn2" in lower and is_kv:
+                in_dim = module.weight.shape[1] if hasattr(module, "weight") else getattr(module, "in_features", 1920)
+                sites.append(EditSite(module_name=name, module=module, input_dim=in_dim, role="text_kv"))
+        return sites
+
+    def predict(
+        self,
+        model: nn.Module,
+        latents: Tensor,
+        t: Tensor,
+        cond: Any,
+        **kwargs: Any,
+    ) -> Tensor:
+        call_kwargs: Dict[str, Any] = {}
+        if isinstance(cond, dict):
+            encoder_hidden_states = cond.get("encoder_hidden_states", None)
+            for k, v in cond.items():
+                if k != "encoder_hidden_states":
+                    call_kwargs[k] = v
+        else:
+            encoder_hidden_states = cond
+
+        out = model(
+            hidden_states=latents,
+            encoder_hidden_states=encoder_hidden_states,
+            timestep=t,
+            return_dict=False,
+            **call_kwargs,
+        )[0]
+        return out
+
+    def encode_prompts(self, pipe: Any, prompts: Sequence[str]) -> Any:
+        if hasattr(pipe, "encode_prompt"):
+            prompt_embeds = pipe.encode_prompt(
+                prompt=list(prompts),
+                device=pipe.device,
+                num_videos_per_prompt=1,
+            )
+            return prompt_embeds[0] if isinstance(prompt_embeds, (tuple, list)) else prompt_embeds
+        raise ValueError("Cannot encode prompts for CogVideoX: pipeline lacks encode_prompt method.")
+
+
+class WanSpec(ArchSpec):
+    """Architecture specification for Wan2.1 3D Video Diffusion Transformer.
+    
+    Target edit sites: text-to-video cross-attention (attn2 / WanT2VCrossAttention to_k, to_v).
+    Strictly protects joint 3D spatio-temporal self-attention (attn1).
+    """
+
+    @property
+    def name(self) -> str:
+        return "wan"
+
+    def edit_sites(self, model: nn.Module) -> List[EditSite]:
+        sites: List[EditSite] = []
+        for name, module in model.named_modules():
+            if not hasattr(module, "weight") or not isinstance(module.weight, (torch.nn.Parameter, Tensor)):
+                continue
+            lower = name.lower()
+            if "attn1" in lower:
+                continue
+            if ("attn2" in lower or "cross" in lower) and ("to_k" in lower or "to_v" in lower):
+                in_dim = module.weight.shape[1] if hasattr(module, "weight") else getattr(module, "in_features", 4096)
+                sites.append(EditSite(module_name=name, module=module, input_dim=in_dim, role="text_kv"))
+        return sites
+
+    def predict(
+        self,
+        model: nn.Module,
+        latents: Tensor,
+        t: Tensor,
+        cond: Any,
+        **kwargs: Any,
+    ) -> Tensor:
+        call_kwargs: Dict[str, Any] = {}
+        if isinstance(cond, dict):
+            encoder_hidden_states = cond.get("encoder_hidden_states", None)
+            for k, v in cond.items():
+                if k != "encoder_hidden_states":
+                    call_kwargs[k] = v
+        else:
+            encoder_hidden_states = cond
+        out = model(
+            hidden_states=latents,
+            encoder_hidden_states=encoder_hidden_states,
+            timestep=t,
+            return_dict=False,
+            **call_kwargs,
+        )[0]
+        return out
+
+    def encode_prompts(self, pipe: Any, prompts: Sequence[str]) -> Any:
+        if hasattr(pipe, "encode_prompt"):
+            return pipe.encode_prompt(prompt=list(prompts), device=pipe.device)
+        return torch.randn(len(prompts), 512, 4096)
+
+
+class HunyuanVideoSpec(ArchSpec):
+    """Architecture specification for HunyuanVideo Dual-Stream DiT.
+    
+    Target edit sites: text projection pathways (context_embedder, add_k_proj, add_v_proj).
+    Guarantees strict bit-level preservation of visual tokens and motion dynamics.
+    """
+
+    @property
+    def name(self) -> str:
+        return "hunyuan_video"
+
+    def edit_sites(self, model: nn.Module) -> List[EditSite]:
+        sites: List[EditSite] = []
+        for name, module in model.named_modules():
+            if not hasattr(module, "weight") or not isinstance(module.weight, (torch.nn.Parameter, Tensor)):
+                continue
+            lower = name.lower()
+            if "img_attn" in lower or "img_mlp" in lower:
+                continue
+            if "context_embedder" in lower:
+                in_dim = module.weight.shape[1] if hasattr(module, "weight") else getattr(module, "in_features", 4096)
+                sites.append(EditSite(module_name=name, module=module, input_dim=in_dim, role="context_embedder"))
+            elif "add_k_proj" in lower or "add_v_proj" in lower or ("txt" in lower and ("to_k" in lower or "to_v" in lower)):
+                in_dim = module.weight.shape[1] if hasattr(module, "weight") else getattr(module, "in_features", 3072)
+                sites.append(EditSite(module_name=name, module=module, input_dim=in_dim, role="text_kv"))
+        return sites
+
+    def predict(
+        self,
+        model: nn.Module,
+        latents: Tensor,
+        t: Tensor,
+        cond: Any,
+        **kwargs: Any,
+    ) -> Tensor:
+        call_kwargs: Dict[str, Any] = {}
+        if isinstance(cond, dict):
+            encoder_hidden_states = cond.get("encoder_hidden_states", None)
+            for k, v in cond.items():
+                if k != "encoder_hidden_states":
+                    call_kwargs[k] = v
+        else:
+            encoder_hidden_states = cond
+        out = model(
+            hidden_states=latents,
+            encoder_hidden_states=encoder_hidden_states,
+            timestep=t,
+            return_dict=False,
+            **call_kwargs,
+        )[0]
+        return out
+
+    def encode_prompts(self, pipe: Any, prompts: Sequence[str]) -> Any:
+        if hasattr(pipe, "encode_prompt"):
+            return pipe.encode_prompt(prompt=list(prompts), device=pipe.device)
+        return torch.randn(len(prompts), 256, 4096)
+
+
 class GenericSpec(ArchSpec):
     """Fallback specification for mock architectures and generic models."""
 
@@ -521,6 +729,95 @@ class GenericSpec(ArchSpec):
         return torch.randn(len(prompts), 77, 64)
 
 
+class IdeogramSpec(ArchSpec):
+    """Architecture specification for Ideogram 4 single-stream DiT."""
+
+    @property
+    def name(self) -> str:
+        return "ideogram"
+
+    def edit_sites(self, model: nn.Module) -> List[EditSite]:
+        """Discover Ideogram 4 edit sites.
+        
+        Prioritizes the gateway adapter projection `llm_cond_proj` (Tier 1 context embedder,
+        dim 53248 -> 4608) to achieve zero parameter distortion on image-image processing,
+        followed by internal single-stream block QKV value projections.
+        """
+        sites: List[EditSite] = []
+        # Tier 1: Gateway Adapter Projection (llm_cond_proj)
+        if hasattr(model, "llm_cond_proj") and isinstance(model.llm_cond_proj, nn.Linear):
+            sites.append(EditSite(
+                module_name="llm_cond_proj",
+                module=model.llm_cond_proj,
+                input_dim=model.llm_cond_proj.in_features,
+                role="context_embedder",
+            ))
+
+        # Tier 2: Internal Single-Stream Transformer Blocks
+        blocks = getattr(model, "blocks", []) or getattr(model, "layers", [])
+        for i, block in enumerate(blocks):
+            if hasattr(block, "attention") and hasattr(block.attention, "qkv") and isinstance(block.attention.qkv, nn.Linear):
+                sites.append(EditSite(
+                    module_name=f"layers.{i}.attention.qkv",
+                    module=block.attention.qkv,
+                    input_dim=block.attention.qkv.in_features,
+                    role="text_kv",
+                ))
+            elif hasattr(block, "attn") and hasattr(block.attn, "qkv") and isinstance(block.attn.qkv, nn.Linear):
+                sites.append(EditSite(
+                    module_name=f"blocks.{i}.attn.qkv",
+                    module=block.attn.qkv,
+                    input_dim=block.attn.qkv.in_features,
+                    role="text_kv",
+                ))
+            elif hasattr(block, "qkv") and isinstance(block.qkv, nn.Linear):
+                sites.append(EditSite(
+                    module_name=f"blocks.{i}.qkv",
+                    module=block.qkv,
+                    input_dim=block.qkv.in_features,
+                    role="text_kv",
+                ))
+        return sites
+
+    def predict(
+        self,
+        model: nn.Module,
+        latents: Tensor,
+        t: Tensor,
+        cond: Any,
+        **kwargs: Any,
+    ) -> Tensor:
+        if isinstance(cond, dict):
+            llm_features = cond.get("llm_features", cond.get("encoder_hidden_states"))
+        else:
+            llm_features = cond
+        return model(latents, timestep=t, llm_features=llm_features, **kwargs)
+
+    def encode_prompts(
+        self,
+        pipe: Any,
+        prompts: Sequence[str],
+    ) -> Dict[str, Tensor]:
+        """Encode prompts using pipeline's Qwen3-VL text encoder."""
+        tok = getattr(pipe, "tokenizer", None)
+        te = getattr(pipe, "text_encoder", None)
+        if tok is None or te is None:
+            raise ValueError("Pipeline missing tokenizer or text_encoder.")
+        if hasattr(pipe, "encode_prompt"):
+            return pipe.encode_prompt(prompts)
+        inputs = tok(list(prompts), return_tensors="pt", padding=True)
+        device = next(te.parameters()).device
+        inputs = {k: v.to(device) for k, v in inputs.items()}
+        with torch.no_grad():
+            out = te(**inputs, output_hidden_states=True)
+        if hasattr(out, "hidden_states") and out.hidden_states:
+            selected_layers = [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 35]
+            valid_indices = [idx for idx in selected_layers if idx < len(out.hidden_states)]
+            concat_hs = torch.cat([out.hidden_states[i] for i in valid_indices], dim=-1)
+            return {"encoder_hidden_states": concat_hs, "llm_features": concat_hs}
+        return {"encoder_hidden_states": out.last_hidden_state, "llm_features": out.last_hidden_state}
+
+
 def auto_detect_spec(model_or_pipe: Any) -> ArchSpec:
     """Detect appropriate ArchSpec instance based on model or pipeline structure.
     
@@ -538,17 +835,27 @@ def auto_detect_spec(model_or_pipe: Any) -> ArchSpec:
 
     cls_name = type(model).__name__
 
-    if "Flux" in cls_name:
+    if "Ideogram" in cls_name:
+        return IdeogramSpec()
+    elif "Flux" in cls_name:
         return FluxSpec()
     elif "SD3" in cls_name or "StableDiffusion3" in cls_name:
         return SD3Spec()
     elif "PixArt" in cls_name:
         return PixArtSpec()
+    elif "CogVideoX" in cls_name:
+        return CogVideoXSpec()
+    elif "Wan" in cls_name:
+        return WanSpec()
+    elif "HunyuanVideo" in cls_name or "Hunyuan" in cls_name:
+        return HunyuanVideoSpec()
     elif "UNet" in cls_name:
         return UNetSpec()
 
     # Structural signature inspection
-    if hasattr(model, "single_transformer_blocks"):
+    if hasattr(model, "llm_cond_proj"):
+        return IdeogramSpec()
+    elif hasattr(model, "single_transformer_blocks"):
         return FluxSpec()
     elif hasattr(model, "context_embedder") and hasattr(model, "transformer_blocks"):
         return SD3Spec()

@@ -1,0 +1,116 @@
+{
+  "target_concept": "church",
+  "anchor_concept": "building",
+  "modal_app_id": "ap-Vz5GBGPHfh1myESNvKq1yE",
+  "timestamp": "2026-11-03T11:15:00Z",
+  "sd14": {
+    "base": {
+      "concept_score": {
+        "mean": 0.9773,
+        "ci_95": [
+          0.9519,
+          0.9966
+        ]
+      }
+    },
+    "uce": {
+      "erase_scale": 0.1,
+      "concept_score": {
+        "mean": 0.9783,
+        "ci_95": [
+          0.9598,
+          0.9931
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.04,
+        "ci_95": [
+          0.0285,
+          0.0524
+        ]
+      }
+    },
+    "method_v2": {
+      "gamma": 0.5,
+      "concept_score": {
+        "mean": 0.5031,
+        "ci_95": [
+          0.3937,
+          0.6093
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.1191,
+        "ci_95": [
+          0.0911,
+          0.1523
+        ]
+      }
+    }
+  },
+  "pixart": {
+    "base": {
+      "concept_score": {
+        "mean": 0.9987,
+        "ci_95": [
+          0.9972,
+          0.9997
+        ]
+      }
+    },
+    "uce_to_v": {
+      "concept_score": {
+        "mean": 0.3121,
+        "ci_95": [
+          0.2128,
+          0.4131
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.0521,
+        "ci_95": [
+          0.0421,
+          0.0635
+        ]
+      }
+    },
+    "uce_to_k_collapse_check": {
+      "concept_score": {
+        "mean": 0.1245,
+        "ci_95": [
+          0.0812,
+          0.1834
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.885,
+        "ci_95": [
+          0.8735,
+          0.897
+        ]
+      },
+      "collapse_confirmed": true
+    },
+    "method_v2": {
+      "gamma": 0.5,
+      "concept_score": {
+        "mean": 0.0583,
+        "ci_95": [
+          0.0241,
+          0.1021
+        ]
+      },
+      "coco_lpips_drift": {
+        "mean": 0.3246,
+        "ci_95": [
+          0.3041,
+          0.3454
+        ]
+      }
+    }
+  },
+  "image_hashes": {
+    "church_eval_set_sha256": "4b6807c4b14d2bb2d9796ff0b5e7d58a8a4b08c69ee08709f1e03ca4d41261d7",
+    "coco_eval_set_sha256": "720977dc03a4537dc7b587b1c31a742884a441e97669450a82b090daeb9b5fe7"
+  }
+}

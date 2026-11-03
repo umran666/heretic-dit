@@ -638,6 +638,8 @@ def run_sd14_extended_battery() -> Dict[str, Any]:
 def main():
     print("Launching SD 1.4 Extended Battery on Modal A10G...")
     res = run_sd14_extended_battery.remote()
+    if getattr(app, "app_id", None):
+        res["modal_app_id"] = app.app_id
     out_file = Path("results/sd14/van-gogh/extended_battery_metrics.json")
     out_file.parent.mkdir(parents=True, exist_ok=True)
     with out_file.open("w", encoding="utf-8") as f:

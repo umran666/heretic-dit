@@ -453,6 +453,7 @@ def compute_epsilon_drift(
     uncond_model: Optional[NoisePredictor] = None,
     prediction_type: Optional[PredictionType] = None,
     autocast_dtype: Any = _DEFAULT_AUTOCAST,
+    timestep_weights: Optional[Tensor] = None,
 ) -> Union[float, Dict[str, Any]]:
     """Mean squared prediction drift between the base and edited models.
 
@@ -471,7 +472,7 @@ def compute_epsilon_drift(
         neutral_conditioning: Conditioning for the neutral batch.  Ignored when
             ``cache`` is given.
         cache: Pre-built :class:`NoiseCache`.  When present, only the edited
-            model runs (the hot path).
+        model runs (the hot path).
         batch_size: Samples per forward pass.
         return_breakdown: Return per-bin and relative drift instead of a scalar.
         cfg_scale: If given, drift is measured on the CFG-guided prediction
@@ -485,6 +486,8 @@ def compute_epsilon_drift(
         prediction_type: Overrides the value recorded on the cache/predictor.
         autocast_dtype: Autocast dtype for forwards (bf16 default; ``None``
             disables autocast, keeping toy-model runs bit-exact).
+        timestep_weights: Optional 1D Tensor of analytical DDPM/Flow KL weights
+            w_t. When supplied, enables exact path-space trajectory relative entropy.
 
     Returns:
         A float MSE, or, when ``return_breakdown`` is true, a dict with keys
@@ -528,6 +531,7 @@ def compute_epsilon_drift(
 
     squared_error = 0.0
     squared_base = 0.0
+    trajectory_kld_sum = 0.0
     elements = 0
     num_bins = int(bins.max()) + 1 if bins.numel() else 0
     bin_squared = torch.zeros(num_bins, dtype=torch.float64)
@@ -563,6 +567,12 @@ def compute_epsilon_drift(
             squared_base += float(reference.float().pow(2).sum())
             elements += reference.numel()
             per_sample = error.reshape(stop - start, -1).sum(dim=1).to(device="cpu", dtype=torch.float64)
+            if timestep_weights is not None:
+                tw = timestep_weights.to(device="cpu", dtype=torch.float64)
+                t_idx = t[index].to(device="cpu", dtype=torch.long)
+                t_idx = torch.clamp(t_idx, 0, tw.shape[0] - 1)
+                w_batch = tw[t_idx]
+                trajectory_kld_sum += float((per_sample * w_batch).sum().item())
             bin_idx = bins[start:stop].to(device="cpu", dtype=torch.long)
             bin_squared.index_add_(0, bin_idx, per_sample)
             bin_count.index_add_(0, bin_idx, ones[start:stop])
@@ -579,7 +589,7 @@ def compute_epsilon_drift(
         label = _BIN_LABELS[bin_id] if bin_id < len(_BIN_LABELS) else f"bin{bin_id}"
         count = float(bin_count[bin_id])
         per_bin[label] = float(bin_squared[bin_id]) / count if count > 0 else None
-    return {
+    result: Dict[str, Any] = {
         "drift": drift,
         "relative_drift": relative,
         "per_bin": per_bin,
@@ -588,6 +598,9 @@ def compute_epsilon_drift(
         "prediction_type": prediction_type,
         "cfg_scale": cfg_scale,
     }
+    if timestep_weights is not None:
+        result["trajectory_kld"] = trajectory_kld_sum / max(total, 1)
+    return result
 
 
 compute_prediction_drift = compute_epsilon_drift

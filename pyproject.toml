@@ -35,3 +35,6 @@ dev = [
 [tool.setuptools.packages.find]
 include = ["heretic_dit*"]
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
