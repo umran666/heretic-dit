@@ -3,8 +3,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Pytest & coverage
+# Pytest & coverage & linter
 .pytest_cache/
+.ruff_cache/
 .coverage
 htmlcov/
 
@@ -33,14 +34,53 @@ research_finds.md
 docs/audit_history/
 
 # Confidential manuscript packages & unreleased papers (strictly local, never tracked)
-ieee_manuscript/
-paper/
+*manuscript*
+*paper*
 *.pdf
 *.tex
 *.bib
 *.sty
 *.cls
 *.bst
-docs/CODEX_*.md
-docs/superpowers/
+*.bbx
+*.cbx
+*.lbx
+*.aux
+*.bbl
+*.blg
+*.brf
+*.synctex*
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.dvi
+*.xdv
+*.nav
+*.snm
+*.vrb
+*.run.xml
+*-blx.bib
+_minted*
+*.pyg
+pythontex-files*
+*.bak
+*.sav
+*.doc
+*.docx
+*.rtf
+*.odt
+*CODEX_*
+*superpowers*
+
+# Review documents & packages (strictly local, never tracked)
+*review*
+*rebuttal*
+*submission*
+*author_response*
+*cover_letter*
+*coverletter*
 
