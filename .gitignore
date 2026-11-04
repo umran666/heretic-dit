@@ -21,3 +21,26 @@ cache/
 results/
 splits/*.lock
 tmp_uce/
+
+# Isolated research workspaces & exploratory archives (strictly local)
+Refusal_Ablation/
+Concept_Ablation/
+.agents/
+.licenses/
+research_finds
+research_finds.md
+*.zip
+docs/audit_history/
+
+# Confidential manuscript packages & unreleased papers (strictly local, never tracked)
+ieee_manuscript/
+paper/
+*.pdf
+*.tex
+*.bib
+*.sty
+*.cls
+*.bst
+docs/CODEX_*.md
+docs/superpowers/
+
