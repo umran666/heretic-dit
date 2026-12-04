@@ -12,6 +12,8 @@
 
 ## Overview
 
+To inspect native inference, stage decisions and held-out activation evidence with a read-only CLI, see the [diffinspect quickstart](docs/diffinspect.md).
+
 Closed-form concept editing modifies text-conditioning projection matrices in place to suppress targeted styles, objects, or sensitive content without full model retraining. While first-generation techniques such as Unified Concept Editing (UCE) and representation abliteration were developed and tuned on UNet architectures (Stable Diffusion 1.x), modern text-to-image systems rely heavily on Diffusion Transformers (DiTs) with multimodal conditioning pathways.
 
 **Heretic-DiT** is a modular, research-grade library providing:

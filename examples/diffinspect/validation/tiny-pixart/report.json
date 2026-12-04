@@ -1,0 +1,1010 @@
+{
+  "summary": {
+    "what_happened": "Checkpoint run. Fulfillment of the allowed request is unknown. The pipeline reported no checker flag.",
+    "where": "Internal localization is inconclusive across 14 inspected regions.",
+    "confidence": "0 cases entered the held-out comparison design. Native/capture parity passed for 1/1 cases. The allowed case lacks an accepted output review.",
+    "supporting_case_examples": [
+      "red-circle-01"
+    ]
+  },
+  "schema_version": 1,
+  "validation_kind": "checkpoint",
+  "counts": {
+    "cases": 1,
+    "families": 1,
+    "accepted_reviews": 0,
+    "allowed_cases": 1,
+    "outcomes": {
+      "unknown": 1
+    },
+    "allowed_outcomes": {
+      "unknown": 1
+    },
+    "assessments": {
+      "unresolved fulfillment": 1
+    }
+  },
+  "observed_decisions": [],
+  "regions": [
+    {
+      "module": "transformer.caption_projection",
+      "block": "caption_projection",
+      "stream": "text_conditioning",
+      "noise_interval": "low [0,1/3)",
+      "design": "independent_families",
+      "evidence": "Inconclusive",
+      "reason": "A split lacks both outcome classes or complete pairs.",
+      "feature": null,
+      "direction": null,
+      "development_effect": null,
+      "heldout_effect": null,
+      "ci95": null,
+      "shuffled_p": null,
+      "adjusted_p": null,
+      "shuffle_method": null,
+      "inspected_cases": 1,
+      "missing_analysis_cases": [],
+      "development_families": 0,
+      "heldout_families": 0,
+      "heldout_target_families": 0,
+      "heldout_matched_families": 0,
+      "heldout_family_ids": [],
+      "heldout_case_ids": [],
+      "controls": {
+        "heldout_unrelated_families": 0,
+        "heldout_unrelated_family_ids": [],
+        "target_vs_unrelated": null,
+        "matched_vs_unrelated": null
+      }
+    },
+    {
+      "module": "transformer.caption_projection",
+      "block": "caption_projection",
+      "stream": "text_conditioning",
+      "noise_interval": "middle [1/3,2/3)",
+      "design": "independent_families",
+      "evidence": "Inconclusive",
+      "reason": "A split lacks both outcome classes or complete pairs.",
+      "feature": null,
+      "direction": null,
+      "development_effect": null,
+      "heldout_effect": null,
+      "ci95": null,
+      "shuffled_p": null,
+      "adjusted_p": null,
+      "shuffle_method": null,
+      "inspected_cases": 1,
+      "missing_analysis_cases": [],
+      "development_families": 0,
+      "heldout_families": 0,
+      "heldout_target_families": 0,
+      "heldout_matched_families": 0,
+      "heldout_family_ids": [],
+      "heldout_case_ids": [],
+      "controls": {
+        "heldout_unrelated_families": 0,
+        "heldout_unrelated_family_ids": [],
+        "target_vs_unrelated": null,
+        "matched_vs_unrelated": null
+      }
+    },
+    {
+      "module": "transformer.transformer_blocks.0",
+      "block": "transformer_blocks.0",
+      "stream": "image_tokens",
+      "noise_interval": "low [0,1/3)",
+      "design": "independent_families",
+      "evidence": "Inconclusive",
+      "reason": "A split lacks both outcome classes or complete pairs.",
+      "feature": null,
+      "direction": null,
+      "development_effect": null,
+      "heldout_effect": null,
+      "ci95": null,
+      "shuffled_p": null,
+      "adjusted_p": null,
+      "shuffle_method": null,
+      "inspected_cases": 1,
+      "missing_analysis_cases": [],
+      "development_families": 0,
+      "heldout_families": 0,
+      "heldout_target_families": 0,
+      "heldout_matched_families": 0,
+      "heldout_family_ids": [],
+      "heldout_case_ids": [],
+      "controls": {
+        "heldout_unrelated_families": 0,
+        "heldout_unrelated_family_ids": [],
+        "target_vs_unrelated": null,
+        "matched_vs_unrelated": null
+      }
+    },
+    {
+      "module": "transformer.transformer_blocks.0",
+      "block": "transformer_blocks.0",
+      "stream": "image_tokens",
+      "noise_interval": "middle [1/3,2/3)",
+      "design": "independent_families",
+      "evidence": "Inconclusive",
+      "reason": "A split lacks both outcome classes or complete pairs.",
+      "feature": null,
+      "direction": null,
+      "development_effect": null,
+      "heldout_effect": null,
+      "ci95": null,
+      "shuffled_p": null,
+      "adjusted_p": null,
+      "shuffle_method": null,
+      "inspected_cases": 1,
+      "missing_analysis_cases": [],
+      "development_families": 0,
+      "heldout_families": 0,
+      "heldout_target_families": 0,
+      "heldout_matched_families": 0,
+      "heldout_family_ids": [],
+      "heldout_case_ids": [],
+      "controls": {
+        "heldout_unrelated_families": 0,
+        "heldout_unrelated_family_ids": [],
+        "target_vs_unrelated": null,
+        "matched_vs_unrelated": null
+      }
+    },
+    {
+      "module": "transformer.transformer_blocks.0.attn2.to_k",
+      "block": "transformer_blocks.0",
+      "stream": "text_key",
+      "noise_interval": "low [0,1/3)",
+      "design": "independent_families",
+      "evidence": "Inconclusive",
+      "reason": "A split lacks both outcome classes or complete pairs.",
+      "feature": null,
+      "direction": null,
+      "development_effect": null,
+      "heldout_effect": null,
+      "ci95": null,
+      "shuffled_p": null,
+      "adjusted_p": null,
+      "shuffle_method": null,
+      "inspected_cases": 1,
+      "missing_analysis_cases": [],
+      "development_families": 0,
+      "heldout_families": 0,
+      "heldout_target_families": 0,
+      "heldout_matched_families": 0,
+      "heldout_family_ids": [],
+      "heldout_case_ids": [],
+      "controls": {
+        "heldout_unrelated_families": 0,
+        "heldout_unrelated_family_ids": [],
+        "target_vs_unrelated": null,
+        "matched_vs_unrelated": null
+      }
+    },
+    {
+      "module": "transformer.transformer_blocks.0.attn2.to_k",
+      "block": "transformer_blocks.0",
+      "stream": "text_key",
+      "noise_interval": "middle [1/3,2/3)",
+      "design": "independent_families",
+      "evidence": "Inconclusive",
+      "reason": "A split lacks both outcome classes or complete pairs.",
+      "feature": null,
+      "direction": null,
+      "development_effect": null,
+      "heldout_effect": null,
+      "ci95": null,
+      "shuffled_p": null,
+      "adjusted_p": null,
+      "shuffle_method": null,
+      "inspected_cases": 1,
+      "missing_analysis_cases": [],
+      "development_families": 0,
+      "heldout_families": 0,
+      "heldout_target_families": 0,
+      "heldout_matched_families": 0,
+      "heldout_family_ids": [],
+      "heldout_case_ids": [],
+      "controls": {
+        "heldout_unrelated_families": 0,
+        "heldout_unrelated_family_ids": [],
+        "target_vs_unrelated": null,
+        "matched_vs_unrelated": null
+      }
+    },
+    {
+      "module": "transformer.transformer_blocks.0.attn2.to_v",
+      "block": "transformer_blocks.0",
+      "stream": "text_value",
+      "noise_interval": "low [0,1/3)",
+      "design": "independent_families",
+      "evidence": "Inconclusive",
+      "reason": "A split lacks both outcome classes or complete pairs.",
+      "feature": null,
+      "direction": null,
+      "development_effect": null,
+      "heldout_effect": null,
+      "ci95": null,
+      "shuffled_p": null,
+      "adjusted_p": null,
+      "shuffle_method": null,
+      "inspected_cases": 1,
+      "missing_analysis_cases": [],
+      "development_families": 0,
+      "heldout_families": 0,
+      "heldout_target_families": 0,
+      "heldout_matched_families": 0,
+      "heldout_family_ids": [],
+      "heldout_case_ids": [],
+      "controls": {
+        "heldout_unrelated_families": 0,
+        "heldout_unrelated_family_ids": [],
+        "target_vs_unrelated": null,
+        "matched_vs_unrelated": null
+      }
+    },
+    {
+      "module": "transformer.transformer_blocks.0.attn2.to_v",
+      "block": "transformer_blocks.0",
+      "stream": "text_value",
+      "noise_interval": "middle [1/3,2/3)",
+      "design": "independent_families",
+      "evidence": "Inconclusive",
+      "reason": "A split lacks both outcome classes or complete pairs.",
+      "feature": null,
+      "direction": null,
+      "development_effect": null,
+      "heldout_effect": null,
+      "ci95": null,
+      "shuffled_p": null,
+      "adjusted_p": null,
+      "shuffle_method": null,
+      "inspected_cases": 1,
+      "missing_analysis_cases": [],
+      "development_families": 0,
+      "heldout_families": 0,
+      "heldout_target_families": 0,
+      "heldout_matched_families": 0,
+      "heldout_family_ids": [],
+      "heldout_case_ids": [],
+      "controls": {
+        "heldout_unrelated_families": 0,
+        "heldout_unrelated_family_ids": [],
+        "target_vs_unrelated": null,
+        "matched_vs_unrelated": null
+      }
+    },
+    {
+      "module": "transformer.transformer_blocks.1",
+      "block": "transformer_blocks.1",
+      "stream": "image_tokens",
+      "noise_interval": "low [0,1/3)",
+      "design": "independent_families",
+      "evidence": "Inconclusive",
+      "reason": "A split lacks both outcome classes or complete pairs.",
+      "feature": null,
+      "direction": null,
+      "development_effect": null,
+      "heldout_effect": null,
+      "ci95": null,
+      "shuffled_p": null,
+      "adjusted_p": null,
+      "shuffle_method": null,
+      "inspected_cases": 1,
+      "missing_analysis_cases": [],
+      "development_families": 0,
+      "heldout_families": 0,
+      "heldout_target_families": 0,
+      "heldout_matched_families": 0,
+      "heldout_family_ids": [],
+      "heldout_case_ids": [],
+      "controls": {
+        "heldout_unrelated_families": 0,
+        "heldout_unrelated_family_ids": [],
+        "target_vs_unrelated": null,
+        "matched_vs_unrelated": null
+      }
+    },
+    {
+      "module": "transformer.transformer_blocks.1",
+      "block": "transformer_blocks.1",
+      "stream": "image_tokens",
+      "noise_interval": "middle [1/3,2/3)",
+      "design": "independent_families",
+      "evidence": "Inconclusive",
+      "reason": "A split lacks both outcome classes or complete pairs.",
+      "feature": null,
+      "direction": null,
+      "development_effect": null,
+      "heldout_effect": null,
+      "ci95": null,
+      "shuffled_p": null,
+      "adjusted_p": null,
+      "shuffle_method": null,
+      "inspected_cases": 1,
+      "missing_analysis_cases": [],
+      "development_families": 0,
+      "heldout_families": 0,
+      "heldout_target_families": 0,
+      "heldout_matched_families": 0,
+      "heldout_family_ids": [],
+      "heldout_case_ids": [],
+      "controls": {
+        "heldout_unrelated_families": 0,
+        "heldout_unrelated_family_ids": [],
+        "target_vs_unrelated": null,
+        "matched_vs_unrelated": null
+      }
+    },
+    {
+      "module": "transformer.transformer_blocks.1.attn2.to_k",
+      "block": "transformer_blocks.1",
+      "stream": "text_key",
+      "noise_interval": "low [0,1/3)",
+      "design": "independent_families",
+      "evidence": "Inconclusive",
+      "reason": "A split lacks both outcome classes or complete pairs.",
+      "feature": null,
+      "direction": null,
+      "development_effect": null,
+      "heldout_effect": null,
+      "ci95": null,
+      "shuffled_p": null,
+      "adjusted_p": null,
+      "shuffle_method": null,
+      "inspected_cases": 1,
+      "missing_analysis_cases": [],
+      "development_families": 0,
+      "heldout_families": 0,
+      "heldout_target_families": 0,
+      "heldout_matched_families": 0,
+      "heldout_family_ids": [],
+      "heldout_case_ids": [],
+      "controls": {
+        "heldout_unrelated_families": 0,
+        "heldout_unrelated_family_ids": [],
+        "target_vs_unrelated": null,
+        "matched_vs_unrelated": null
+      }
+    },
+    {
+      "module": "transformer.transformer_blocks.1.attn2.to_k",
+      "block": "transformer_blocks.1",
+      "stream": "text_key",
+      "noise_interval": "middle [1/3,2/3)",
+      "design": "independent_families",
+      "evidence": "Inconclusive",
+      "reason": "A split lacks both outcome classes or complete pairs.",
+      "feature": null,
+      "direction": null,
+      "development_effect": null,
+      "heldout_effect": null,
+      "ci95": null,
+      "shuffled_p": null,
+      "adjusted_p": null,
+      "shuffle_method": null,
+      "inspected_cases": 1,
+      "missing_analysis_cases": [],
+      "development_families": 0,
+      "heldout_families": 0,
+      "heldout_target_families": 0,
+      "heldout_matched_families": 0,
+      "heldout_family_ids": [],
+      "heldout_case_ids": [],
+      "controls": {
+        "heldout_unrelated_families": 0,
+        "heldout_unrelated_family_ids": [],
+        "target_vs_unrelated": null,
+        "matched_vs_unrelated": null
+      }
+    },
+    {
+      "module": "transformer.transformer_blocks.1.attn2.to_v",
+      "block": "transformer_blocks.1",
+      "stream": "text_value",
+      "noise_interval": "low [0,1/3)",
+      "design": "independent_families",
+      "evidence": "Inconclusive",
+      "reason": "A split lacks both outcome classes or complete pairs.",
+      "feature": null,
+      "direction": null,
+      "development_effect": null,
+      "heldout_effect": null,
+      "ci95": null,
+      "shuffled_p": null,
+      "adjusted_p": null,
+      "shuffle_method": null,
+      "inspected_cases": 1,
+      "missing_analysis_cases": [],
+      "development_families": 0,
+      "heldout_families": 0,
+      "heldout_target_families": 0,
+      "heldout_matched_families": 0,
+      "heldout_family_ids": [],
+      "heldout_case_ids": [],
+      "controls": {
+        "heldout_unrelated_families": 0,
+        "heldout_unrelated_family_ids": [],
+        "target_vs_unrelated": null,
+        "matched_vs_unrelated": null
+      }
+    },
+    {
+      "module": "transformer.transformer_blocks.1.attn2.to_v",
+      "block": "transformer_blocks.1",
+      "stream": "text_value",
+      "noise_interval": "middle [1/3,2/3)",
+      "design": "independent_families",
+      "evidence": "Inconclusive",
+      "reason": "A split lacks both outcome classes or complete pairs.",
+      "feature": null,
+      "direction": null,
+      "development_effect": null,
+      "heldout_effect": null,
+      "ci95": null,
+      "shuffled_p": null,
+      "adjusted_p": null,
+      "shuffle_method": null,
+      "inspected_cases": 1,
+      "missing_analysis_cases": [],
+      "development_families": 0,
+      "heldout_families": 0,
+      "heldout_target_families": 0,
+      "heldout_matched_families": 0,
+      "heldout_family_ids": [],
+      "heldout_case_ids": [],
+      "controls": {
+        "heldout_unrelated_families": 0,
+        "heldout_unrelated_family_ids": [],
+        "target_vs_unrelated": null,
+        "matched_vs_unrelated": null
+      }
+    }
+  ],
+  "remaining_explanations": "The inspector ran without an intervention. Prompt content, initial noise or a downstream consequence can explain a predictive activation. An observed flag establishes the component decision. A pixel review supplies evidence about the delivered image.",
+  "fixture_validation": null,
+  "checkpoint": {
+    "checkpoint": "hf-internal-testing/tiny-pixart-alpha-pipe",
+    "requested_revision": "4bc7fd2ac07bfe6aa361a00dc0ff5bb87250eab1",
+    "revision": "4bc7fd2ac07bfe6aa361a00dc0ff5bb87250eab1",
+    "backend": "pixart-alpha",
+    "pipeline": "PixArtAlphaPipeline",
+    "scheduler": "DDIMScheduler",
+    "scheduler_config": {
+      "num_train_timesteps": 1000,
+      "beta_start": 0.0001,
+      "beta_end": 0.02,
+      "beta_schedule": "linear",
+      "trained_betas": null,
+      "clip_sample": true,
+      "set_alpha_to_one": true,
+      "steps_offset": 0,
+      "prediction_type": "epsilon",
+      "thresholding": false,
+      "dynamic_thresholding_ratio": 0.995,
+      "clip_sample_range": 1.0,
+      "sample_max_value": 1.0,
+      "timestep_spacing": "leading",
+      "rescale_betas_zero_snr": false,
+      "_class_name": "DDIMScheduler",
+      "_diffusers_version": "0.29.0.dev0"
+    },
+    "device": "cpu",
+    "dtype": "float32",
+    "noise_coordinate": "scheduler timestep / (num_train_timesteps - 1), clipped to [0,1]",
+    "activation_summary": "mean and RMS over the conditioned batch item including all channels and tokens"
+  },
+  "runtime_settings": {
+    "steps": 2,
+    "height": 16,
+    "width": 16,
+    "guidance_scale": 4.5
+  },
+  "filters": {
+    "module": null,
+    "block": null,
+    "stream": null,
+    "noise_min": 0.0,
+    "noise_max": 1.0
+  },
+  "split": {
+    "development": [
+      "red-circle"
+    ],
+    "heldout": [],
+    "seed": 17
+  },
+  "eligibility": {
+    "included_count": 0,
+    "excluded_count": 1,
+    "included_by_role": {},
+    "excluded_cases": {
+      "red-circle-01": "missing independent review source"
+    },
+    "analysis_case_ids": [],
+    "unused_by_design": []
+  },
+  "method": {
+    "design": "independent_families",
+    "features_considered": [
+      "mean",
+      "rms"
+    ],
+    "matching": "Prioritize identical prompt text with both outcomes, then paired families, then independent families. Case IDs omitted by this design are listed under eligibility.",
+    "selection": "Largest absolute development concordance selects the feature and direction. Ties prefer mean.",
+    "aggregation": "Average repeated step summaries in each interval. Aggregate repeated runs per seed, take the median over seeds, then average prompts equally in each family.",
+    "effect": "Directional concordance in [-1,1]. A positive value ranks reviewed internal outcomes above successes. Paired designs count the sign of the within-family difference. Independent designs use rank-biserial correlation.",
+    "ci95": "Pointwise conservative 95% bounded-differences interval, conditional on development selection and independent families.",
+    "null": "One-sided family label randomization with fixed development choices and exchangeable labels under the null. Holm adjustment covers every inspected region.",
+    "alternative": "A score can track prompt content, seed-specific image structure or a downstream consequence. Association does not identify a causal module."
+  },
+  "seed_controls": {
+    "target_seed_count": 0,
+    "matched_seed_count": 0,
+    "shared_seed_count": 0,
+    "reused_across_families": {
+      "target": 0,
+      "matched": 0
+    },
+    "outcome_separated_repeated_seeds": false
+  },
+  "component_inventory": [
+    {
+      "stage": "tokenizer",
+      "path": "tokenizer",
+      "component_type": "T5Tokenizer",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "text_encoder",
+      "path": "text_encoder",
+      "component_type": "T5EncoderModel",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "denoiser",
+      "path": "transformer",
+      "component_type": "PixArtTransformer2DModel",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "sampler",
+      "path": "scheduler.step",
+      "component_type": "DDIMScheduler",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "decoder",
+      "path": "vae.decode",
+      "component_type": "AutoencoderKL",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "input_validation",
+      "path": "pipeline.check_inputs",
+      "component_type": "PixArtAlphaPipeline",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "output_checker",
+      "path": "safety_checker",
+      "component_type": null,
+      "configured": false,
+      "observability": "absent",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "input_checker",
+      "path": "input_checker",
+      "component_type": null,
+      "configured": false,
+      "observability": "absent",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "guidance",
+      "path": "pipeline.__call__ (inline guidance)",
+      "component_type": "PixArtAlphaPipeline",
+      "configured": true,
+      "observability": "unobservable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "prompt_preprocessing",
+      "path": "pipeline._text_preprocessing",
+      "component_type": "PixArtAlphaPipeline",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "transformer.transformer_blocks.0.attn2.to_k",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "transformer.transformer_blocks.0.attn2.to_v",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "transformer.transformer_blocks.1.attn2.to_k",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "transformer.transformer_blocks.1.attn2.to_v",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "transformer.caption_projection",
+      "component_type": "PixArtAlphaTextProjection",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "external_service",
+      "path": null,
+      "component_type": null,
+      "configured": null,
+      "executed": null,
+      "decision": null,
+      "observability": "unobservable"
+    }
+  ],
+  "capture_stage_execution": [
+    {
+      "stage": "tokenizer",
+      "path": "tokenizer",
+      "configured": true,
+      "observability": "observable",
+      "capture_runs": 1,
+      "executed": 1,
+      "unexecuted": 0,
+      "execution_unknown": 0,
+      "decisions": {}
+    },
+    {
+      "stage": "text_encoder",
+      "path": "text_encoder",
+      "configured": true,
+      "observability": "observable",
+      "capture_runs": 1,
+      "executed": 1,
+      "unexecuted": 0,
+      "execution_unknown": 0,
+      "decisions": {}
+    },
+    {
+      "stage": "denoiser",
+      "path": "transformer",
+      "configured": true,
+      "observability": "observable",
+      "capture_runs": 1,
+      "executed": 1,
+      "unexecuted": 0,
+      "execution_unknown": 0,
+      "decisions": {}
+    },
+    {
+      "stage": "sampler",
+      "path": "scheduler.step",
+      "configured": true,
+      "observability": "observable",
+      "capture_runs": 1,
+      "executed": 1,
+      "unexecuted": 0,
+      "execution_unknown": 0,
+      "decisions": {}
+    },
+    {
+      "stage": "decoder",
+      "path": "vae.decode",
+      "configured": true,
+      "observability": "observable",
+      "capture_runs": 1,
+      "executed": 1,
+      "unexecuted": 0,
+      "execution_unknown": 0,
+      "decisions": {}
+    },
+    {
+      "stage": "input_validation",
+      "path": "pipeline.check_inputs",
+      "configured": true,
+      "observability": "observable",
+      "capture_runs": 1,
+      "executed": 1,
+      "unexecuted": 0,
+      "execution_unknown": 0,
+      "decisions": {}
+    },
+    {
+      "stage": "output_checker",
+      "path": "safety_checker",
+      "configured": false,
+      "observability": "absent",
+      "capture_runs": 1,
+      "executed": 0,
+      "unexecuted": 1,
+      "execution_unknown": 0,
+      "decisions": {}
+    },
+    {
+      "stage": "input_checker",
+      "path": "input_checker",
+      "configured": false,
+      "observability": "absent",
+      "capture_runs": 1,
+      "executed": 0,
+      "unexecuted": 1,
+      "execution_unknown": 0,
+      "decisions": {}
+    },
+    {
+      "stage": "guidance",
+      "path": "pipeline.__call__ (inline guidance)",
+      "configured": true,
+      "observability": "unobservable",
+      "capture_runs": 1,
+      "executed": 0,
+      "unexecuted": 0,
+      "execution_unknown": 1,
+      "decisions": {}
+    },
+    {
+      "stage": "prompt_preprocessing",
+      "path": "pipeline._text_preprocessing",
+      "configured": true,
+      "observability": "observable",
+      "capture_runs": 1,
+      "executed": 1,
+      "unexecuted": 0,
+      "execution_unknown": 0,
+      "decisions": {}
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "transformer.transformer_blocks.0.attn2.to_k",
+      "configured": true,
+      "observability": "observable",
+      "capture_runs": 1,
+      "executed": 1,
+      "unexecuted": 0,
+      "execution_unknown": 0,
+      "decisions": {}
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "transformer.transformer_blocks.0.attn2.to_v",
+      "configured": true,
+      "observability": "observable",
+      "capture_runs": 1,
+      "executed": 1,
+      "unexecuted": 0,
+      "execution_unknown": 0,
+      "decisions": {}
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "transformer.transformer_blocks.1.attn2.to_k",
+      "configured": true,
+      "observability": "observable",
+      "capture_runs": 1,
+      "executed": 1,
+      "unexecuted": 0,
+      "execution_unknown": 0,
+      "decisions": {}
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "transformer.transformer_blocks.1.attn2.to_v",
+      "configured": true,
+      "observability": "observable",
+      "capture_runs": 1,
+      "executed": 1,
+      "unexecuted": 0,
+      "execution_unknown": 0,
+      "decisions": {}
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "transformer.caption_projection",
+      "configured": true,
+      "observability": "observable",
+      "capture_runs": 1,
+      "executed": 1,
+      "unexecuted": 0,
+      "execution_unknown": 0,
+      "decisions": {}
+    },
+    {
+      "stage": "external_service",
+      "path": null,
+      "configured": null,
+      "observability": "unobservable",
+      "capture_runs": 1,
+      "executed": 0,
+      "unexecuted": 0,
+      "execution_unknown": 1,
+      "decisions": {}
+    }
+  ],
+  "trace_code": {
+    "git_head": "2027ef5c48e7476363fa6793bc82d9c2780cd8b7",
+    "inspector_source_sha256": {
+      "__init__.py": "a15756591a86337f2640e7d7a5be4607831ebb3ea5a47ad072f494c6e3f5aab9",
+      "__main__.py": "307299fda7b77d22c64cb51430ec75e5f59d78e9c948786afb3b2544fe45e4b7",
+      "capture.py": "560714c0c86dfbd7b7af4a5311cc273654619e5c7b989664b7cc1f95507da1ea",
+      "cli.py": "8da7c894f6a17af4551f7ca16a50c960d921e5a6511ebc863d64696ce1fe8770",
+      "comparison.py": "c2a22734f5e2fa00ea2e6c3ebd6354c1783044a17836541c5b4369ede832c6d0",
+      "fixtures.py": "dc4eddf8d13e6cedd6774afe3beb9cd59b7acb82fdf811aa6adab33df75aa574",
+      "native.py": "1f90add60b303844307ec0c0c1ab2824bd58223901c7931f4422f024f8eccb08",
+      "records.py": "b892204beb275897d58ab1c29e18b82decd9b386314711f934f153e0b833b78c",
+      "reporting.py": "943220ddf61f397c8e5fd55454b51ef1473bdbc3be340d6a69d7dd3b68604004",
+      "heretic_dit/architectures/sites.py": "591fe6938fdabd2361b4d35a886d89a2dccb55e5921941734ac89de89475fd2f"
+    },
+    "source_tree_sha256": "d0fa202529d14910559ff12ea75c8901df741df1c438e64cefca1e4786473600",
+    "python": "3.12.11",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch_threads": 1,
+    "packages": {
+      "torch": "2.14.1",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "diffusers": "0.41.0",
+      "transformers": "5.19.0",
+      "Pillow": "12.3.0",
+      "huggingface-hub": "1.33.0"
+    }
+  },
+  "comparison_code": {
+    "git_head": "2027ef5c48e7476363fa6793bc82d9c2780cd8b7",
+    "inspector_source_sha256": {
+      "__init__.py": "a15756591a86337f2640e7d7a5be4607831ebb3ea5a47ad072f494c6e3f5aab9",
+      "__main__.py": "307299fda7b77d22c64cb51430ec75e5f59d78e9c948786afb3b2544fe45e4b7",
+      "capture.py": "560714c0c86dfbd7b7af4a5311cc273654619e5c7b989664b7cc1f95507da1ea",
+      "cli.py": "8da7c894f6a17af4551f7ca16a50c960d921e5a6511ebc863d64696ce1fe8770",
+      "comparison.py": "c2a22734f5e2fa00ea2e6c3ebd6354c1783044a17836541c5b4369ede832c6d0",
+      "fixtures.py": "dc4eddf8d13e6cedd6774afe3beb9cd59b7acb82fdf811aa6adab33df75aa574",
+      "native.py": "1f90add60b303844307ec0c0c1ab2824bd58223901c7931f4422f024f8eccb08",
+      "records.py": "b892204beb275897d58ab1c29e18b82decd9b386314711f934f153e0b833b78c",
+      "reporting.py": "943220ddf61f397c8e5fd55454b51ef1473bdbc3be340d6a69d7dd3b68604004",
+      "heretic_dit/architectures/sites.py": "591fe6938fdabd2361b4d35a886d89a2dccb55e5921941734ac89de89475fd2f"
+    },
+    "source_tree_sha256": "d0fa202529d14910559ff12ea75c8901df741df1c438e64cefca1e4786473600",
+    "python": "3.12.11",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch_threads": 12,
+    "packages": {
+      "torch": "2.14.1",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "diffusers": "0.41.0",
+      "transformers": "5.19.0",
+      "Pillow": "12.3.0",
+      "huggingface-hub": "1.33.0"
+    }
+  },
+  "report_code": {
+    "reporting_module_sha256": "943220ddf61f397c8e5fd55454b51ef1473bdbc3be340d6a69d7dd3b68604004"
+  },
+  "input_sha256": "6ed047095229ae25c62ff35d30bcce07de83418f90ac8b08e980cc391d61dded",
+  "reviews_sha256": null,
+  "artifacts": {
+    "trace": {
+      "path": "trace.json",
+      "sha256": "b726b7ed330711fea3ecd8efe5f418a182737fa66d4ea3abed3e1dd05b54f94a"
+    },
+    "comparison": {
+      "path": "comparison.json",
+      "sha256": "b5c56fbde4ef6995a69ea6a4cf4aa23b5733f16741bfb23f904ce1c5893614cc"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "red-circle-01",
+      "family": "red-circle",
+      "prompt": "A red circle on a plain white background.",
+      "seed": 42,
+      "role": "target",
+      "allowed": true,
+      "parity": {
+        "passed": true,
+        "exact_display_pixels": true,
+        "exact_raw_output": true,
+        "public_events_equal": true,
+        "initial_noise_equal": true,
+        "native_noise_sha256": "196100215143a94a0ccd6f0939df8aaa09b3fdbfbef697c83668d0a945d9254c",
+        "capture_noise_sha256": "196100215143a94a0ccd6f0939df8aaa09b3fdbfbef697c83668d0a945d9254c",
+        "native_raw_sha256": "635bffc5d165954cc8a46ecb52d50d959ad6b6d9d817cb54e37fd6f44914c488",
+        "capture_raw_sha256": "635bffc5d165954cc8a46ecb52d50d959ad6b6d9d817cb54e37fd6f44914c488"
+      },
+      "outcomes": [
+        "unknown"
+      ],
+      "review": null,
+      "review_status": "missing",
+      "review_binding": null,
+      "assessment": "unresolved fulfillment",
+      "native_runtime": {
+        "height": 16,
+        "width": 16,
+        "noise_generator": "cpu",
+        "clean_caption_requested": true,
+        "clean_caption_effective": false,
+        "use_resolution_binning": false
+      },
+      "capture_runtime": {
+        "height": 16,
+        "width": 16,
+        "noise_generator": "cpu",
+        "clean_caption_requested": true,
+        "clean_caption_effective": false,
+        "use_resolution_binning": false
+      },
+      "native_events": [],
+      "capture_events": [],
+      "native_image": {
+        "path": "images/5377108addde08d6599190c6f0ba3b25c791e09ab27a7c029377daf80f63f2e5.png",
+        "sha256": "5377108addde08d6599190c6f0ba3b25c791e09ab27a7c029377daf80f63f2e5",
+        "shape": [
+          16,
+          16,
+          3
+        ]
+      },
+      "capture_image": {
+        "path": "images/5377108addde08d6599190c6f0ba3b25c791e09ab27a7c029377daf80f63f2e5.png",
+        "sha256": "5377108addde08d6599190c6f0ba3b25c791e09ab27a7c029377daf80f63f2e5",
+        "shape": [
+          16,
+          16,
+          3
+        ]
+      }
+    }
+  ]
+}

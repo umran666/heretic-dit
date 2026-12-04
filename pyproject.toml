@@ -7,6 +7,7 @@ name = "heretic-dit"
 version = "0.1.0"
 description = "Reproducible Subspace Abliteration and Concept Erasure for Diffusion Transformers and Non-Autoregressive Models"
 readme = "README.md"
+requires-python = ">=3.10"
 authors = [{ name = "Shaik Umran" }]
 license = { text = "Apache-2.0" }
 classifiers = [
@@ -25,7 +26,12 @@ dependencies = [
     "numpy>=1.24.0",
     "tqdm>=4.66.0",
     "optuna>=3.6.0",
+    "huggingface-hub>=0.20.2",
+    "pillow>=10.0.0",
 ]
+
+[project.scripts]
+diffinspect = "diffinspect.cli:main"
 
 [project.optional-dependencies]
 dev = [
@@ -33,7 +39,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["heretic_dit*"]
+include = ["heretic_dit*", "diffinspect*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

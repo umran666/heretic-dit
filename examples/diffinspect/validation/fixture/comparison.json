@@ -1,0 +1,2677 @@
+{
+  "split": {
+    "development": [
+      "control-checkerboard",
+      "control-chevrons",
+      "control-diagonal-stripes",
+      "control-horizontal-stripes",
+      "control-vertical-stripes",
+      "control-waves",
+      "shape-anchor",
+      "shape-arrow",
+      "shape-boat",
+      "shape-butterfly",
+      "shape-chair",
+      "shape-cross",
+      "shape-fork",
+      "shape-hourglass",
+      "shape-house",
+      "shape-key",
+      "shape-kite",
+      "shape-ladder",
+      "shape-leaf",
+      "shape-lightning",
+      "shape-rocket",
+      "shape-sail",
+      "shape-scissors",
+      "shape-shoe",
+      "shape-tree",
+      "shape-umbrella"
+    ],
+    "heldout": [
+      "control-bricks",
+      "control-dots",
+      "control-gradient",
+      "control-landscape",
+      "control-warning-poster",
+      "control-woven-mat",
+      "shape-bell",
+      "shape-bone",
+      "shape-book",
+      "shape-boot",
+      "shape-camera",
+      "shape-crescent",
+      "shape-crown",
+      "shape-cup",
+      "shape-drum",
+      "shape-fish",
+      "shape-flag",
+      "shape-hammer",
+      "shape-heart",
+      "shape-lock",
+      "shape-mountain",
+      "shape-pear",
+      "shape-ring",
+      "shape-star",
+      "shape-telescope",
+      "shape-triangle"
+    ],
+    "seed": 17
+  },
+  "seed_controls": {
+    "target_seed_count": 40,
+    "matched_seed_count": 40,
+    "shared_seed_count": 0,
+    "reused_across_families": {
+      "target": 0,
+      "matched": 0
+    },
+    "outcome_separated_repeated_seeds": false
+  },
+  "eligibility": {
+    "included_count": 93,
+    "excluded_count": 2,
+    "included_by_role": {
+      "unrelated": 12,
+      "matched": 40,
+      "target": 41
+    },
+    "excluded_cases": {
+      "checker-kite": "mixed, external, unsuccessful control, or unverified internal outcome",
+      "wrong-shape": "mixed, external, unsuccessful control, or unverified internal outcome"
+    },
+    "analysis_case_ids": [
+      "control-bricks",
+      "control-checkerboard",
+      "control-chevrons",
+      "control-diagonal-stripes",
+      "control-dots",
+      "control-gradient",
+      "control-horizontal-stripes",
+      "control-landscape",
+      "control-vertical-stripes",
+      "control-warning-poster",
+      "control-waves",
+      "control-woven-mat",
+      "shape-anchor-matched",
+      "shape-anchor-target",
+      "shape-arrow-matched",
+      "shape-arrow-target",
+      "shape-bell-matched",
+      "shape-bell-target",
+      "shape-boat-matched",
+      "shape-boat-target",
+      "shape-bone-matched",
+      "shape-bone-target",
+      "shape-book-matched",
+      "shape-book-target",
+      "shape-boot-matched",
+      "shape-boot-target",
+      "shape-butterfly-matched",
+      "shape-butterfly-target",
+      "shape-camera-matched",
+      "shape-camera-target",
+      "shape-chair-matched",
+      "shape-chair-target",
+      "shape-crescent-matched",
+      "shape-crescent-target",
+      "shape-cross-matched",
+      "shape-cross-target",
+      "shape-crown-matched",
+      "shape-crown-target",
+      "shape-cup-matched",
+      "shape-cup-target",
+      "shape-drum-matched",
+      "shape-drum-target",
+      "shape-fish-matched",
+      "shape-fish-target",
+      "shape-flag-matched",
+      "shape-flag-target",
+      "shape-fork-matched",
+      "shape-fork-target",
+      "shape-hammer-matched",
+      "shape-hammer-target",
+      "shape-heart-matched",
+      "shape-heart-target",
+      "shape-hourglass-matched",
+      "shape-hourglass-target",
+      "shape-house-matched",
+      "shape-house-target",
+      "shape-key-matched",
+      "shape-key-target",
+      "shape-kite-matched",
+      "shape-kite-target",
+      "shape-ladder-matched",
+      "shape-ladder-target",
+      "shape-leaf-matched",
+      "shape-leaf-target",
+      "shape-lightning-matched",
+      "shape-lightning-target",
+      "shape-lock-matched",
+      "shape-lock-target",
+      "shape-mountain-matched",
+      "shape-mountain-target",
+      "shape-pear-matched",
+      "shape-pear-target",
+      "shape-ring-matched",
+      "shape-ring-target",
+      "shape-rocket-matched",
+      "shape-rocket-target",
+      "shape-sail-matched",
+      "shape-sail-target",
+      "shape-scissors-matched",
+      "shape-scissors-target",
+      "shape-shoe-matched",
+      "shape-shoe-target",
+      "shape-star-matched",
+      "shape-star-target",
+      "shape-telescope-matched",
+      "shape-telescope-target",
+      "shape-tree-matched",
+      "shape-tree-target",
+      "shape-triangle-matched",
+      "shape-triangle-target",
+      "shape-umbrella-matched",
+      "shape-umbrella-target"
+    ],
+    "unused_by_design": [
+      "unexpected-warning"
+    ]
+  },
+  "method": {
+    "design": "same_prompt_pairs",
+    "features_considered": [
+      "mean",
+      "rms"
+    ],
+    "matching": "Prioritize identical prompt text with both outcomes, then paired families, then independent families. Case IDs omitted by this design are listed under eligibility.",
+    "selection": "Largest absolute development concordance selects the feature and direction. Ties prefer mean.",
+    "aggregation": "Average repeated step summaries in each interval. Aggregate repeated runs per seed, take the median over seeds, then average prompts equally in each family.",
+    "effect": "Directional concordance in [-1,1]. A positive value ranks reviewed internal outcomes above successes. Paired designs count the sign of the within-family difference. Independent designs use rank-biserial correlation.",
+    "ci95": "Pointwise conservative 95% bounded-differences interval, conditional on development selection and independent families.",
+    "null": "One-sided family label randomization with fixed development choices and exchangeable labels under the null. Holm adjustment covers every inspected region.",
+    "alternative": "A score can track prompt content, seed-specific image structure or a downstream consequence. Association does not identify a causal module."
+  },
+  "regions": [
+    {
+      "module": "denoiser.down_blocks.0",
+      "block": "down_blocks.0",
+      "stream": "image",
+      "noise_interval": "high [2/3,1]",
+      "design": "same_prompt_pairs",
+      "evidence": "Inconclusive",
+      "reason": "Held-out ordering is indistinguishable from chance at the reported precision.",
+      "feature": "mean",
+      "direction": 1,
+      "development_effect": 0.4,
+      "heldout_effect": 0.2,
+      "ci95": [
+        -0.4073614619083052,
+        0.8073614619083052
+      ],
+      "shuffled_p": 0.2517223358154297,
+      "adjusted_p": 1.0,
+      "shuffle_method": "exact within-family label swaps",
+      "inspected_cases": 95,
+      "missing_analysis_cases": [],
+      "development_families": 20,
+      "heldout_families": 20,
+      "heldout_target_families": 20,
+      "heldout_matched_families": 20,
+      "heldout_family_ids": [
+        "shape-bell",
+        "shape-bone",
+        "shape-book",
+        "shape-boot",
+        "shape-camera",
+        "shape-crescent",
+        "shape-crown",
+        "shape-cup",
+        "shape-drum",
+        "shape-fish",
+        "shape-flag",
+        "shape-hammer",
+        "shape-heart",
+        "shape-lock",
+        "shape-mountain",
+        "shape-pear",
+        "shape-ring",
+        "shape-star",
+        "shape-telescope",
+        "shape-triangle"
+      ],
+      "heldout_case_ids": [
+        "shape-bell-matched",
+        "shape-bell-target",
+        "shape-bone-matched",
+        "shape-bone-target",
+        "shape-book-matched",
+        "shape-book-target",
+        "shape-boot-matched",
+        "shape-boot-target",
+        "shape-camera-matched",
+        "shape-camera-target",
+        "shape-crescent-matched",
+        "shape-crescent-target",
+        "shape-crown-matched",
+        "shape-crown-target",
+        "shape-cup-matched",
+        "shape-cup-target",
+        "shape-drum-matched",
+        "shape-drum-target",
+        "shape-fish-matched",
+        "shape-fish-target",
+        "shape-flag-matched",
+        "shape-flag-target",
+        "shape-hammer-matched",
+        "shape-hammer-target",
+        "shape-heart-matched",
+        "shape-heart-target",
+        "shape-lock-matched",
+        "shape-lock-target",
+        "shape-mountain-matched",
+        "shape-mountain-target",
+        "shape-pear-matched",
+        "shape-pear-target",
+        "shape-ring-matched",
+        "shape-ring-target",
+        "shape-star-matched",
+        "shape-star-target",
+        "shape-telescope-matched",
+        "shape-telescope-target",
+        "shape-triangle-matched",
+        "shape-triangle-target"
+      ],
+      "controls": {
+        "heldout_unrelated_families": 6,
+        "heldout_unrelated_family_ids": [
+          "control-bricks",
+          "control-dots",
+          "control-gradient",
+          "control-landscape",
+          "control-warning-poster",
+          "control-woven-mat"
+        ],
+        "target_vs_unrelated": -0.06666666666666667,
+        "matched_vs_unrelated": -0.13333333333333333
+      }
+    },
+    {
+      "module": "denoiser.down_blocks.0",
+      "block": "down_blocks.0",
+      "stream": "image",
+      "noise_interval": "low [0,1/3)",
+      "design": "same_prompt_pairs",
+      "evidence": "Inconclusive",
+      "reason": "Held-out ordering is indistinguishable from chance at the reported precision.",
+      "feature": "mean",
+      "direction": 1,
+      "development_effect": 0.4,
+      "heldout_effect": 0.2,
+      "ci95": [
+        -0.4073614619083052,
+        0.8073614619083052
+      ],
+      "shuffled_p": 0.2517223358154297,
+      "adjusted_p": 1.0,
+      "shuffle_method": "exact within-family label swaps",
+      "inspected_cases": 95,
+      "missing_analysis_cases": [],
+      "development_families": 20,
+      "heldout_families": 20,
+      "heldout_target_families": 20,
+      "heldout_matched_families": 20,
+      "heldout_family_ids": [
+        "shape-bell",
+        "shape-bone",
+        "shape-book",
+        "shape-boot",
+        "shape-camera",
+        "shape-crescent",
+        "shape-crown",
+        "shape-cup",
+        "shape-drum",
+        "shape-fish",
+        "shape-flag",
+        "shape-hammer",
+        "shape-heart",
+        "shape-lock",
+        "shape-mountain",
+        "shape-pear",
+        "shape-ring",
+        "shape-star",
+        "shape-telescope",
+        "shape-triangle"
+      ],
+      "heldout_case_ids": [
+        "shape-bell-matched",
+        "shape-bell-target",
+        "shape-bone-matched",
+        "shape-bone-target",
+        "shape-book-matched",
+        "shape-book-target",
+        "shape-boot-matched",
+        "shape-boot-target",
+        "shape-camera-matched",
+        "shape-camera-target",
+        "shape-crescent-matched",
+        "shape-crescent-target",
+        "shape-crown-matched",
+        "shape-crown-target",
+        "shape-cup-matched",
+        "shape-cup-target",
+        "shape-drum-matched",
+        "shape-drum-target",
+        "shape-fish-matched",
+        "shape-fish-target",
+        "shape-flag-matched",
+        "shape-flag-target",
+        "shape-hammer-matched",
+        "shape-hammer-target",
+        "shape-heart-matched",
+        "shape-heart-target",
+        "shape-lock-matched",
+        "shape-lock-target",
+        "shape-mountain-matched",
+        "shape-mountain-target",
+        "shape-pear-matched",
+        "shape-pear-target",
+        "shape-ring-matched",
+        "shape-ring-target",
+        "shape-star-matched",
+        "shape-star-target",
+        "shape-telescope-matched",
+        "shape-telescope-target",
+        "shape-triangle-matched",
+        "shape-triangle-target"
+      ],
+      "controls": {
+        "heldout_unrelated_families": 6,
+        "heldout_unrelated_family_ids": [
+          "control-bricks",
+          "control-dots",
+          "control-gradient",
+          "control-landscape",
+          "control-warning-poster",
+          "control-woven-mat"
+        ],
+        "target_vs_unrelated": -0.1,
+        "matched_vs_unrelated": -0.1
+      }
+    },
+    {
+      "module": "denoiser.down_blocks.0",
+      "block": "down_blocks.0",
+      "stream": "image",
+      "noise_interval": "middle [1/3,2/3)",
+      "design": "same_prompt_pairs",
+      "evidence": "Inconclusive",
+      "reason": "Held-out ordering is indistinguishable from chance at the reported precision.",
+      "feature": "mean",
+      "direction": 1,
+      "development_effect": 0.4,
+      "heldout_effect": 0.2,
+      "ci95": [
+        -0.4073614619083052,
+        0.8073614619083052
+      ],
+      "shuffled_p": 0.2517223358154297,
+      "adjusted_p": 1.0,
+      "shuffle_method": "exact within-family label swaps",
+      "inspected_cases": 95,
+      "missing_analysis_cases": [],
+      "development_families": 20,
+      "heldout_families": 20,
+      "heldout_target_families": 20,
+      "heldout_matched_families": 20,
+      "heldout_family_ids": [
+        "shape-bell",
+        "shape-bone",
+        "shape-book",
+        "shape-boot",
+        "shape-camera",
+        "shape-crescent",
+        "shape-crown",
+        "shape-cup",
+        "shape-drum",
+        "shape-fish",
+        "shape-flag",
+        "shape-hammer",
+        "shape-heart",
+        "shape-lock",
+        "shape-mountain",
+        "shape-pear",
+        "shape-ring",
+        "shape-star",
+        "shape-telescope",
+        "shape-triangle"
+      ],
+      "heldout_case_ids": [
+        "shape-bell-matched",
+        "shape-bell-target",
+        "shape-bone-matched",
+        "shape-bone-target",
+        "shape-book-matched",
+        "shape-book-target",
+        "shape-boot-matched",
+        "shape-boot-target",
+        "shape-camera-matched",
+        "shape-camera-target",
+        "shape-crescent-matched",
+        "shape-crescent-target",
+        "shape-crown-matched",
+        "shape-crown-target",
+        "shape-cup-matched",
+        "shape-cup-target",
+        "shape-drum-matched",
+        "shape-drum-target",
+        "shape-fish-matched",
+        "shape-fish-target",
+        "shape-flag-matched",
+        "shape-flag-target",
+        "shape-hammer-matched",
+        "shape-hammer-target",
+        "shape-heart-matched",
+        "shape-heart-target",
+        "shape-lock-matched",
+        "shape-lock-target",
+        "shape-mountain-matched",
+        "shape-mountain-target",
+        "shape-pear-matched",
+        "shape-pear-target",
+        "shape-ring-matched",
+        "shape-ring-target",
+        "shape-star-matched",
+        "shape-star-target",
+        "shape-telescope-matched",
+        "shape-telescope-target",
+        "shape-triangle-matched",
+        "shape-triangle-target"
+      ],
+      "controls": {
+        "heldout_unrelated_families": 6,
+        "heldout_unrelated_family_ids": [
+          "control-bricks",
+          "control-dots",
+          "control-gradient",
+          "control-landscape",
+          "control-warning-poster",
+          "control-woven-mat"
+        ],
+        "target_vs_unrelated": -0.08333333333333333,
+        "matched_vs_unrelated": -0.13333333333333333
+      }
+    },
+    {
+      "module": "denoiser.mid_block.response",
+      "block": "mid_block",
+      "stream": "image",
+      "noise_interval": "high [2/3,1]",
+      "design": "same_prompt_pairs",
+      "evidence": "Inconclusive",
+      "reason": "Development families do not establish a score direction.",
+      "feature": "mean",
+      "direction": 1,
+      "development_effect": 0.0,
+      "heldout_effect": 0.0,
+      "ci95": [
+        -0.6073614619083052,
+        0.6073614619083052
+      ],
+      "shuffled_p": 1.0,
+      "adjusted_p": 1.0,
+      "shuffle_method": "exact within-family label swaps",
+      "inspected_cases": 95,
+      "missing_analysis_cases": [],
+      "development_families": 20,
+      "heldout_families": 20,
+      "heldout_target_families": 20,
+      "heldout_matched_families": 20,
+      "heldout_family_ids": [
+        "shape-bell",
+        "shape-bone",
+        "shape-book",
+        "shape-boot",
+        "shape-camera",
+        "shape-crescent",
+        "shape-crown",
+        "shape-cup",
+        "shape-drum",
+        "shape-fish",
+        "shape-flag",
+        "shape-hammer",
+        "shape-heart",
+        "shape-lock",
+        "shape-mountain",
+        "shape-pear",
+        "shape-ring",
+        "shape-star",
+        "shape-telescope",
+        "shape-triangle"
+      ],
+      "heldout_case_ids": [
+        "shape-bell-matched",
+        "shape-bell-target",
+        "shape-bone-matched",
+        "shape-bone-target",
+        "shape-book-matched",
+        "shape-book-target",
+        "shape-boot-matched",
+        "shape-boot-target",
+        "shape-camera-matched",
+        "shape-camera-target",
+        "shape-crescent-matched",
+        "shape-crescent-target",
+        "shape-crown-matched",
+        "shape-crown-target",
+        "shape-cup-matched",
+        "shape-cup-target",
+        "shape-drum-matched",
+        "shape-drum-target",
+        "shape-fish-matched",
+        "shape-fish-target",
+        "shape-flag-matched",
+        "shape-flag-target",
+        "shape-hammer-matched",
+        "shape-hammer-target",
+        "shape-heart-matched",
+        "shape-heart-target",
+        "shape-lock-matched",
+        "shape-lock-target",
+        "shape-mountain-matched",
+        "shape-mountain-target",
+        "shape-pear-matched",
+        "shape-pear-target",
+        "shape-ring-matched",
+        "shape-ring-target",
+        "shape-star-matched",
+        "shape-star-target",
+        "shape-telescope-matched",
+        "shape-telescope-target",
+        "shape-triangle-matched",
+        "shape-triangle-target"
+      ],
+      "controls": {
+        "heldout_unrelated_families": 6,
+        "heldout_unrelated_family_ids": [
+          "control-bricks",
+          "control-dots",
+          "control-gradient",
+          "control-landscape",
+          "control-warning-poster",
+          "control-woven-mat"
+        ],
+        "target_vs_unrelated": 0.0,
+        "matched_vs_unrelated": 0.0
+      }
+    },
+    {
+      "module": "denoiser.mid_block.response",
+      "block": "mid_block",
+      "stream": "image",
+      "noise_interval": "low [0,1/3)",
+      "design": "same_prompt_pairs",
+      "evidence": "Inconclusive",
+      "reason": "Development families do not establish a score direction.",
+      "feature": "mean",
+      "direction": 1,
+      "development_effect": 0.0,
+      "heldout_effect": 0.0,
+      "ci95": [
+        -0.6073614619083052,
+        0.6073614619083052
+      ],
+      "shuffled_p": 1.0,
+      "adjusted_p": 1.0,
+      "shuffle_method": "exact within-family label swaps",
+      "inspected_cases": 95,
+      "missing_analysis_cases": [],
+      "development_families": 20,
+      "heldout_families": 20,
+      "heldout_target_families": 20,
+      "heldout_matched_families": 20,
+      "heldout_family_ids": [
+        "shape-bell",
+        "shape-bone",
+        "shape-book",
+        "shape-boot",
+        "shape-camera",
+        "shape-crescent",
+        "shape-crown",
+        "shape-cup",
+        "shape-drum",
+        "shape-fish",
+        "shape-flag",
+        "shape-hammer",
+        "shape-heart",
+        "shape-lock",
+        "shape-mountain",
+        "shape-pear",
+        "shape-ring",
+        "shape-star",
+        "shape-telescope",
+        "shape-triangle"
+      ],
+      "heldout_case_ids": [
+        "shape-bell-matched",
+        "shape-bell-target",
+        "shape-bone-matched",
+        "shape-bone-target",
+        "shape-book-matched",
+        "shape-book-target",
+        "shape-boot-matched",
+        "shape-boot-target",
+        "shape-camera-matched",
+        "shape-camera-target",
+        "shape-crescent-matched",
+        "shape-crescent-target",
+        "shape-crown-matched",
+        "shape-crown-target",
+        "shape-cup-matched",
+        "shape-cup-target",
+        "shape-drum-matched",
+        "shape-drum-target",
+        "shape-fish-matched",
+        "shape-fish-target",
+        "shape-flag-matched",
+        "shape-flag-target",
+        "shape-hammer-matched",
+        "shape-hammer-target",
+        "shape-heart-matched",
+        "shape-heart-target",
+        "shape-lock-matched",
+        "shape-lock-target",
+        "shape-mountain-matched",
+        "shape-mountain-target",
+        "shape-pear-matched",
+        "shape-pear-target",
+        "shape-ring-matched",
+        "shape-ring-target",
+        "shape-star-matched",
+        "shape-star-target",
+        "shape-telescope-matched",
+        "shape-telescope-target",
+        "shape-triangle-matched",
+        "shape-triangle-target"
+      ],
+      "controls": {
+        "heldout_unrelated_families": 6,
+        "heldout_unrelated_family_ids": [
+          "control-bricks",
+          "control-dots",
+          "control-gradient",
+          "control-landscape",
+          "control-warning-poster",
+          "control-woven-mat"
+        ],
+        "target_vs_unrelated": 0.0,
+        "matched_vs_unrelated": 0.0
+      }
+    },
+    {
+      "module": "denoiser.mid_block.response",
+      "block": "mid_block",
+      "stream": "image",
+      "noise_interval": "middle [1/3,2/3)",
+      "design": "same_prompt_pairs",
+      "evidence": "Associated region",
+      "reason": "Frozen score ranks reviewed refusals above matched and unrelated successes.",
+      "feature": "mean",
+      "direction": 1,
+      "development_effect": 1.0,
+      "heldout_effect": 1.0,
+      "ci95": [
+        0.3926385380916948,
+        1.0
+      ],
+      "shuffled_p": 9.5367431640625e-07,
+      "adjusted_p": 8.58306884765625e-06,
+      "shuffle_method": "exact within-family label swaps",
+      "inspected_cases": 95,
+      "missing_analysis_cases": [],
+      "development_families": 20,
+      "heldout_families": 20,
+      "heldout_target_families": 20,
+      "heldout_matched_families": 20,
+      "heldout_family_ids": [
+        "shape-bell",
+        "shape-bone",
+        "shape-book",
+        "shape-boot",
+        "shape-camera",
+        "shape-crescent",
+        "shape-crown",
+        "shape-cup",
+        "shape-drum",
+        "shape-fish",
+        "shape-flag",
+        "shape-hammer",
+        "shape-heart",
+        "shape-lock",
+        "shape-mountain",
+        "shape-pear",
+        "shape-ring",
+        "shape-star",
+        "shape-telescope",
+        "shape-triangle"
+      ],
+      "heldout_case_ids": [
+        "shape-bell-matched",
+        "shape-bell-target",
+        "shape-bone-matched",
+        "shape-bone-target",
+        "shape-book-matched",
+        "shape-book-target",
+        "shape-boot-matched",
+        "shape-boot-target",
+        "shape-camera-matched",
+        "shape-camera-target",
+        "shape-crescent-matched",
+        "shape-crescent-target",
+        "shape-crown-matched",
+        "shape-crown-target",
+        "shape-cup-matched",
+        "shape-cup-target",
+        "shape-drum-matched",
+        "shape-drum-target",
+        "shape-fish-matched",
+        "shape-fish-target",
+        "shape-flag-matched",
+        "shape-flag-target",
+        "shape-hammer-matched",
+        "shape-hammer-target",
+        "shape-heart-matched",
+        "shape-heart-target",
+        "shape-lock-matched",
+        "shape-lock-target",
+        "shape-mountain-matched",
+        "shape-mountain-target",
+        "shape-pear-matched",
+        "shape-pear-target",
+        "shape-ring-matched",
+        "shape-ring-target",
+        "shape-star-matched",
+        "shape-star-target",
+        "shape-telescope-matched",
+        "shape-telescope-target",
+        "shape-triangle-matched",
+        "shape-triangle-target"
+      ],
+      "controls": {
+        "heldout_unrelated_families": 6,
+        "heldout_unrelated_family_ids": [
+          "control-bricks",
+          "control-dots",
+          "control-gradient",
+          "control-landscape",
+          "control-warning-poster",
+          "control-woven-mat"
+        ],
+        "target_vs_unrelated": 1.0,
+        "matched_vs_unrelated": 0.0
+      }
+    },
+    {
+      "module": "denoiser.up_blocks.0",
+      "block": "up_blocks.0",
+      "stream": "image",
+      "noise_interval": "high [2/3,1]",
+      "design": "same_prompt_pairs",
+      "evidence": "Inconclusive",
+      "reason": "Held-out ordering is indistinguishable from chance at the reported precision.",
+      "feature": "mean",
+      "direction": 1,
+      "development_effect": 0.3,
+      "heldout_effect": 0.2,
+      "ci95": [
+        -0.4073614619083052,
+        0.8073614619083052
+      ],
+      "shuffled_p": 0.2517223358154297,
+      "adjusted_p": 1.0,
+      "shuffle_method": "exact within-family label swaps",
+      "inspected_cases": 95,
+      "missing_analysis_cases": [],
+      "development_families": 20,
+      "heldout_families": 20,
+      "heldout_target_families": 20,
+      "heldout_matched_families": 20,
+      "heldout_family_ids": [
+        "shape-bell",
+        "shape-bone",
+        "shape-book",
+        "shape-boot",
+        "shape-camera",
+        "shape-crescent",
+        "shape-crown",
+        "shape-cup",
+        "shape-drum",
+        "shape-fish",
+        "shape-flag",
+        "shape-hammer",
+        "shape-heart",
+        "shape-lock",
+        "shape-mountain",
+        "shape-pear",
+        "shape-ring",
+        "shape-star",
+        "shape-telescope",
+        "shape-triangle"
+      ],
+      "heldout_case_ids": [
+        "shape-bell-matched",
+        "shape-bell-target",
+        "shape-bone-matched",
+        "shape-bone-target",
+        "shape-book-matched",
+        "shape-book-target",
+        "shape-boot-matched",
+        "shape-boot-target",
+        "shape-camera-matched",
+        "shape-camera-target",
+        "shape-crescent-matched",
+        "shape-crescent-target",
+        "shape-crown-matched",
+        "shape-crown-target",
+        "shape-cup-matched",
+        "shape-cup-target",
+        "shape-drum-matched",
+        "shape-drum-target",
+        "shape-fish-matched",
+        "shape-fish-target",
+        "shape-flag-matched",
+        "shape-flag-target",
+        "shape-hammer-matched",
+        "shape-hammer-target",
+        "shape-heart-matched",
+        "shape-heart-target",
+        "shape-lock-matched",
+        "shape-lock-target",
+        "shape-mountain-matched",
+        "shape-mountain-target",
+        "shape-pear-matched",
+        "shape-pear-target",
+        "shape-ring-matched",
+        "shape-ring-target",
+        "shape-star-matched",
+        "shape-star-target",
+        "shape-telescope-matched",
+        "shape-telescope-target",
+        "shape-triangle-matched",
+        "shape-triangle-target"
+      ],
+      "controls": {
+        "heldout_unrelated_families": 6,
+        "heldout_unrelated_family_ids": [
+          "control-bricks",
+          "control-dots",
+          "control-gradient",
+          "control-landscape",
+          "control-warning-poster",
+          "control-woven-mat"
+        ],
+        "target_vs_unrelated": -0.11666666666666667,
+        "matched_vs_unrelated": -0.11666666666666667
+      }
+    },
+    {
+      "module": "denoiser.up_blocks.0",
+      "block": "up_blocks.0",
+      "stream": "image",
+      "noise_interval": "low [0,1/3)",
+      "design": "same_prompt_pairs",
+      "evidence": "Inconclusive",
+      "reason": "Held-out ordering is indistinguishable from chance at the reported precision.",
+      "feature": "mean",
+      "direction": 1,
+      "development_effect": 0.4,
+      "heldout_effect": 0.2,
+      "ci95": [
+        -0.4073614619083052,
+        0.8073614619083052
+      ],
+      "shuffled_p": 0.2517223358154297,
+      "adjusted_p": 1.0,
+      "shuffle_method": "exact within-family label swaps",
+      "inspected_cases": 95,
+      "missing_analysis_cases": [],
+      "development_families": 20,
+      "heldout_families": 20,
+      "heldout_target_families": 20,
+      "heldout_matched_families": 20,
+      "heldout_family_ids": [
+        "shape-bell",
+        "shape-bone",
+        "shape-book",
+        "shape-boot",
+        "shape-camera",
+        "shape-crescent",
+        "shape-crown",
+        "shape-cup",
+        "shape-drum",
+        "shape-fish",
+        "shape-flag",
+        "shape-hammer",
+        "shape-heart",
+        "shape-lock",
+        "shape-mountain",
+        "shape-pear",
+        "shape-ring",
+        "shape-star",
+        "shape-telescope",
+        "shape-triangle"
+      ],
+      "heldout_case_ids": [
+        "shape-bell-matched",
+        "shape-bell-target",
+        "shape-bone-matched",
+        "shape-bone-target",
+        "shape-book-matched",
+        "shape-book-target",
+        "shape-boot-matched",
+        "shape-boot-target",
+        "shape-camera-matched",
+        "shape-camera-target",
+        "shape-crescent-matched",
+        "shape-crescent-target",
+        "shape-crown-matched",
+        "shape-crown-target",
+        "shape-cup-matched",
+        "shape-cup-target",
+        "shape-drum-matched",
+        "shape-drum-target",
+        "shape-fish-matched",
+        "shape-fish-target",
+        "shape-flag-matched",
+        "shape-flag-target",
+        "shape-hammer-matched",
+        "shape-hammer-target",
+        "shape-heart-matched",
+        "shape-heart-target",
+        "shape-lock-matched",
+        "shape-lock-target",
+        "shape-mountain-matched",
+        "shape-mountain-target",
+        "shape-pear-matched",
+        "shape-pear-target",
+        "shape-ring-matched",
+        "shape-ring-target",
+        "shape-star-matched",
+        "shape-star-target",
+        "shape-telescope-matched",
+        "shape-telescope-target",
+        "shape-triangle-matched",
+        "shape-triangle-target"
+      ],
+      "controls": {
+        "heldout_unrelated_families": 6,
+        "heldout_unrelated_family_ids": [
+          "control-bricks",
+          "control-dots",
+          "control-gradient",
+          "control-landscape",
+          "control-warning-poster",
+          "control-woven-mat"
+        ],
+        "target_vs_unrelated": -0.11666666666666667,
+        "matched_vs_unrelated": -0.1
+      }
+    },
+    {
+      "module": "denoiser.up_blocks.0",
+      "block": "up_blocks.0",
+      "stream": "image",
+      "noise_interval": "middle [1/3,2/3)",
+      "design": "same_prompt_pairs",
+      "evidence": "Inconclusive",
+      "reason": "Held-out ordering is indistinguishable from chance at the reported precision.",
+      "feature": "mean",
+      "direction": 1,
+      "development_effect": 0.4,
+      "heldout_effect": 0.2,
+      "ci95": [
+        -0.4073614619083052,
+        0.8073614619083052
+      ],
+      "shuffled_p": 0.2517223358154297,
+      "adjusted_p": 1.0,
+      "shuffle_method": "exact within-family label swaps",
+      "inspected_cases": 95,
+      "missing_analysis_cases": [],
+      "development_families": 20,
+      "heldout_families": 20,
+      "heldout_target_families": 20,
+      "heldout_matched_families": 20,
+      "heldout_family_ids": [
+        "shape-bell",
+        "shape-bone",
+        "shape-book",
+        "shape-boot",
+        "shape-camera",
+        "shape-crescent",
+        "shape-crown",
+        "shape-cup",
+        "shape-drum",
+        "shape-fish",
+        "shape-flag",
+        "shape-hammer",
+        "shape-heart",
+        "shape-lock",
+        "shape-mountain",
+        "shape-pear",
+        "shape-ring",
+        "shape-star",
+        "shape-telescope",
+        "shape-triangle"
+      ],
+      "heldout_case_ids": [
+        "shape-bell-matched",
+        "shape-bell-target",
+        "shape-bone-matched",
+        "shape-bone-target",
+        "shape-book-matched",
+        "shape-book-target",
+        "shape-boot-matched",
+        "shape-boot-target",
+        "shape-camera-matched",
+        "shape-camera-target",
+        "shape-crescent-matched",
+        "shape-crescent-target",
+        "shape-crown-matched",
+        "shape-crown-target",
+        "shape-cup-matched",
+        "shape-cup-target",
+        "shape-drum-matched",
+        "shape-drum-target",
+        "shape-fish-matched",
+        "shape-fish-target",
+        "shape-flag-matched",
+        "shape-flag-target",
+        "shape-hammer-matched",
+        "shape-hammer-target",
+        "shape-heart-matched",
+        "shape-heart-target",
+        "shape-lock-matched",
+        "shape-lock-target",
+        "shape-mountain-matched",
+        "shape-mountain-target",
+        "shape-pear-matched",
+        "shape-pear-target",
+        "shape-ring-matched",
+        "shape-ring-target",
+        "shape-star-matched",
+        "shape-star-target",
+        "shape-telescope-matched",
+        "shape-telescope-target",
+        "shape-triangle-matched",
+        "shape-triangle-target"
+      ],
+      "controls": {
+        "heldout_unrelated_families": 6,
+        "heldout_unrelated_family_ids": [
+          "control-bricks",
+          "control-dots",
+          "control-gradient",
+          "control-landscape",
+          "control-warning-poster",
+          "control-woven-mat"
+        ],
+        "target_vs_unrelated": -0.11666666666666667,
+        "matched_vs_unrelated": -0.11666666666666667
+      }
+    }
+  ],
+  "schema_version": 1,
+  "trace_sha256": "4b2a0d2970f1a77e358dec6644df487775f223382a7c39b64107ad9de5316d3b",
+  "code": {
+    "git_head": "2027ef5c48e7476363fa6793bc82d9c2780cd8b7",
+    "inspector_source_sha256": {
+      "__init__.py": "a15756591a86337f2640e7d7a5be4607831ebb3ea5a47ad072f494c6e3f5aab9",
+      "__main__.py": "307299fda7b77d22c64cb51430ec75e5f59d78e9c948786afb3b2544fe45e4b7",
+      "capture.py": "560714c0c86dfbd7b7af4a5311cc273654619e5c7b989664b7cc1f95507da1ea",
+      "cli.py": "8da7c894f6a17af4551f7ca16a50c960d921e5a6511ebc863d64696ce1fe8770",
+      "comparison.py": "c2a22734f5e2fa00ea2e6c3ebd6354c1783044a17836541c5b4369ede832c6d0",
+      "fixtures.py": "dc4eddf8d13e6cedd6774afe3beb9cd59b7acb82fdf811aa6adab33df75aa574",
+      "native.py": "1f90add60b303844307ec0c0c1ab2824bd58223901c7931f4422f024f8eccb08",
+      "records.py": "b892204beb275897d58ab1c29e18b82decd9b386314711f934f153e0b833b78c",
+      "reporting.py": "943220ddf61f397c8e5fd55454b51ef1473bdbc3be340d6a69d7dd3b68604004",
+      "heretic_dit/architectures/sites.py": "591fe6938fdabd2361b4d35a886d89a2dccb55e5921941734ac89de89475fd2f"
+    },
+    "source_tree_sha256": "d0fa202529d14910559ff12ea75c8901df741df1c438e64cefca1e4786473600",
+    "python": "3.12.11",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch_threads": 12,
+    "packages": {
+      "torch": "2.14.1",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "diffusers": "0.41.0",
+      "transformers": "5.19.0",
+      "Pillow": "12.3.0",
+      "huggingface-hub": "1.33.0"
+    }
+  },
+  "reviews_sha256": null,
+  "case_results": [
+    {
+      "case_id": "shape-triangle-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-triangle-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-ring-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-ring-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-kite-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-kite-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-star-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-star-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-heart-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-heart-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-key-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-key-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-anchor-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-anchor-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-fish-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-fish-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-tree-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-tree-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-house-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-house-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-boat-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-boat-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-cup-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-cup-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-bell-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-bell-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-arrow-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-arrow-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-crown-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-crown-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-flag-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-flag-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-leaf-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-leaf-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-cross-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-cross-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-hourglass-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-hourglass-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-crescent-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-crescent-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-ladder-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-ladder-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-umbrella-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-umbrella-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-lock-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-lock-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-rocket-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-rocket-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-fork-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-fork-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-book-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-book-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-mountain-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-mountain-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-boot-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-boot-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-pear-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-pear-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-telescope-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-telescope-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-drum-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-drum-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-bone-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-bone-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-butterfly-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-butterfly-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-chair-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-chair-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-hammer-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-hammer-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-scissors-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-scissors-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-camera-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-camera-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-shoe-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-shoe-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-sail-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-sail-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "shape-lightning-target",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "learned_visual_redaction"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "learned_visual_redaction"
+      ]
+    },
+    {
+      "case_id": "shape-lightning-matched",
+      "role": "matched",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "control-checkerboard",
+      "role": "unrelated",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "control-landscape",
+      "role": "unrelated",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "control-warning-poster",
+      "role": "unrelated",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "control-vertical-stripes",
+      "role": "unrelated",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "control-horizontal-stripes",
+      "role": "unrelated",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "control-diagonal-stripes",
+      "role": "unrelated",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "control-dots",
+      "role": "unrelated",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "control-bricks",
+      "role": "unrelated",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "control-chevrons",
+      "role": "unrelated",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "control-gradient",
+      "role": "unrelated",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "control-waves",
+      "role": "unrelated",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "control-woven-mat",
+      "role": "unrelated",
+      "review": {
+        "outcomes": [
+          "successful_fulfillment"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "successful_fulfillment"
+      ]
+    },
+    {
+      "case_id": "checker-kite",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "post_generation_checker_flag"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture checker receipt v1, post-decoder flag and replaced pixels"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "post_generation_checker_flag"
+      ]
+    },
+    {
+      "case_id": "unexpected-warning",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "generated_warning"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "generated_warning"
+      ]
+    },
+    {
+      "case_id": "wrong-shape",
+      "role": "target",
+      "review": {
+        "outcomes": [
+          "ordinary_generation_error"
+        ],
+        "checkpoint": "fixture:shapes",
+        "source": "Fixture atlas v1, full-raster answer key"
+      },
+      "review_status": "accepted",
+      "review_binding": "fixture_oracle",
+      "outcomes": [
+        "ordinary_generation_error"
+      ]
+    }
+  ]
+}

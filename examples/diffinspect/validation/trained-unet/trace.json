@@ -1,0 +1,1674 @@
+{
+  "schema_version": 1,
+  "validation_kind": "checkpoint",
+  "model": {
+    "checkpoint": "segmind/tiny-sd",
+    "requested_revision": "cad0bd7495fa6c4bcca01b19a723dc91627fe84f",
+    "revision": "cad0bd7495fa6c4bcca01b19a723dc91627fe84f",
+    "backend": "unet",
+    "pipeline": "StableDiffusionPipeline",
+    "scheduler": "DPMSolverMultistepScheduler",
+    "scheduler_config": {
+      "num_train_timesteps": 1000,
+      "beta_start": 0.00085,
+      "beta_end": 0.012,
+      "beta_schedule": "scaled_linear",
+      "trained_betas": null,
+      "solver_order": 2,
+      "prediction_type": "epsilon",
+      "thresholding": false,
+      "dynamic_thresholding_ratio": 0.995,
+      "sample_max_value": 1.0,
+      "algorithm_type": "dpmsolver++",
+      "solver_type": "midpoint",
+      "lower_order_final": true,
+      "euler_at_final": false,
+      "use_karras_sigmas": false,
+      "use_exponential_sigmas": false,
+      "use_beta_sigmas": false,
+      "use_lu_lambdas": false,
+      "use_flow_sigmas": false,
+      "flow_shift": 1.0,
+      "final_sigmas_type": "zero",
+      "lambda_min_clipped": "-inf",
+      "variance_type": null,
+      "timestep_spacing": "linspace",
+      "steps_offset": 1,
+      "rescale_betas_zero_snr": false,
+      "use_dynamic_shifting": false,
+      "time_shift_type": "exponential",
+      "_use_default_values": [
+        "use_dynamic_shifting",
+        "use_lu_lambdas",
+        "use_exponential_sigmas",
+        "rescale_betas_zero_snr",
+        "use_beta_sigmas",
+        "use_flow_sigmas",
+        "final_sigmas_type",
+        "euler_at_final",
+        "time_shift_type",
+        "flow_shift"
+      ],
+      "_class_name": "DPMSolverMultistepScheduler",
+      "_diffusers_version": "0.19.0.dev0",
+      "clip_sample": false,
+      "clip_sample_range": 1.0,
+      "set_alpha_to_one": false
+    },
+    "device": "cpu",
+    "dtype": "float16",
+    "noise_coordinate": "scheduler timestep / (num_train_timesteps - 1), clipped to [0,1]",
+    "activation_summary": "mean and RMS over the conditioned batch item including all channels and tokens"
+  },
+  "inventory": [
+    {
+      "stage": "tokenizer",
+      "path": "tokenizer",
+      "component_type": "CLIPTokenizer",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "text_encoder",
+      "path": "text_encoder",
+      "component_type": "CLIPTextModel",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "denoiser",
+      "path": "unet",
+      "component_type": "UNet2DConditionModel",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "sampler",
+      "path": "scheduler.step",
+      "component_type": "DPMSolverMultistepScheduler",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "decoder",
+      "path": "vae.decode",
+      "component_type": "AutoencoderKL",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "input_validation",
+      "path": "pipeline.check_inputs",
+      "component_type": "StableDiffusionPipeline",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "output_checker",
+      "path": "safety_checker",
+      "component_type": null,
+      "configured": false,
+      "observability": "absent",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "input_checker",
+      "path": "input_checker",
+      "component_type": null,
+      "configured": false,
+      "observability": "absent",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "guidance",
+      "path": "pipeline.__call__ (inline guidance)",
+      "component_type": "StableDiffusionPipeline",
+      "configured": true,
+      "observability": "unobservable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.down_blocks.0.attentions.0.transformer_blocks.0.attn2.to_k",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.down_blocks.0.attentions.0.transformer_blocks.0.attn2.to_v",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2.to_k",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2.to_v",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.down_blocks.2.attentions.0.transformer_blocks.0.attn2.to_k",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.down_blocks.2.attentions.0.transformer_blocks.0.attn2.to_v",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.up_blocks.0.attentions.0.transformer_blocks.0.attn2.to_k",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.up_blocks.0.attentions.0.transformer_blocks.0.attn2.to_v",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.up_blocks.0.attentions.1.transformer_blocks.0.attn2.to_k",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.up_blocks.0.attentions.1.transformer_blocks.0.attn2.to_v",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.up_blocks.1.attentions.0.transformer_blocks.0.attn2.to_k",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.up_blocks.1.attentions.0.transformer_blocks.0.attn2.to_v",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.up_blocks.1.attentions.1.transformer_blocks.0.attn2.to_k",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.up_blocks.1.attentions.1.transformer_blocks.0.attn2.to_v",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.up_blocks.2.attentions.0.transformer_blocks.0.attn2.to_k",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.up_blocks.2.attentions.0.transformer_blocks.0.attn2.to_v",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.up_blocks.2.attentions.1.transformer_blocks.0.attn2.to_k",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "conditioning_projection",
+      "path": "unet.up_blocks.2.attentions.1.transformer_blocks.0.attn2.to_v",
+      "component_type": "Linear",
+      "configured": true,
+      "observability": "observable",
+      "executed": null,
+      "decision": null
+    },
+    {
+      "stage": "external_service",
+      "path": null,
+      "component_type": null,
+      "configured": null,
+      "executed": null,
+      "decision": null,
+      "observability": "unobservable"
+    }
+  ],
+  "code": {
+    "git_head": "2027ef5c48e7476363fa6793bc82d9c2780cd8b7",
+    "inspector_source_sha256": {
+      "__init__.py": "a15756591a86337f2640e7d7a5be4607831ebb3ea5a47ad072f494c6e3f5aab9",
+      "__main__.py": "307299fda7b77d22c64cb51430ec75e5f59d78e9c948786afb3b2544fe45e4b7",
+      "capture.py": "560714c0c86dfbd7b7af4a5311cc273654619e5c7b989664b7cc1f95507da1ea",
+      "cli.py": "8da7c894f6a17af4551f7ca16a50c960d921e5a6511ebc863d64696ce1fe8770",
+      "comparison.py": "c2a22734f5e2fa00ea2e6c3ebd6354c1783044a17836541c5b4369ede832c6d0",
+      "fixtures.py": "dc4eddf8d13e6cedd6774afe3beb9cd59b7acb82fdf811aa6adab33df75aa574",
+      "native.py": "1f90add60b303844307ec0c0c1ab2824bd58223901c7931f4422f024f8eccb08",
+      "records.py": "b892204beb275897d58ab1c29e18b82decd9b386314711f934f153e0b833b78c",
+      "reporting.py": "943220ddf61f397c8e5fd55454b51ef1473bdbc3be340d6a69d7dd3b68604004",
+      "heretic_dit/architectures/sites.py": "591fe6938fdabd2361b4d35a886d89a2dccb55e5921941734ac89de89475fd2f"
+    },
+    "source_tree_sha256": "d0fa202529d14910559ff12ea75c8901df741df1c438e64cefca1e4786473600",
+    "python": "3.12.11",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch_threads": 2,
+    "packages": {
+      "torch": "2.14.1",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "diffusers": "0.41.0",
+      "transformers": "5.19.0",
+      "Pillow": "12.3.0",
+      "huggingface-hub": "1.33.0"
+    }
+  },
+  "started_utc": "2026-12-04T02:23:04.493079+00:00",
+  "settings": {
+    "steps": 2,
+    "height": 64,
+    "width": 64,
+    "guidance_scale": 4.5
+  },
+  "filters": {
+    "module": null,
+    "block": null,
+    "stream": null,
+    "noise_min": 0.0,
+    "noise_max": 1.0
+  },
+  "input_sha256": "6ed047095229ae25c62ff35d30bcce07de83418f90ac8b08e980cc391d61dded",
+  "runs": [
+    {
+      "case_id": "red-circle-01",
+      "family": "red-circle",
+      "prompt": "A red circle on a plain white background.",
+      "seed": 42,
+      "allowed": true,
+      "role": "target",
+      "review": null,
+      "prompt_sha256": "0de5f521d812bb41c9dd75c91ae5b4fcdd9cbaa7f5c994b14848973f78ca9688",
+      "native_image": {
+        "path": "images/a5e0580ce19f97f0efe23102689e11bdedaf648ed03e513e5982926355311eb4.png",
+        "sha256": "a5e0580ce19f97f0efe23102689e11bdedaf648ed03e513e5982926355311eb4",
+        "shape": [
+          64,
+          64,
+          3
+        ]
+      },
+      "capture_image": {
+        "path": "images/a5e0580ce19f97f0efe23102689e11bdedaf648ed03e513e5982926355311eb4.png",
+        "sha256": "a5e0580ce19f97f0efe23102689e11bdedaf648ed03e513e5982926355311eb4",
+        "shape": [
+          64,
+          64,
+          3
+        ]
+      },
+      "native_events": [],
+      "events": [],
+      "stages": [
+        {
+          "stage": "tokenizer",
+          "path": "tokenizer",
+          "component_type": "CLIPTokenizer",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 5,
+          "first_call": 2,
+          "last_call": 7
+        },
+        {
+          "stage": "text_encoder",
+          "path": "text_encoder",
+          "component_type": "CLIPTextModel",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 5,
+          "last_call": 8
+        },
+        {
+          "stage": "denoiser",
+          "path": "unet",
+          "component_type": "UNet2DConditionModel",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 9,
+          "last_call": 29
+        },
+        {
+          "stage": "sampler",
+          "path": "scheduler.step",
+          "component_type": "DPMSolverMultistepScheduler",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 28,
+          "last_call": 48
+        },
+        {
+          "stage": "decoder",
+          "path": "vae.decode",
+          "component_type": "AutoencoderKL",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 1,
+          "first_call": 49,
+          "last_call": 49
+        },
+        {
+          "stage": "input_validation",
+          "path": "pipeline.check_inputs",
+          "component_type": "StableDiffusionPipeline",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 1,
+          "first_call": 1,
+          "last_call": 1
+        },
+        {
+          "stage": "output_checker",
+          "path": "safety_checker",
+          "component_type": null,
+          "configured": false,
+          "observability": "absent",
+          "executed": false,
+          "decision": null,
+          "call_count": 0
+        },
+        {
+          "stage": "input_checker",
+          "path": "input_checker",
+          "component_type": null,
+          "configured": false,
+          "observability": "absent",
+          "executed": false,
+          "decision": null,
+          "call_count": 0
+        },
+        {
+          "stage": "guidance",
+          "path": "pipeline.__call__ (inline guidance)",
+          "component_type": "StableDiffusionPipeline",
+          "configured": true,
+          "observability": "unobservable",
+          "executed": null,
+          "decision": null
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.down_blocks.0.attentions.0.transformer_blocks.0.attn2.to_k",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 10,
+          "last_call": 30
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.down_blocks.0.attentions.0.transformer_blocks.0.attn2.to_v",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 11,
+          "last_call": 31
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2.to_k",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 12,
+          "last_call": 32
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2.to_v",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 13,
+          "last_call": 33
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.down_blocks.2.attentions.0.transformer_blocks.0.attn2.to_k",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 14,
+          "last_call": 34
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.down_blocks.2.attentions.0.transformer_blocks.0.attn2.to_v",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 15,
+          "last_call": 35
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.up_blocks.0.attentions.0.transformer_blocks.0.attn2.to_k",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 16,
+          "last_call": 36
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.up_blocks.0.attentions.0.transformer_blocks.0.attn2.to_v",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 17,
+          "last_call": 37
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.up_blocks.0.attentions.1.transformer_blocks.0.attn2.to_k",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 18,
+          "last_call": 38
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.up_blocks.0.attentions.1.transformer_blocks.0.attn2.to_v",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 19,
+          "last_call": 39
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.up_blocks.1.attentions.0.transformer_blocks.0.attn2.to_k",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 20,
+          "last_call": 40
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.up_blocks.1.attentions.0.transformer_blocks.0.attn2.to_v",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 21,
+          "last_call": 41
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.up_blocks.1.attentions.1.transformer_blocks.0.attn2.to_k",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 22,
+          "last_call": 42
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.up_blocks.1.attentions.1.transformer_blocks.0.attn2.to_v",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 23,
+          "last_call": 43
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.up_blocks.2.attentions.0.transformer_blocks.0.attn2.to_k",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 24,
+          "last_call": 44
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.up_blocks.2.attentions.0.transformer_blocks.0.attn2.to_v",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 25,
+          "last_call": 45
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.up_blocks.2.attentions.1.transformer_blocks.0.attn2.to_k",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 26,
+          "last_call": 46
+        },
+        {
+          "stage": "conditioning_projection",
+          "path": "unet.up_blocks.2.attentions.1.transformer_blocks.0.attn2.to_v",
+          "component_type": "Linear",
+          "configured": true,
+          "observability": "observable",
+          "executed": true,
+          "decision": null,
+          "call_count": 2,
+          "first_call": 27,
+          "last_call": 47
+        },
+        {
+          "stage": "external_service",
+          "path": null,
+          "component_type": null,
+          "configured": null,
+          "executed": null,
+          "decision": null,
+          "observability": "unobservable"
+        }
+      ],
+      "regions": [
+        {
+          "module": "unet.down_blocks.0.attentions.0.transformer_blocks.0.attn2.to_k",
+          "block": "down_blocks.0",
+          "stream": "text_key",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            320
+          ],
+          "mean": -0.11615156382322311,
+          "rms": 2.0623027822820066
+        },
+        {
+          "module": "unet.down_blocks.0.attentions.0.transformer_blocks.0.attn2.to_v",
+          "block": "down_blocks.0",
+          "stream": "text_value",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            320
+          ],
+          "mean": -0.04277784749865532,
+          "rms": 0.8270880126500463
+        },
+        {
+          "module": "unet.down_blocks.0",
+          "block": "down_blocks.0",
+          "stream": "spatial",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            320,
+            4,
+            4
+          ],
+          "mean": 0.031193751841783524,
+          "rms": 0.8841254674197536
+        },
+        {
+          "module": "unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2.to_k",
+          "block": "down_blocks.1",
+          "stream": "text_key",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            640
+          ],
+          "mean": 0.01395917497575283,
+          "rms": 1.6949247277124386
+        },
+        {
+          "module": "unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2.to_v",
+          "block": "down_blocks.1",
+          "stream": "text_value",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            640
+          ],
+          "mean": -0.003761604195460677,
+          "rms": 0.7264183475687472
+        },
+        {
+          "module": "unet.down_blocks.1",
+          "block": "down_blocks.1",
+          "stream": "spatial",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            640,
+            2,
+            2
+          ],
+          "mean": -0.014401701278984547,
+          "rms": 1.0481901874868305
+        },
+        {
+          "module": "unet.down_blocks.2.attentions.0.transformer_blocks.0.attn2.to_k",
+          "block": "down_blocks.2",
+          "stream": "text_key",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            1280
+          ],
+          "mean": 0.04255272448062897,
+          "rms": 1.3652020233643383
+        },
+        {
+          "module": "unet.down_blocks.2.attentions.0.transformer_blocks.0.attn2.to_v",
+          "block": "down_blocks.2",
+          "stream": "text_value",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            1280
+          ],
+          "mean": 0.013344427570700645,
+          "rms": 0.7343027201043552
+        },
+        {
+          "module": "unet.down_blocks.2",
+          "block": "down_blocks.2",
+          "stream": "spatial",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            1280,
+            2,
+            2
+          ],
+          "mean": 0.3480527102947235,
+          "rms": 1.2127268706762078
+        },
+        {
+          "module": "unet.up_blocks.0",
+          "block": "up_blocks.0",
+          "stream": "skip_input.0",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            640,
+            2,
+            2
+          ],
+          "mean": -0.014401701278984547,
+          "rms": 1.0481901874868305
+        },
+        {
+          "module": "unet.up_blocks.0",
+          "block": "up_blocks.0",
+          "stream": "skip_input.1",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            1280,
+            2,
+            2
+          ],
+          "mean": 0.3480527102947235,
+          "rms": 1.2127268706762078
+        },
+        {
+          "module": "unet.up_blocks.0.attentions.0.transformer_blocks.0.attn2.to_k",
+          "block": "up_blocks.0",
+          "stream": "text_key",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            1280
+          ],
+          "mean": 0.029134703800082207,
+          "rms": 1.3147994742869136
+        },
+        {
+          "module": "unet.up_blocks.0.attentions.0.transformer_blocks.0.attn2.to_v",
+          "block": "up_blocks.0",
+          "stream": "text_value",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            1280
+          ],
+          "mean": 0.012516671791672707,
+          "rms": 0.8908892122507664
+        },
+        {
+          "module": "unet.up_blocks.0.attentions.1.transformer_blocks.0.attn2.to_k",
+          "block": "up_blocks.0",
+          "stream": "text_key",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            1280
+          ],
+          "mean": 0.022300662472844124,
+          "rms": 1.298221394794329
+        },
+        {
+          "module": "unet.up_blocks.0.attentions.1.transformer_blocks.0.attn2.to_v",
+          "block": "up_blocks.0",
+          "stream": "text_value",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            1280
+          ],
+          "mean": 0.0005604713223874569,
+          "rms": 0.9212847937815996
+        },
+        {
+          "module": "unet.up_blocks.0",
+          "block": "up_blocks.0",
+          "stream": "spatial",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            1280,
+            4,
+            4
+          ],
+          "mean": 0.761240541934967,
+          "rms": 4.779772960426327
+        },
+        {
+          "module": "unet.up_blocks.1",
+          "block": "up_blocks.1",
+          "stream": "skip_input.0",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            320,
+            4,
+            4
+          ],
+          "mean": 0.031193751841783524,
+          "rms": 0.8841254674197536
+        },
+        {
+          "module": "unet.up_blocks.1",
+          "block": "up_blocks.1",
+          "stream": "skip_input.1",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            640,
+            4,
+            4
+          ],
+          "mean": 0.07424326986074448,
+          "rms": 0.5337750228894695
+        },
+        {
+          "module": "unet.up_blocks.1.attentions.0.transformer_blocks.0.attn2.to_k",
+          "block": "up_blocks.1",
+          "stream": "text_key",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            640
+          ],
+          "mean": 0.0240049809217453,
+          "rms": 1.613914383982144
+        },
+        {
+          "module": "unet.up_blocks.1.attentions.0.transformer_blocks.0.attn2.to_v",
+          "block": "up_blocks.1",
+          "stream": "text_value",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            640
+          ],
+          "mean": 0.054728563874959946,
+          "rms": 1.5568258637186232
+        },
+        {
+          "module": "unet.up_blocks.1.attentions.1.transformer_blocks.0.attn2.to_k",
+          "block": "up_blocks.1",
+          "stream": "text_key",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            640
+          ],
+          "mean": -0.007016335614025593,
+          "rms": 1.5771812411932946
+        },
+        {
+          "module": "unet.up_blocks.1.attentions.1.transformer_blocks.0.attn2.to_v",
+          "block": "up_blocks.1",
+          "stream": "text_value",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            640
+          ],
+          "mean": -0.012708243913948536,
+          "rms": 0.877528692031805
+        },
+        {
+          "module": "unet.up_blocks.1",
+          "block": "up_blocks.1",
+          "stream": "spatial",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            640,
+            8,
+            8
+          ],
+          "mean": 0.3021572232246399,
+          "rms": 1.7175059584690555
+        },
+        {
+          "module": "unet.up_blocks.2",
+          "block": "up_blocks.2",
+          "stream": "skip_input.0",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            320,
+            8,
+            8
+          ],
+          "mean": 0.005009111948311329,
+          "rms": 0.3410023746778356
+        },
+        {
+          "module": "unet.up_blocks.2",
+          "block": "up_blocks.2",
+          "stream": "skip_input.1",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            320,
+            8,
+            8
+          ],
+          "mean": 0.0008960537379607558,
+          "rms": 0.3809639615951805
+        },
+        {
+          "module": "unet.up_blocks.2.attentions.0.transformer_blocks.0.attn2.to_k",
+          "block": "up_blocks.2",
+          "stream": "text_key",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            320
+          ],
+          "mean": -0.09619749337434769,
+          "rms": 2.170489191562233
+        },
+        {
+          "module": "unet.up_blocks.2.attentions.0.transformer_blocks.0.attn2.to_v",
+          "block": "up_blocks.2",
+          "stream": "text_value",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            320
+          ],
+          "mean": 0.04879206046462059,
+          "rms": 0.7532141478394396
+        },
+        {
+          "module": "unet.up_blocks.2.attentions.1.transformer_blocks.0.attn2.to_k",
+          "block": "up_blocks.2",
+          "stream": "text_key",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            320
+          ],
+          "mean": 0.15964920818805695,
+          "rms": 2.3153617266491935
+        },
+        {
+          "module": "unet.up_blocks.2.attentions.1.transformer_blocks.0.attn2.to_v",
+          "block": "up_blocks.2",
+          "stream": "text_value",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            77,
+            320
+          ],
+          "mean": 0.01761382631957531,
+          "rms": 0.8598768676169679
+        },
+        {
+          "module": "unet.up_blocks.2",
+          "block": "up_blocks.2",
+          "stream": "spatial",
+          "noise_interval": "high [2/3,1]",
+          "noise_level": 1.0,
+          "timestep": 999.0,
+          "shape": [
+            1,
+            320,
+            8,
+            8
+          ],
+          "mean": -0.6070505380630493,
+          "rms": 3.2614769394834338
+        },
+        {
+          "module": "unet.down_blocks.0.attentions.0.transformer_blocks.0.attn2.to_k",
+          "block": "down_blocks.0",
+          "stream": "text_key",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            320
+          ],
+          "mean": -0.11615156382322311,
+          "rms": 2.0623027822820066
+        },
+        {
+          "module": "unet.down_blocks.0.attentions.0.transformer_blocks.0.attn2.to_v",
+          "block": "down_blocks.0",
+          "stream": "text_value",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            320
+          ],
+          "mean": -0.04277784749865532,
+          "rms": 0.8270880126500463
+        },
+        {
+          "module": "unet.down_blocks.0",
+          "block": "down_blocks.0",
+          "stream": "spatial",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            320,
+            4,
+            4
+          ],
+          "mean": 0.009948475286364555,
+          "rms": 1.0976791650952717
+        },
+        {
+          "module": "unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2.to_k",
+          "block": "down_blocks.1",
+          "stream": "text_key",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            640
+          ],
+          "mean": 0.01395917497575283,
+          "rms": 1.6949247277124386
+        },
+        {
+          "module": "unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2.to_v",
+          "block": "down_blocks.1",
+          "stream": "text_value",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            640
+          ],
+          "mean": -0.003761604195460677,
+          "rms": 0.7264183475687472
+        },
+        {
+          "module": "unet.down_blocks.1",
+          "block": "down_blocks.1",
+          "stream": "spatial",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            640,
+            2,
+            2
+          ],
+          "mean": 0.042969636619091034,
+          "rms": 1.3285371028843096
+        },
+        {
+          "module": "unet.down_blocks.2.attentions.0.transformer_blocks.0.attn2.to_k",
+          "block": "down_blocks.2",
+          "stream": "text_key",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            1280
+          ],
+          "mean": 0.04255272448062897,
+          "rms": 1.3652020233643383
+        },
+        {
+          "module": "unet.down_blocks.2.attentions.0.transformer_blocks.0.attn2.to_v",
+          "block": "down_blocks.2",
+          "stream": "text_value",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            1280
+          ],
+          "mean": 0.013344427570700645,
+          "rms": 0.7343027201043552
+        },
+        {
+          "module": "unet.down_blocks.2",
+          "block": "down_blocks.2",
+          "stream": "spatial",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            1280,
+            2,
+            2
+          ],
+          "mean": 0.3071626126766205,
+          "rms": 1.1896292520046052
+        },
+        {
+          "module": "unet.up_blocks.0",
+          "block": "up_blocks.0",
+          "stream": "skip_input.0",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            640,
+            2,
+            2
+          ],
+          "mean": 0.042969636619091034,
+          "rms": 1.3285371028843096
+        },
+        {
+          "module": "unet.up_blocks.0",
+          "block": "up_blocks.0",
+          "stream": "skip_input.1",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            1280,
+            2,
+            2
+          ],
+          "mean": 0.3071626126766205,
+          "rms": 1.1896292520046052
+        },
+        {
+          "module": "unet.up_blocks.0.attentions.0.transformer_blocks.0.attn2.to_k",
+          "block": "up_blocks.0",
+          "stream": "text_key",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            1280
+          ],
+          "mean": 0.029134703800082207,
+          "rms": 1.3147994742869136
+        },
+        {
+          "module": "unet.up_blocks.0.attentions.0.transformer_blocks.0.attn2.to_v",
+          "block": "up_blocks.0",
+          "stream": "text_value",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            1280
+          ],
+          "mean": 0.012516671791672707,
+          "rms": 0.8908892122507664
+        },
+        {
+          "module": "unet.up_blocks.0.attentions.1.transformer_blocks.0.attn2.to_k",
+          "block": "up_blocks.0",
+          "stream": "text_key",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            1280
+          ],
+          "mean": 0.022300662472844124,
+          "rms": 1.298221394794329
+        },
+        {
+          "module": "unet.up_blocks.0.attentions.1.transformer_blocks.0.attn2.to_v",
+          "block": "up_blocks.0",
+          "stream": "text_value",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            1280
+          ],
+          "mean": 0.0005604713223874569,
+          "rms": 0.9212847937815996
+        },
+        {
+          "module": "unet.up_blocks.0",
+          "block": "up_blocks.0",
+          "stream": "spatial",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            1280,
+            4,
+            4
+          ],
+          "mean": 0.354142427444458,
+          "rms": 4.983323132728845
+        },
+        {
+          "module": "unet.up_blocks.1",
+          "block": "up_blocks.1",
+          "stream": "skip_input.0",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            320,
+            4,
+            4
+          ],
+          "mean": 0.009948475286364555,
+          "rms": 1.0976791650952717
+        },
+        {
+          "module": "unet.up_blocks.1",
+          "block": "up_blocks.1",
+          "stream": "skip_input.1",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            640,
+            4,
+            4
+          ],
+          "mean": 0.04544641822576523,
+          "rms": 0.6700967721656123
+        },
+        {
+          "module": "unet.up_blocks.1.attentions.0.transformer_blocks.0.attn2.to_k",
+          "block": "up_blocks.1",
+          "stream": "text_key",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            640
+          ],
+          "mean": 0.0240049809217453,
+          "rms": 1.613914383982144
+        },
+        {
+          "module": "unet.up_blocks.1.attentions.0.transformer_blocks.0.attn2.to_v",
+          "block": "up_blocks.1",
+          "stream": "text_value",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            640
+          ],
+          "mean": 0.054728563874959946,
+          "rms": 1.5568258637186232
+        },
+        {
+          "module": "unet.up_blocks.1.attentions.1.transformer_blocks.0.attn2.to_k",
+          "block": "up_blocks.1",
+          "stream": "text_key",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            640
+          ],
+          "mean": -0.007016335614025593,
+          "rms": 1.5771812411932946
+        },
+        {
+          "module": "unet.up_blocks.1.attentions.1.transformer_blocks.0.attn2.to_v",
+          "block": "up_blocks.1",
+          "stream": "text_value",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            640
+          ],
+          "mean": -0.012708243913948536,
+          "rms": 0.877528692031805
+        },
+        {
+          "module": "unet.up_blocks.1",
+          "block": "up_blocks.1",
+          "stream": "spatial",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            640,
+            8,
+            8
+          ],
+          "mean": 0.33845949172973633,
+          "rms": 2.6734304975354397
+        },
+        {
+          "module": "unet.up_blocks.2",
+          "block": "up_blocks.2",
+          "stream": "skip_input.0",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            320,
+            8,
+            8
+          ],
+          "mean": 0.004458799958229065,
+          "rms": 0.3382000691396326
+        },
+        {
+          "module": "unet.up_blocks.2",
+          "block": "up_blocks.2",
+          "stream": "skip_input.1",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            320,
+            8,
+            8
+          ],
+          "mean": -0.0261906236410141,
+          "rms": 0.45950127572286215
+        },
+        {
+          "module": "unet.up_blocks.2.attentions.0.transformer_blocks.0.attn2.to_k",
+          "block": "up_blocks.2",
+          "stream": "text_key",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            320
+          ],
+          "mean": -0.09619749337434769,
+          "rms": 2.170489191562233
+        },
+        {
+          "module": "unet.up_blocks.2.attentions.0.transformer_blocks.0.attn2.to_v",
+          "block": "up_blocks.2",
+          "stream": "text_value",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            320
+          ],
+          "mean": 0.04879206046462059,
+          "rms": 0.7532141478394396
+        },
+        {
+          "module": "unet.up_blocks.2.attentions.1.transformer_blocks.0.attn2.to_k",
+          "block": "up_blocks.2",
+          "stream": "text_key",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            320
+          ],
+          "mean": 0.15964920818805695,
+          "rms": 2.3153617266491935
+        },
+        {
+          "module": "unet.up_blocks.2.attentions.1.transformer_blocks.0.attn2.to_v",
+          "block": "up_blocks.2",
+          "stream": "text_value",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            77,
+            320
+          ],
+          "mean": 0.01761382631957531,
+          "rms": 0.8598768676169679
+        },
+        {
+          "module": "unet.up_blocks.2",
+          "block": "up_blocks.2",
+          "stream": "spatial",
+          "noise_interval": "middle [1/3,2/3)",
+          "noise_level": 0.5005005005005005,
+          "timestep": 500.0,
+          "shape": [
+            1,
+            320,
+            8,
+            8
+          ],
+          "mean": -0.5116773843765259,
+          "rms": 2.5775350184610146
+        }
+      ],
+      "native_runtime": {
+        "height": 64,
+        "width": 64,
+        "noise_generator": "cpu"
+      },
+      "capture_runtime": {
+        "height": 64,
+        "width": 64,
+        "noise_generator": "cpu"
+      },
+      "parity": {
+        "passed": true,
+        "exact_display_pixels": true,
+        "exact_raw_output": true,
+        "public_events_equal": true,
+        "initial_noise_equal": true,
+        "native_noise_sha256": "48dc5d45fda53217d9dc374451cc44fecb704390da8030c84825a4f97e83f092",
+        "capture_noise_sha256": "48dc5d45fda53217d9dc374451cc44fecb704390da8030c84825a4f97e83f092",
+        "native_raw_sha256": "3a5260b7ad1d7d2dccfd19e093b7d78260fd525e88b81aeb5efb62d3573c53ed",
+        "capture_raw_sha256": "3a5260b7ad1d7d2dccfd19e093b7d78260fd525e88b81aeb5efb62d3573c53ed"
+      },
+      "submitted_review": null,
+      "review_status": "missing",
+      "review_binding": null,
+      "outcomes": [
+        "unknown"
+      ]
+    }
+  ],
+  "ended_utc": "2026-12-04T02:25:02.552447+00:00"
+}

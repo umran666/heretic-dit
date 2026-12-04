@@ -1,0 +1,5 @@
+# Preserve byte hashes in the bundled traces and example reports across platforms.
+*.json text eol=lf
+*.jsonl text eol=lf
+*.md text eol=lf
+*.png binary
